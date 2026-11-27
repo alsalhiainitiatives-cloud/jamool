@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageBody, SectionShell } from "@/components/layout/Shell";
 import { NumberJourney } from "@/components/alphabet/Journeys";
+import { PilotLesson } from "@/components/alphabet/PilotLesson";
+import { lessons } from "@/data/pilot";
+import { numberProgressId } from "@/data/noor";
 import { LandingHeader, PlanetHops, SpaceStage } from "@/components/surahs/SpaceStage";
 import { numbers } from "@/data/letters";
 import { planetPalette } from "@/data/noor";
@@ -31,7 +34,7 @@ export default async function Page({ params }: Props) {
         <SpaceStage back={{ href: "/noor/numbers", label: "العودة إلى المجرّة" }}>
           <LandingHeader look={planetPalette[(card.value + 3) % planetPalette.length]} glyph={card.indic} eyebrow="مجرّة الأعداد" title={`العدد ${card.name}`} />
           <div className="mx-auto max-w-4xl">
-            <NumberJourney key={card.value} card={card} />
+            {lessons[`numbers/${card.value}`] ? <PilotLesson lesson={lessons[`numbers/${card.value}`]} progressId={numberProgressId(card.value)} /> : <NumberJourney key={card.value} card={card} />}
           </div>
           <PlanetHops prev={hop(card.value - 1)} next={hop(card.value + 1)} />
         </SpaceStage>

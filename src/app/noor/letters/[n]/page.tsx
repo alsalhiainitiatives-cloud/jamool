@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageBody, SectionShell } from "@/components/layout/Shell";
 import { LetterJourney } from "@/components/alphabet/Journeys";
+import { PilotLesson } from "@/components/alphabet/PilotLesson";
+import { lessons } from "@/data/pilot";
+import { letterProgressId } from "@/data/noor";
 import { LandingHeader, PlanetHops, SpaceStage } from "@/components/surahs/SpaceStage";
 import { letters } from "@/data/letters";
 import { planetPalette } from "@/data/noor";
@@ -36,7 +39,7 @@ export default async function Page({ params }: Props) {
             title={`حرف ال${letter.name}`}
           />
           <div className="mx-auto max-w-4xl">
-            <LetterJourney key={i} letter={letter} index={i} />
+            {lessons[`letters/${i + 1}`] ? <PilotLesson lesson={lessons[`letters/${i + 1}`]} progressId={letterProgressId(i)} /> : <LetterJourney key={i} letter={letter} index={i} />}
           </div>
           <PlanetHops prev={hop(i - 1)} next={hop(i + 1)} />
         </SpaceStage>

@@ -115,3 +115,12 @@ python3 scripts/process-assets.py
 - **الأصول الأصلية:** `design-source/originals/alphabet/*.png` (1280×720، دون تعديل).
 - **المعالجة:** `python3 scripts/process-alphabet.py` تزيل الخلفية إلى شفافية حقيقية (مع إبقاء الظل الناعم)، وتقصّ حول الرسم، وتصدّر WebP مربّعًا 640×640 إلى `public/assets/alphabet/` (≈2.2MB للمجموعة).
 - **الربط:** حقل `art` لكل حرف وعدد في `src/data/letters.ts`.
+
+## النموذج التجريبي: أ، ب، ١، ٢ (أسلوب الرسم المسطّح)
+
+بناءً على المراجع المرسلة (رسوم متجهة مسطّحة بلا حدود، بظلال لونية مسطّحة):
+
+- **الرسوم:** 12 رسمًا مسطّحًا (أرنب، أسد، فأر، مها، بطة، بيت، قبعة، عنب، تفاحة، سمكة، جمل، قطة)، مولّدة بـ ElevenLabs. الأصول في `design-source/originals/flat/`، والمعالجة بـ `python3 scripts/process-alphabet.py flat` إلى `public/assets/alphabet-flat/` (تُزال الخلفية المتصلة بالحواف فقط، فيبقى البياض داخل الرسم كفراء المها).
+- **الحروف والأرقام الكرتونية:** مرسومة يدويًا كـ SVG في `src/components/alphabet/CartoonGlyph.tsx` من مسارات الكتابة في `src/data/strokes.ts`، لأن نماذج الصور تشوّه أشكال الحروف العربية. المسارات نفسها تقود لوحة تتبّع الكتابة (ترتيب الخطوط واتجاهها).
+- **الصوت:** 14 مقطعًا (أسماء الحروف والأعداد والكلمات) بصوت «Aseel - The Arabic Coach» من ElevenLabs، في `public/assets/audio/`.
+- **المحتوى:** `src/data/pilot.ts`.

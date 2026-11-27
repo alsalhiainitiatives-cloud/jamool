@@ -19,6 +19,8 @@ export type SayTarget = {
   accept: string[];
   /** Big visual shown while asking. */
   show: React.ReactNode;
+  /** Recorded pronunciation (public/assets/audio/<name>.mp3), preferred over the device voice. */
+  audio?: string;
 };
 
 const DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -95,7 +97,12 @@ export function SayIt({ targets, onDone }: { targets: SayTarget[]; onDone: () =>
         <div className={cn("transition-transform duration-300", result === "ok" && "scale-110", result === "wrong" && "animate-shake")}>{target.show}</div>
       </div>
 
-      {speech.available ? (
+      {target.audio ? (
+        <Button variant="soft" size="sm" onClick={() => void new Audio(`/assets/audio/${target.audio}.mp3`).play().catch(() => {})}>
+          <Glyph name="volume" size={18} />
+          استمع: «{target.say}»
+        </Button>
+      ) : speech.available ? (
         <Button variant="soft" size="sm" onClick={() => speech.speak(target.say)}>
           <Glyph name="volume" size={18} />
           استمع: «{target.say}»
