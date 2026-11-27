@@ -160,9 +160,9 @@ export function OrbitGalaxy({
               className="relative w-[82%] shrink-0 snap-center pb-28 sm:w-[60%] sm:pb-32 lg:w-[46%]"
             >
               <div className="relative">
-                <Thread first={i === 0} last={i === systems.length - 1} low={i % 2 === 1} />
-                <div className={cn("relative transition-[opacity,transform] duration-500", i === active ? "opacity-100" : "scale-[0.88] opacity-60")}>
-                  <SystemView sys={sys} nextKey={nextKey} low={i % 2 === 1} />
+                <Thread first={i === 0} last={i === systems.length - 1} />
+                <div className={cn("relative transition-opacity duration-500", i === active ? "opacity-100" : "opacity-55")}>
+                  <SystemView sys={sys} nextKey={nextKey} />
                 </div>
               </div>
             </article>
@@ -197,36 +197,46 @@ export function OrbitGalaxy({
   );
 }
 
+/* The system square is 86% of the slide, so its orbit ring (radius 40% of
+   the square) ends 15.6% in from each slide edge. */
+const RING_EDGE = 50 - 0.86 * ORBIT;
+
 /**
- * One bead's share of the necklace: a dotted star thread that enters from
- * the slide edge, passes through the sun and leaves from the other edge.
- * Neighbouring slides meet at the same height, so the thread is continuous.
+ * The necklace between two systems: a dashed wave that leaves one orbit
+ * ring and reaches the next only through the empty space between them,
+ * never across a system. Each slide draws its own half; halves meet at the
+ * slide edge at mid-height, so the thread is continuous.
  */
-function Thread({ first, last, low }: { first: boolean; last: boolean; low: boolean }) {
-  // The system box is a square plus 12% padding: the sun sits at 44.6% or 55.4% of its height.
-  const y = low ? 55.4 : 44.6;
-  const edge = 50;
-  /* In RTL the first slide is on the right: it only needs the left half. */
-  const right = first ? "" : `M 100 ${edge} C 80 ${edge}, 66 ${y}, 50 ${y}`;
-  const left = last ? "" : `M 50 ${y} C 34 ${y}, 20 ${edge}, 0 ${edge}`;
+function Thread({ first, last }: { first: boolean; last: boolean }) {
+  /* In RTL the first slide sits on the right, so it only needs its left half. */
+  const right = first ? "" : `M 100 50 C ${100 - RING_EDGE * 0.35} 38, ${100 - RING_EDGE * 0.7} 40, ${100 - RING_EDGE} 50`;
+  const left = last ? "" : `M ${RING_EDGE} 50 C ${RING_EDGE * 0.7} 60, ${RING_EDGE * 0.35} 62, 0 50`;
   return (
     <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
       {[right, left].filter(Boolean).map((d) => (
-        <g key={d}>
-          <path d={d} fill="none" stroke="#FFE7A3" strokeOpacity="0.18" strokeWidth="6" vectorEffect="non-scaling-stroke" />
-          <path d={d} fill="none" stroke="#FFE7A3" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="0.1 12" vectorEffect="non-scaling-stroke" className="animate-thread motion-reduce:animate-none" />
-        </g>
+        <path
+          key={d}
+          d={d}
+          fill="none"
+          stroke="#fff"
+          strokeOpacity="0.75"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray="7 8"
+          vectorEffect="non-scaling-stroke"
+          className="animate-[dashflow_1.6s_linear_infinite] motion-reduce:animate-none"
+        />
       ))}
     </svg>
   );
 }
 
-function SystemView({ sys, nextKey, low }: { sys: OrbitSystem; nextKey?: string | null; low?: boolean }) {
+function SystemView({ sys, nextKey }: { sys: OrbitSystem; nextKey?: string | null }) {
   const n = sys.bodies.length;
   const size = sizeFor(n);
   const angles = anglesFor(n);
   return (
-    <div className={cn("w-full", low ? "pt-[12%]" : "pb-[12%]")}>
+    <div className="mx-auto w-[86%]">
       <div className="relative mx-auto aspect-square w-full">
         <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full">
           <circle cx="50" cy="50" r={ORBIT} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.35" />
