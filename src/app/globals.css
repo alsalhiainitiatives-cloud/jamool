@@ -239,3 +239,19 @@
     50% { transform: scale(1.035); }
   }
 }
+
+@theme {
+  --animate-shake: shake 0.45s ease-in-out both;
+  --animate-bob: bob 2.6s ease-in-out infinite;
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-2deg); }
+    40% { transform: translateX(7px) rotate(2deg); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(3px); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-8px) rotate(1.5deg); }
+  }
+}
