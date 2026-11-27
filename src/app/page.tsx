@@ -9,12 +9,12 @@ import { worlds } from "@/data/worlds";
  */
 export default function HomePage() {
   return (
-    <>
+    <div className="home-type">
       <HeroSlider />
       <WorldsArches />
       {worlds.map((w, k) => (
         <HeroWorld key={w.hero} world={w} flip={k % 2 === 1} tone={k % 2 === 1 ? "deep" : "page"} />
       ))}
-    </>
+    </div>
   );
 }

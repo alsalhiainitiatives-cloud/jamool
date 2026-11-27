@@ -22,6 +22,9 @@ const titles: Record<string, string> = {
   maha: "مها وحديقة الألوان",
 };
 
+/* Night scenes take light titles; daylight scenes take the hero's deep colour. */
+const darkScene: Record<string, boolean> = { zizou: true, noor: true };
+
 const stars: [number, number, number, number][] = [
   [4, 12, 18, 0], [12, 70, 12, 1.1], [94, 18, 16, 2.3], [90, 78, 12, 1.7], [50, 6, 10, 2.9],
 ];
@@ -77,13 +80,12 @@ export function HeroSlider() {
     return () => window.clearTimeout(t);
   }, [i, paused, calm, go]);
 
-  const edge = i === 0 ? "#FFC43D" : worlds[i - 1].color;
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="كتاب أبطال جمّول"
-      className="stage-h relative isolate flex flex-col items-center justify-center gap-4 overflow-hidden py-4"
+      className="stage-h relative isolate flex flex-col items-center justify-end overflow-hidden pb-5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -101,38 +103,22 @@ export function HeroSlider() {
         if (e.key === "ArrowRight") go(i - 1);
       }}
     >
-      {stars.map(([x, y, size, delay], k) => (
-        <span key={k} aria-hidden className="absolute animate-twinkle text-cream/70" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }}>
-          <Sparkle size={size} />
-        </span>
-      ))}
-
-      {/* the book */}
-      <div className="relative aspect-[3/5] w-[min(88vw,calc((var(--stage)-8rem)*0.6))] sm:aspect-[16/10] sm:w-[min(92vw,80rem,calc((var(--stage)-8rem)*1.6))]" style={{ perspective: "2200px" }}>
-        {/* board thickness: coloured edge and the page block */}
-        <div aria-hidden className="absolute inset-0 translate-x-[-10px] translate-y-[14px] rounded-[2.2rem] transition-colors duration-700" style={{ background: edge }} />
-        <div aria-hidden className="absolute inset-0 translate-x-[-6px] translate-y-[8px] rounded-[2.2rem] bg-[repeating-linear-gradient(0deg,#FFF6E6_0_3px,#E9DCC2_3px_4px)]" />
-        <div aria-hidden className="absolute inset-0 translate-x-[-10px] translate-y-[14px] rounded-[2.2rem] shadow-[0_40px_60px_-30px_rgb(0_0_0/0.7)]" />
-
-        {/* pages */}
-        <div className="absolute inset-0 overflow-hidden rounded-[2.2rem] bg-navy-deep ring-1 ring-black/10" style={{ transformStyle: "preserve-3d" }}>
-          <Page index={0} active={i} leaving={leaving} label="جمّول وأصدقاؤه">
-            <VideoPage />
+      {/* the cover: the whole hero, edge to edge */}
+      <div className="absolute inset-0" style={{ perspective: "2400px" }}>
+        <Page index={0} active={i} leaving={leaving} label="جمّول وأصدقاؤه">
+          <VideoPage />
+        </Page>
+        {worlds.map((w, k) => (
+          <Page key={w.hero} index={k + 1} active={i} leaving={leaving} label={w.name}>
+            <ScenePage world={w} title={titles[w.hero]} on={i === k + 1} priority={k === 0} />
           </Page>
-          {worlds.map((w, k) => (
-            <Page key={w.hero} index={k + 1} active={i} leaving={leaving} label={w.name}>
-              <ScenePage world={w} title={titles[w.hero]} on={i === k + 1} priority={k === 0} />
-            </Page>
-          ))}
-
-          {/* spine crease on the right, and a soft gloss */}
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[3.5%] bg-[linear-gradient(90deg,rgb(0_0_0/0)_0%,rgb(0_0_0/0.18)_55%,rgb(255_255_255/0.25)_75%,rgb(0_0_0/0.2)_100%)]" />
-          <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-[2.2rem] bg-[linear-gradient(120deg,rgb(255_255_255/0.22)_0%,rgb(255_255_255/0)_28%,rgb(255_255_255/0)_70%,rgb(255_255_255/0.08)_100%)] shadow-[inset_0_0_0_2px_rgb(255_255_255/0.18)]" />
-        </div>
+        ))}
       </div>
+      {/* the cover melts into the page below */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-linear-to-t from-[var(--page)] to-transparent transition-colors duration-1000" />
 
       {/* faces as page markers */}
-      <nav aria-label="صفحات الكتاب" className="safe-b relative z-10 flex items-center justify-center gap-2 sm:gap-3">
+      <nav aria-label="صفحات الكتاب" className="safe-b relative z-30 flex items-center justify-center gap-2 sm:gap-3">
         {Array.from({ length: COUNT }, (_, k) => {
           const w = worlds[k - 1];
           const on = i === k;
@@ -186,11 +172,16 @@ function Page({ index, active, leaving, label, children }: { index: number; acti
 
 function VideoPage() {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-end bg-[radial-gradient(90%_80%_at_50%_70%,#3a36b0_0%,#26237f_100%)]">
-      <h1 className="book-title absolute inset-x-0 top-[6%] z-10 px-4 text-center text-[clamp(1.9rem,5.2vw,4.6rem)] text-saffron">
-        عالم صغير… لمغامرات كبيرة!
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--page)] pb-16 transition-colors duration-1000">
+      {stars.map(([x, y, size, delay], k) => (
+        <span key={k} aria-hidden className="absolute animate-twinkle text-cream/70" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }}>
+          <Sparkle size={size} />
+        </span>
+      ))}
+      <h1 className="cover-title relative z-10 px-4 text-center text-[clamp(2.2rem,6vw,5.4rem)] text-cream">
+        عالم صغير… <span className="text-saffron">لمغامرات كبيرة!</span>
       </h1>
-      <HeroVideo className="w-full max-sm:w-[150%]" />
+      <HeroVideo className="-mt-2 w-[min(100vw,70rem,calc((var(--stage)-14rem)*1280/756))]" />
     </div>
   );
 }
@@ -203,21 +194,21 @@ function ScenePage({ world, title, on, priority }: { world: World; title: string
 
       {/* title, the way picture books set it */}
       <div className={cn("absolute inset-x-0 top-[6%] px-[6%] text-center transition-all delay-300 duration-700", on ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0")}>
-        <p className="book-series mx-auto w-fit text-[clamp(1rem,2vw,1.6rem)]" style={{ color: world.deep }}>
+        <p className="cover-kicker mx-auto w-fit text-[clamp(1rem,1.8vw,1.5rem)]" style={{ color: darkScene[world.hero] ? "#FFE7A3" : world.deep }}>
           حكايات جمّول
         </p>
-        <h2 className="book-title text-[clamp(2rem,5.4vw,5rem)]" style={{ color: world.color }}>
+        <h2 className="cover-title text-[clamp(2.4rem,6.4vw,6.2rem)]" style={{ color: darkScene[world.hero] ? "#FFFFFF" : world.deep }}>
           {title}
         </h2>
       </div>
 
       {/* the hero in the scene */}
-      <div className={cn("absolute bottom-[3%] left-[4%] h-[62%] transition-all delay-150 duration-700 ease-[var(--ease-bounce)] sm:left-[7%] sm:h-[72%]", on ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0")}>
+      <div className={cn("absolute bottom-[7%] left-[4%] h-[58%] transition-all delay-150 duration-700 ease-[var(--ease-bounce)] sm:left-[8%] sm:h-[70%]", on ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0")}>
         <Character id={world.hero} decorative priority={priority} sizes="520px" className="!h-full !w-auto drop-shadow-[0_18px_18px_rgb(0_0_0/0.35)]" />
       </div>
 
       {/* a line and a door */}
-      <div className={cn("absolute bottom-[6%] right-[6%] flex max-w-[min(26rem,58%)] flex-col items-end gap-3 text-end transition-all delay-500 duration-700 max-sm:inset-x-[6%] max-sm:max-w-none max-sm:items-center max-sm:text-center", on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
+      <div className={cn("absolute bottom-[14%] right-[7%] flex max-w-[min(28rem,50%)] flex-col items-end gap-3 text-end transition-all delay-500 duration-700 max-sm:inset-x-[6%] max-sm:max-w-none max-sm:items-center max-sm:text-center", on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
         <p className="hidden rounded-2xl bg-white/90 px-4 py-2 text-base font-bold leading-relaxed text-navy shadow-soft sm:block sm:text-lg">{world.tagline}</p>
         <Link
           href={world.href}

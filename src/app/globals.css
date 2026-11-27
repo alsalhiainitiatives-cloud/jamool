@@ -24,6 +24,8 @@
   --font-sans: "Tajawal", system-ui, sans-serif;
   --font-quran: "Amiri", "Traditional Arabic", serif;
   --font-mushaf: "Amiri Quran", "Amiri", "Traditional Arabic", serif;
+  /* Home page lettering: Thmanyah Sans when licensed/installed, else IBM Plex Sans Arabic. */
+  --font-home: "Thmanyah Sans", "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
 
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -313,3 +315,17 @@ html, body { transition: background-color 1s var(--ease-soft); }
 @keyframes pageshade {
   to { background-color: rgb(0 0 0 / 0.35); }
 }
+
+/* Cover lettering: clean and solid, no outline. */
+.cover-title {
+  font-family: var(--font-home);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-shadow: 0 0.04em 0.18em rgb(0 0 0 / 0.18);
+}
+.cover-kicker {
+  font-family: var(--font-home);
+  font-weight: 600;
+}
+.home-type :is(h1, h2, h3, .font-display) { font-family: var(--font-home); }

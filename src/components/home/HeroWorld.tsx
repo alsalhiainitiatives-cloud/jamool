@@ -85,7 +85,7 @@ export function HeroWorld({ world, flip, tone }: { world: World; flip?: boolean;
   const railAt = n > 1 ? 1 - active / (n - 1) : 0.5; // RTL: first item sits on the right
 
   return (
-    <section aria-label={world.name} className="relative overflow-hidden py-14 transition-[background-color] duration-1000 sm:py-20" style={{ background: tone === "deep" ? "color-mix(in oklab, var(--page), #000 22%)" : "var(--page)" }}>
+    <section aria-label={world.name} className="relative overflow-hidden py-14 transition-[background-color] duration-1000 sm:py-20" style={{ background: "var(--page)" }} data-tone={tone}>
       <Sparkle size={18} className="absolute start-[8%] top-[16%] animate-twinkle text-cream/70" />
       <Sparkle size={12} className="absolute end-[30%] top-[10%] animate-twinkle text-saffron [animation-delay:1.2s]" />
 

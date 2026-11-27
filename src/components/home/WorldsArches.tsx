@@ -18,8 +18,7 @@ export function WorldsArches() {
     <section
       id="sections"
       aria-label="عوالم جمّول"
-      className="surface relative overflow-hidden py-14 transition-[background-color] duration-1000 sm:py-20"
-      style={{ background: "color-mix(in oklab, var(--page) 13%, #FFF8EC)" }}
+      className="relative overflow-hidden bg-[var(--page)] py-14 transition-[background-color] duration-1000 sm:py-20"
     >
       <Sparkle size={28} className="absolute end-[18%] top-[14%] animate-twinkle text-saffron" />
       <span aria-hidden className="absolute start-[4%] top-[38%] grid size-16 rotate-45 place-items-center rounded-xl border-4 border-saffron/50">
@@ -45,12 +44,12 @@ function Arch({ world, big }: { world: World; big: boolean }) {
     <Link href={world.href} aria-label={`عالم ${world.name}`} className="group mx-auto flex w-fit flex-col items-center">
       <div className={cn("relative", big ? "h-[min(68vw,27rem)] w-[min(56vw,22.5rem)]" : "h-[min(52vw,16.5rem)] w-[min(40vw,13rem)]")}>
         {big ? (
-          <span aria-hidden className="absolute left-1/2 top-[-12%] aspect-square w-[140%] -translate-x-1/2 rounded-full border-[3px] border-dashed border-saffron/60 motion-safe:animate-[spin_80s_linear_infinite]" />
+          <span aria-hidden className="absolute left-1/2 top-[-12%] aspect-square w-[140%] -translate-x-1/2 rounded-full border-[3px] border-dashed border-white/25 motion-safe:animate-[spin_80s_linear_infinite]" />
         ) : null}
         {/* the arch */}
         <span
           aria-hidden
-          className="absolute inset-x-0 bottom-0 top-[18%] rounded-t-full shadow-[0_18px_30px_-18px_rgb(31_42_92/0.55)] transition-transform duration-300 group-hover:-translate-y-1"
+          className="absolute inset-x-0 bottom-0 top-[18%] rounded-t-full shadow-[0_0_0_3px_rgb(255_255_255/0.28),0_22px_34px_-18px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:-translate-y-1"
           style={{ background: world.color }}
         >
           <span className="absolute inset-[5%] bottom-[4%] rounded-t-full border-2 border-white/25" />
@@ -60,7 +59,7 @@ function Arch({ world, big }: { world: World; big: boolean }) {
           <Character id={world.hero} decorative sizes={big ? "400px" : "240px"} className="!h-full !w-auto" />
         </span>
       </div>
-      <p className={cn("mt-4 font-display font-extrabold text-navy", big ? "text-4xl sm:text-5xl" : "text-3xl")}>{world.name}</p>
+      <p className={cn("mt-4 font-display font-extrabold text-cream", big ? "text-4xl sm:text-5xl" : "text-3xl")}>{world.name}</p>
       <span
         className="mt-2 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-display text-base font-bold transition-transform group-hover:-translate-x-1 sm:text-lg"
         style={{ background: world.light, color: world.deep }}
