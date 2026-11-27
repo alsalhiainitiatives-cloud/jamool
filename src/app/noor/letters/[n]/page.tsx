@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageBody, SectionShell } from "@/components/layout/Shell";
+import { SectionShell } from "@/components/layout/Shell";
 import { LetterJourney } from "@/components/alphabet/Journeys";
 import { PilotLesson } from "@/components/alphabet/PilotLesson";
 import { lessons } from "@/data/pilot";
@@ -30,7 +30,6 @@ export default async function Page({ params }: Props) {
     letters[j] ? { href: `/noor/letters/${j + 1}`, label: `حرف ال${letters[j].name}`, look: planetPalette[j % planetPalette.length] } : undefined;
   return (
     <SectionShell section="surahs">
-      <PageBody className="pt-6 sm:pt-8">
         <SpaceStage back={{ href: "/noor/letters", label: "العودة إلى المجرّة" }}>
           <LandingHeader
             look={planetPalette[i % planetPalette.length]}
@@ -43,7 +42,6 @@ export default async function Page({ params }: Props) {
           </div>
           <PlanetHops prev={hop(i - 1)} next={hop(i + 1)} />
         </SpaceStage>
-      </PageBody>
     </SectionShell>
   );
 }

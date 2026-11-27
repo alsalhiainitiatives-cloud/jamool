@@ -20,15 +20,20 @@ export function BackPill({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** Dark space panel with a big "back" arrow, used by every page in Noor's world. */
-export function SpaceStage({ back, children }: { back: { href: string; label: string }; children: ReactNode }) {
+/**
+ * Full-screen dark space stage used by every page in Noor's world: it fills
+ * the viewport under the header, keeps safe margins on phones with notches,
+ * and puts the back pill top-start and an optional info icon bottom-end.
+ */
+export function SpaceStage({ back, info, children }: { back: { href: string; label: string }; info?: ReactNode; children: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-xl bg-navy-deep shadow-lift ring-4 ring-white/10 sm:rounded-2xl">
+    <div className="stage-h relative isolate overflow-hidden bg-navy-deep">
       <SpaceBackdrop moon={false} />
-      <div className="relative px-3 pb-8 pt-4 sm:px-8 sm:pb-12 sm:pt-6">
+      <div className="safe-x safe-b relative mx-auto w-full max-w-6xl pt-4 sm:pt-6">
         <BackPill {...back} />
         {children}
       </div>
+      {info ? <div className="safe-x absolute bottom-4 end-0 z-20 sm:bottom-6">{info}</div> : null}
     </div>
   );
 }

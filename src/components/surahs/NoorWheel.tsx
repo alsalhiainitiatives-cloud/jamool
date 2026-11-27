@@ -98,7 +98,7 @@ export function NoorWheel({ icons }: { icons: Record<string, ReactNode> }) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative w-[min(86vw,30rem)]">
+      <div className="relative w-[min(86vw,calc(var(--stage)-20rem),40rem)] min-w-[16rem] md:w-[min(52vw,calc(var(--stage)-13rem),40rem)]">
         {/* golden pointer */}
         <div aria-hidden className="absolute left-1/2 top-[-4%] z-20 -translate-x-1/2 drop-shadow-[0_4px_0_rgb(0_0_0/0.25)]">
           <svg width="54" height="62" viewBox="0 0 54 62">
@@ -200,7 +200,7 @@ export function NoorWheel({ icons }: { icons: Record<string, ReactNode> }) {
       </div>
 
       {/* the chosen galaxy */}
-      <div key={g.id} className="mt-6 flex animate-pop flex-col items-center gap-3">
+      <div key={g.id} className="mt-[2.5svh] flex animate-pop flex-col items-center gap-3">
         <p className="font-display text-3xl font-extrabold text-cream drop-shadow-[0_3px_0_rgb(0_0_0/0.25)] sm:text-4xl">{shortNames[g.id]}</p>
         <Link
           href={g.href}

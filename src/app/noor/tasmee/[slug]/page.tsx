@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageBody, SectionShell } from "@/components/layout/Shell";
+import { SectionShell } from "@/components/layout/Shell";
 import { LandingHeader, PlanetHops, SpaceStage } from "@/components/surahs/SpaceStage";
 import { TasmeeReciter } from "@/components/surahs/TasmeeReciter";
 import { journey, planetLooks, surahBySlug, surahs, systemOf, toIndic } from "@/data/surahs";
-import { QuranNotes } from "../../NoorFooterNotes";
+import { QuranInfo } from "../../NoorFooterNotes";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,8 +26,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <SectionShell section="surahs">
-      <PageBody className="pt-6 sm:pt-8">
-        <SpaceStage back={{ href: "/noor/tasmee", label: "العودة إلى المجرّة" }}>
+        <SpaceStage back={{ href: "/noor/tasmee", label: "العودة إلى المجرّة" }} info={<QuranInfo />}>
           <LandingHeader
             look={planetLooks[surah.slug]}
             eyebrow={`تسميع · ${sys.name}`}
@@ -39,8 +38,6 @@ export default async function Page({ params }: Props) {
           </div>
           <PlanetHops prev={hop(journey[i - 1])} next={hop(journey[i + 1])} />
         </SpaceStage>
-        <QuranNotes />
-      </PageBody>
     </SectionShell>
   );
 }

@@ -6,7 +6,10 @@ import { letterProgressId, letterSystems, numberProgressId, numberSystems, plane
 import { journey, planetLooks, solarSystems, surahBySlug, surahProgressId, toIndic } from "@/data/surahs";
 import { useProgress } from "@/lib/progress";
 import { Gem, StatChip } from "./Hud";
+import type { ReactNode } from "react";
 import { OrbitGalaxy, type OrbitSystem } from "./OrbitGalaxy";
+
+type Frame = { back?: { href: string; label: string }; info?: ReactNode };
 
 export type SurahMode = "tardeed" | "tasmee";
 
@@ -17,7 +20,7 @@ function sumStars(done: Record<string, number>, prefixes: string[]) {
 }
 
 /** Surah map for the repeat (tardeed) and recite (tasmee) galaxies. */
-export function SurahGalaxy({ mode }: { mode: SurahMode }) {
+export function SurahGalaxy({ mode, back, info }: { mode: SurahMode } & Frame) {
   const p = useProgress();
   const repeated = (slug: string) => p.has(surahProgressId.repeat(slug));
   const memorised = (slug: string) => p.has(surahProgressId.memorised(slug));
@@ -46,6 +49,8 @@ export function SurahGalaxy({ mode }: { mode: SurahMode }) {
 
   return (
     <OrbitGalaxy
+      back={back}
+      info={info}
       label={mode === "tardeed" ? "خريطة ترديد الآيات" : "خريطة تسميع الآيات"}
       title={mode === "tardeed" ? "استمع وردّد الآيات" : "سمّع ما حفظت"}
       stats={
@@ -62,7 +67,7 @@ export function SurahGalaxy({ mode }: { mode: SurahMode }) {
   );
 }
 
-export function LettersGalaxy() {
+export function LettersGalaxy({ back, info }: Frame) {
   const p = useProgress();
   const next = letters.findIndex((_, i) => !p.has(letterProgressId(i)));
   const systems: OrbitSystem[] = letterSystems.map((sys) => ({
@@ -82,6 +87,8 @@ export function LettersGalaxy() {
   const learned = letters.filter((_, i) => p.has(letterProgressId(i))).length;
   return (
     <OrbitGalaxy
+      back={back}
+      info={info}
       label="خريطة أحرف الهجاء"
       title="أحرف الهجاء"
       stats={starsChip(sumStars(p.done, ["harf:"]))}
@@ -93,7 +100,7 @@ export function LettersGalaxy() {
   );
 }
 
-export function NumbersGalaxy() {
+export function NumbersGalaxy({ back, info }: Frame) {
   const p = useProgress();
   const next = numbers.find((n) => !p.has(numberProgressId(n.value)));
   const systems: OrbitSystem[] = numberSystems.map((sys) => ({
@@ -112,6 +119,8 @@ export function NumbersGalaxy() {
   }));
   return (
     <OrbitGalaxy
+      back={back}
+      info={info}
       label="خريطة الأعداد"
       title="الأعداد"
       stats={starsChip(sumStars(p.done, ["adad:"]))}

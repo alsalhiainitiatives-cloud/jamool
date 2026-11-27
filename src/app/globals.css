@@ -271,3 +271,14 @@
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.08); }
 }
+
+/* Full-screen stages (Noor's world): the viewport minus the sticky header. */
+:root { --stage: calc(100svh - 4.5rem); }
+@media (min-width: 1024px) { :root { --stage: calc(100svh - 5rem); } }
+.stage-h { min-height: var(--stage); }
+/* Necklace bead size: as wide as fits, but never taller than the stage allows. */
+.necklace { --slide: min(84vw, calc((var(--stage) - 12rem) / 0.95)); }
+@media (min-width: 640px) { .necklace { --slide: min(62vw, calc((var(--stage) - 12rem) / 0.95)); } }
+@media (min-width: 1024px) { .necklace { --slide: min(46vw, calc((var(--stage) - 12rem) / 0.95)); } }
+.safe-x { padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+.safe-b { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }

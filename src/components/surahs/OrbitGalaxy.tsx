@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Gem } from "./Hud";
 import { Planet } from "./Planet";
 import { SpaceBackdrop } from "./SpaceBackdrop";
+import { BackPill } from "./SpaceStage";
 
 export type BodyStatus = "gem" | "star" | "check" | "new";
 
@@ -44,8 +45,12 @@ export function OrbitGalaxy({
   systems,
   nextKey,
   cta,
+  back,
+  info,
 }: {
   label: string;
+  back?: { href: string; label: string };
+  info?: ReactNode;
   title?: string;
   stats?: ReactNode;
   systems: OrbitSystem[];
@@ -66,17 +71,39 @@ export function OrbitGalaxy({
     el.scrollIntoView({ inline: "center", block: "nearest", behavior: smooth && !reduce ? "smooth" : "auto" });
   }, []);
 
+  /* The bead nearest the middle of the screen is the active one. */
   useEffect(() => {
     const box = track.current;
     if (!box) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
-      },
-      { root: box, threshold: 0.6 },
-    );
-    slides.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const r = box.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      let best = 0;
+      let bestD = Infinity;
+      slides.current.forEach((el, i) => {
+        if (!el) return;
+        const b = el.getBoundingClientRect();
+        const d = Math.abs(b.left + b.width / 2 - cx);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
+    box.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      box.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   const opened = useRef(false);
@@ -129,69 +156,73 @@ export function OrbitGalaxy({
   }
 
   return (
-    <section aria-label={label} className="relative overflow-hidden rounded-[2rem] bg-navy-deep shadow-lift ring-4 ring-white/10 sm:rounded-[2.5rem]">
+    <section aria-label={label} className="stage-h relative isolate flex flex-col overflow-hidden bg-navy-deep">
       <SpaceBackdrop moon={false} />
-      <div className="relative">
-        {stats ? <div className="flex justify-end gap-2 px-4 pt-4 sm:px-8 sm:pt-6">{stats}</div> : null}
 
-        <div
-          ref={track}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onClickCapture={(e) => {
-            if (grabbing) e.preventDefault();
-          }}
-          className={cn(
-            "flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            grabbing ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-x snap-mandatory",
-          )}
-        >
-          <span aria-hidden className="w-[9%] shrink-0 sm:w-[20%] lg:w-[27%]" />
-          {systems.map((sys, i) => (
-            <article
-              key={sys.id}
-              ref={(el) => {
-                slides.current[i] = el;
-              }}
-              data-index={i}
-              aria-label={sys.name}
-              className="relative w-[82%] shrink-0 snap-center pb-28 sm:w-[60%] sm:pb-32 lg:w-[46%]"
-            >
-              <div className="relative">
-                <Thread first={i === 0} last={i === systems.length - 1} />
-                <div className={cn("relative transition-opacity duration-500", i === active ? "opacity-100" : "opacity-55")}>
-                  <SystemView sys={sys} nextKey={nextKey} />
-                </div>
+      {/* top bar: back (start) and counters (end) */}
+      <div className="safe-x relative z-10 flex items-center justify-between gap-3 pt-4 sm:pt-6">
+        {back ? <BackPill {...back} /> : <span />}
+        {stats ? <div className="flex gap-2">{stats}</div> : null}
+      </div>
+
+      {/* the necklace */}
+      <div
+        ref={track}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={(e) => {
+          if (grabbing) e.preventDefault();
+        }}
+        className={cn(
+          "necklace relative flex flex-1 items-center overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          grabbing ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-x snap-mandatory",
+        )}
+      >
+        <span aria-hidden className="w-[calc((100%-var(--slide))/2)] shrink-0" />
+        {systems.map((sys, i) => (
+          <article
+            key={sys.id}
+            ref={(el) => {
+              slides.current[i] = el;
+            }}
+            data-index={i}
+            aria-label={sys.name}
+            className="relative w-[var(--slide)] shrink-0 snap-center"
+          >
+            <div className="relative">
+              <Thread first={i === 0} last={i === systems.length - 1} />
+              <div className={cn("relative transition-opacity duration-500", i === active ? "opacity-100" : "opacity-55")}>
+                <SystemView sys={sys} nextKey={nextKey} />
               </div>
-            </article>
-          ))}
-          <span aria-hidden className="w-[9%] shrink-0 sm:w-[20%] lg:w-[27%]" />
-        </div>
+            </div>
+          </article>
+        ))}
+        <span aria-hidden className="w-[calc((100%-var(--slide))/2)] shrink-0" />
+      </div>
 
-        {/* bead pager */}
-        <div className="absolute inset-x-0 bottom-20 flex justify-center gap-2 sm:bottom-24" aria-hidden>
+      {/* bottom: bead pager, play, info */}
+      <div className="safe-x safe-b relative z-10 flex flex-col items-center gap-3">
+        <div className="flex justify-center gap-2" aria-hidden>
           {systems.map((s, i) => (
-            <button key={s.id} type="button" tabIndex={-1} onClick={() => goTo(i)} className={cn("size-2.5 rounded-full transition-all", i === active ? "w-7 bg-saffron" : "bg-white/30")} />
+            <button key={s.id} type="button" tabIndex={-1} onClick={() => goTo(i)} className={cn("h-2.5 rounded-full transition-all", i === active ? "w-7 bg-saffron" : "w-2.5 bg-white/30")} />
           ))}
         </div>
-
-        <div className="absolute inset-x-0 bottom-4 flex justify-center px-4 sm:bottom-7">
-          {cta ? (
-            <Link
-              href={cta.href}
-              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-saffron pe-5 ps-2 font-display text-lg font-bold text-navy shadow-[0_5px_0_#d9942a] transition-transform hover:-translate-y-0.5 active:translate-y-[3px]"
-            >
-              <span className="grid size-11 place-items-center rounded-full bg-navy text-saffron">
-                <Glyph name="play" size={20} />
-              </span>
-              {cta.text}
-            </Link>
-          ) : (
-            <span className="text-5xl" aria-label="أنهيت كل الكواكب">🌟</span>
-          )}
-        </div>
+        {cta ? (
+          <Link
+            href={cta.href}
+            className="inline-flex min-h-14 items-center gap-3 rounded-full bg-saffron pe-5 ps-2 font-display text-lg font-bold text-navy shadow-[0_5px_0_#d9942a] transition-transform hover:-translate-y-0.5 active:translate-y-[3px]"
+          >
+            <span className="grid size-11 place-items-center rounded-full bg-navy text-saffron">
+              <Glyph name="play" size={20} />
+            </span>
+            {cta.text}
+          </Link>
+        ) : (
+          <span className="text-5xl" role="img" aria-label="أنهيت كل الكواكب">🌟</span>
+        )}
+        {info ? <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] end-[max(1rem,env(safe-area-inset-left))]">{info}</div> : null}
       </div>
     </section>
   );
