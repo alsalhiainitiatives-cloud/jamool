@@ -36,9 +36,9 @@ export function Dune({ className, fill = "#F6E2B8", variant = 1 }: { className?:
 }
 
 /** Four-point star, echoing the night sky in the Jamool logo. */
-export function Sparkle({ className, size = 24 }: { className?: string; size?: number }) {
+export function Sparkle({ className, size = 24, style }: { className?: string; size?: number; style?: React.CSSProperties }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className={className} fill="currentColor">
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className={className} style={style} fill="currentColor">
       <path d="M12 1c.7 6.200 2.800 8.300 11 11-8.200 2.700-10.300 4.800-11 11-.7-6.200-2.800-8.300-11-11 8.200-2.700 10.300-4.800 11-11z" />
     </svg>
   );
