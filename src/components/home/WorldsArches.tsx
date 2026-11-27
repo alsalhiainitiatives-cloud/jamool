@@ -15,7 +15,12 @@ const order = ["thaloob", "zizou", "jamool", "noor", "maha"] as const;
  */
 export function WorldsArches() {
   return (
-    <section id="sections" aria-label="عوالم جمّول" className="surface relative overflow-hidden bg-paper py-14 sm:py-20">
+    <section
+      id="sections"
+      aria-label="عوالم جمّول"
+      className="surface relative overflow-hidden py-14 transition-[background-color] duration-1000 sm:py-20"
+      style={{ background: "color-mix(in oklab, var(--page) 13%, #FFF8EC)" }}
+    >
       <Sparkle size={28} className="absolute end-[18%] top-[14%] animate-twinkle text-saffron" />
       <span aria-hidden className="absolute start-[4%] top-[38%] grid size-16 rotate-45 place-items-center rounded-xl border-4 border-saffron/50">
         <span className="size-4 rounded bg-saffron/50" />

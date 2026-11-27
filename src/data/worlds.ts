@@ -23,6 +23,8 @@ export type World = {
   color: string;
   deep: string;
   light: string;
+  /** Page colour of the whole home page while this hero's slide is showing. */
+  page: string;
   /** One line for the book-cover slide. */
   tagline: string;
   /** Section heading in the hero's own world band, and a short subline. */
@@ -41,6 +43,7 @@ export const worlds: World[] = [
     color: "#F5A63A",
     deep: "#B8650E",
     light: "#FFE7BD",
+    page: "#A85B12",
     tagline: "جمل صغير فضولي، يحمل حقيبته ويأخذك إلى عالم الحكايات والكتب.",
     title: "قصص تأخذك في رحلة",
     sub: "اختر حكاية وانطلق مع جمّول.",
@@ -61,6 +64,7 @@ export const worlds: World[] = [
     color: "#F0563A",
     deep: "#A8301A",
     light: "#FFE0D6",
+    page: "#A8361F",
     tagline: "ثعلب الصحراء الذكي، يحب الألغاز والألعاب ولا يرفض تحديًا أبدًا.",
     title: "ألعاب وتحديات",
     sub: "هل تستطيع أن تغلب ثعلوب؟",
@@ -81,6 +85,7 @@ export const worlds: World[] = [
     color: "#2F7BEA",
     deep: "#1A4FA6",
     light: "#DBE9FF",
+    page: "#1F4FA8",
     tagline: "روبوت ودود يحوّل خيالك إلى قصة، ويكتب حكاية بطلها أنت.",
     title: "قصتك بطلها أنت",
     sub: "زيزو يكتب لك حكاية من خيالك.",
@@ -99,6 +104,7 @@ export const worlds: World[] = [
     color: "#8D6BE8",
     deep: "#5A3BB8",
     light: "#ECE4FF",
+    page: "#4A33A6",
     tagline: "هدهد حكيمة، تأخذك إلى مجرّات القرآن والحروف والأعداد.",
     title: "مجرّات نور",
     sub: "نردّد ونحفظ ونتعلّم معًا.",
@@ -118,6 +124,7 @@ export const worlds: World[] = [
     color: "#1E9E96",
     deep: "#0F6A64",
     light: "#D5F0EA",
+    page: "#0E6E68",
     tagline: "فنانة الألوان، ترسم معك وتزرع في قلبك أجمل القيم.",
     title: "ألوان وقيم",
     sub: "ارسم ولوّن، وازرع القيم مع مها.",

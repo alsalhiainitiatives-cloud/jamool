@@ -85,7 +85,7 @@ export function HeroWorld({ world, flip, tone }: { world: World; flip?: boolean;
   const railAt = n > 1 ? 1 - active / (n - 1) : 0.5; // RTL: first item sits on the right
 
   return (
-    <section aria-label={world.name} className="relative overflow-hidden py-14 sm:py-20" style={{ background: tone === "deep" ? "#2a2785" : "var(--page)" }}>
+    <section aria-label={world.name} className="relative overflow-hidden py-14 transition-[background-color] duration-1000 sm:py-20" style={{ background: tone === "deep" ? "color-mix(in oklab, var(--page), #000 22%)" : "var(--page)" }}>
       <Sparkle size={18} className="absolute start-[8%] top-[16%] animate-twinkle text-cream/70" />
       <Sparkle size={12} className="absolute end-[30%] top-[10%] animate-twinkle text-saffron [animation-delay:1.2s]" />
 
@@ -195,7 +195,7 @@ function Card({ item, world, on, onFocus }: { item: WorldItem; world: World; on:
       onFocus={onFocus}
       aria-label={item.title}
       className={cn(
-        "group block origin-bottom overflow-hidden rounded-t-[999px] rounded-b-[1.6rem] bg-[#3b2f9a] shadow-[0_18px_30px_-16px_rgb(0_0_0/0.55)] ring-1 ring-white/10 transition-[transform,opacity,width] duration-500 ease-[var(--ease-soft)]",
+        "group block origin-bottom overflow-hidden rounded-t-[999px] rounded-b-[1.6rem] bg-[color-mix(in_oklab,var(--page),#fff_10%)] shadow-[0_18px_30px_-16px_rgb(0_0_0/0.55)] ring-1 ring-white/10 transition-[transform,opacity,width] duration-500 ease-[var(--ease-soft)]",
         on ? "w-[17rem] sm:w-[19rem]" : "w-[13rem] opacity-80 sm:w-[14.5rem]",
       )}
     >

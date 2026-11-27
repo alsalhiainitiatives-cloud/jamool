@@ -287,3 +287,29 @@
   from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
 }
+
+/* The home page takes on the colour of the hero on show (see HeroSlider). */
+html, body { transition: background-color 1s var(--ease-soft); }
+
+/* Picture-book title lettering: chunky, white outline, soft drop. */
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.15;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em #fff;
+  text-shadow: 0 0.06em 0 rgb(0 0 0 / 0.18), 0 0.18em 0.3em rgb(0 0 0 / 0.22);
+}
+.book-series {
+  font-family: var(--font-display);
+  font-weight: 800;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em #fff;
+}
+@keyframes pageturn {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(-115deg); opacity: 0.6; }
+}
+@keyframes pageshade {
+  to { background-color: rgb(0 0 0 / 0.35); }
+}
