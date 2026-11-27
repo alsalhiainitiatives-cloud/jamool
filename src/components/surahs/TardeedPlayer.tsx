@@ -203,15 +203,20 @@ export function TardeedPlayer({ surah, onDoneHref }: { surah: Surah; onDoneHref:
         <button
           type="button"
           aria-pressed={echo}
+          aria-label={echo ? "وقت لأردّد: مفعّل" : "وقت لأردّد: متوقف"}
+          title={echo ? "وقت لأردّد بعد كل آية" : "دون وقت للترديد"}
           onClick={() => setEcho(!echo)}
           className={cn(
-            "grid h-14 place-items-center rounded-xl px-3 font-display text-sm font-bold leading-tight shadow-[0_4px_0_#9cc3d6] active:translate-y-[3px] active:shadow-none sm:h-16",
-            echo ? "bg-[#d9f2e3] text-[#1f6b3b]" : "bg-[#d7f1f6] text-[#4b3fd1]",
+            "relative grid size-14 place-items-center rounded-xl transition-colors active:translate-y-[3px] active:shadow-none sm:size-16",
+            echo ? "bg-[#d9f2e3] text-[#1f6b3b] shadow-[0_4px_0_#9fd3b2]" : "bg-[#d7f1f6] text-[#4b3fd1] opacity-80 shadow-[0_4px_0_#9cc3d6]",
           )}
         >
-          🎤 وقت
-          <br />
-          لأردّد {echo ? "✓" : ""}
+          <RepeatAfterMeIcon off={!echo} />
+          {echo ? (
+            <span className="absolute -end-2 -top-2 grid size-7 place-items-center rounded-full bg-[#3fa34d] text-white ring-2 ring-white">
+              <Glyph name="check" size={14} />
+            </span>
+          ) : null}
         </button>
       </div>
 
@@ -253,6 +258,21 @@ function CtrlButton({ label, onClick, big, children }: { label: string; onClick:
     >
       {children}
     </button>
+  );
+}
+
+/** A child's face speaking, with sound waves: "your turn to repeat". */
+function RepeatAfterMeIcon({ off }: { off: boolean }) {
+  return (
+    <svg aria-hidden width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="15" r="8.5" />
+      <circle cx="9" cy="13" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="13" r="1.2" fill="currentColor" stroke="none" />
+      <path d="M9 18.2q2.6 2.4 5.6 0" />
+      <path d="M23 11.5q2 3.5 0 7" opacity={off ? 0.35 : 1} />
+      <path d="M26.5 9q3.6 6 0 12" opacity={off ? 0.35 : 1} />
+      {off ? <path d="M4 27 28 4" strokeWidth="2.6" /> : null}
+    </svg>
   );
 }
 
