@@ -282,3 +282,8 @@
 @media (min-width: 1024px) { .necklace { --slide: min(46vw, calc((var(--stage) - 12rem) / 0.95)); } }
 .safe-x { padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
 .safe-b { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+@keyframes ring {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
