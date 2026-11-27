@@ -1,0 +1,253 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Glyph } from "@/components/ui/Glyph";
+import type { PlanetLook } from "@/data/surahs";
+import { cn } from "@/lib/cn";
+import { Gem } from "./Hud";
+import { Planet } from "./Planet";
+import { SpaceBackdrop } from "./SpaceBackdrop";
+
+export type BodyStatus = "gem" | "star" | "check" | "new";
+
+export type OrbitBody = {
+  key: string;
+  href: string;
+  /** Name pill under the planet (surahs). */
+  label?: string;
+  /** Big character painted on the planet (letters, numbers). */
+  glyph?: string;
+  look: PlanetLook;
+  status: BodyStatus;
+  ariaLabel: string;
+};
+
+export type OrbitSystem = { id: string; name: string; tagline: string; sun: PlanetLook; bodies: OrbitBody[] };
+
+const ORBIT = 40; // orbit radius, % of the stage
+
+/** Planet width (% of stage) so that n planets fit around one orbit. */
+const sizeFor = (n: number) => (n <= 4 ? 23 : n <= 5 ? 20 : 16.5);
+/** Evenly spread angles with a playful tilt (degrees, clockwise from east). */
+const anglesFor = (n: number) => (n === 4 ? [-58, 22, 128, 208] : Array.from({ length: n }, (_, i) => -90 + (360 / n) * i + (i % 2 ? 8 : -4)));
+
+/**
+ * A swipeable row of solar systems: a sun in the middle and its planets on
+ * one orbit. Shared by every galaxy in Noor's world.
+ */
+export function OrbitGalaxy({
+  label,
+  title,
+  stats,
+  systems,
+  nextKey,
+  cta,
+  doneMessage,
+}: {
+  label: string;
+  title: string;
+  stats?: ReactNode;
+  systems: OrbitSystem[];
+  nextKey?: string | null;
+  cta?: { href: string; text: string } | null;
+  doneMessage?: string;
+}) {
+  const slides = useRef<(HTMLElement | null)[]>([]);
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  const goTo = useCallback((i: number, smooth = true) => {
+    const el = slides.current[i];
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ inline: "center", block: "nearest", behavior: smooth && !reduce ? "smooth" : "auto" });
+  }, []);
+
+  useEffect(() => {
+    const box = track.current;
+    if (!box) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
+      },
+      { root: box, threshold: 0.6 },
+    );
+    slides.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  /* Open on the system holding the next planet, once progress is known. */
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !nextKey) return;
+    const i = systems.findIndex((s) => s.bodies.some((b) => b.key === nextKey));
+    if (i <= 0) return;
+    opened.current = true;
+    goTo(i, false);
+  }, [nextKey, systems, goTo]);
+
+  return (
+    <section aria-label={label} className="relative overflow-hidden rounded-xl bg-navy-deep shadow-lift ring-4 ring-white/10 sm:rounded-2xl">
+      <SpaceBackdrop />
+      <div className="relative">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-8 sm:pt-7">
+          <h2 className="font-display text-2xl font-bold text-cream sm:text-3xl">{title}</h2>
+          {stats ? <div className="flex items-center gap-2">{stats}</div> : null}
+        </div>
+
+        {systems.length > 1 ? (
+          <div role="tablist" aria-label="الكوكبات" className="mx-4 mt-5 flex w-fit max-w-[calc(100%-2rem)] gap-1 overflow-x-auto rounded-full bg-white/95 p-1.5 shadow-soft [scrollbar-width:none] sm:mx-8">
+            {systems.map((sys, i) => (
+              <button
+                key={sys.id}
+                role="tab"
+                type="button"
+                aria-selected={active === i}
+                onClick={() => goTo(i)}
+                className={cn(
+                  "min-h-10 shrink-0 rounded-full px-4 font-display text-sm font-bold transition-colors sm:px-5 sm:text-base",
+                  active === i ? "bg-[#5b4ae6] text-white shadow-[0_3px_0_#3a2caa]" : "text-navy hover:bg-navy/8",
+                )}
+              >
+                {sys.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="relative">
+          <div ref={track} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {systems.map((sys, i) => (
+              <article
+                key={sys.id}
+                ref={(el) => {
+                  slides.current[i] = el;
+                }}
+                data-index={i}
+                aria-label={sys.name}
+                className="w-full shrink-0 snap-center px-2 pb-24 pt-2 sm:pb-32"
+              >
+                <SystemView sys={sys} nextKey={nextKey} />
+              </article>
+            ))}
+          </div>
+          {systems.length > 1 ? (
+            <>
+              <ArrowButton side="start" label="الكوكبة السابقة" disabled={active === 0} onClick={() => goTo(active - 1)} />
+              <ArrowButton side="end" label="الكوكبة التالية" disabled={active === systems.length - 1} onClick={() => goTo(active + 1)} />
+            </>
+          ) : null}
+        </div>
+
+        <div className="absolute inset-x-0 bottom-4 flex justify-center px-4 sm:bottom-8">
+          {cta ? (
+            <Link
+              href={cta.href}
+              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-saffron pe-3 ps-6 font-display text-lg font-bold text-navy shadow-[0_5px_0_#d9942a] transition-transform hover:-translate-y-0.5 active:translate-y-[3px]"
+            >
+              {cta.text}
+              <span className="grid size-9 place-items-center rounded-full bg-navy text-saffron">
+                <Glyph name="forward" size={18} />
+              </span>
+            </Link>
+          ) : doneMessage ? (
+            <p className="rounded-full bg-white/95 px-6 py-3 font-display text-lg font-bold text-navy">{doneMessage}</p>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SystemView({ sys, nextKey }: { sys: OrbitSystem; nextKey?: string | null }) {
+  const n = sys.bodies.length;
+  const size = sizeFor(n);
+  const angles = anglesFor(n);
+  return (
+    <div className="mx-auto w-full max-w-[34rem]">
+      <p className="text-center text-sm text-[#c9c6f5] sm:text-base">{sys.tagline}</p>
+      <div className="relative mx-auto aspect-square w-full">
+        <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full">
+          <circle cx="50" cy="50" r={ORBIT} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.35" />
+          <circle cx="50" cy="50" r={ORBIT - 13} fill="none" stroke="#fff" strokeOpacity="0.1" strokeWidth="0.3" strokeDasharray="1 2" />
+          <g className="origin-center animate-[spin_60s_linear_infinite] motion-reduce:animate-none">
+            <circle cx={50 + ORBIT} cy="50" r="0.9" fill="#FFC43D" />
+            <circle cx={50 - ORBIT} cy="50" r="0.6" fill="#fff" opacity="0.7" />
+          </g>
+        </svg>
+
+        <div className="absolute left-1/2 top-1/2 w-[36%] -translate-x-1/2 -translate-y-1/2">
+          <Planet look={sys.sun} glow className="w-full" />
+          <p className="absolute inset-x-0 top-full -mt-[8%] text-center font-display text-sm font-bold text-cream sm:text-lg">{sys.name}</p>
+        </div>
+
+        {sys.bodies.map((b, i) => {
+          const a = (angles[i] * Math.PI) / 180;
+          const isNext = b.key === nextKey;
+          return (
+            <Link
+              key={b.key}
+              href={b.href}
+              aria-label={b.ariaLabel + (isNext ? "، التالي في رحلتك" : "")}
+              className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-full focus-visible:outline-offset-8"
+              style={{ left: `${50 + ORBIT * Math.cos(a)}%`, top: `${50 + ORBIT * Math.sin(a)}%`, width: `${size}%` }}
+            >
+              <span className="@container relative block w-full transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-110 group-active:scale-95">
+                {isNext ? <span aria-hidden className="absolute inset-[12%] rounded-full ring-4 ring-saffron/80 motion-safe:animate-ping" /> : null}
+                <Planet look={b.look} className="w-full" />
+                {b.glyph ? (
+                  <span aria-hidden className="absolute inset-0 grid place-items-center pb-[4%] font-display text-[34cqw] font-extrabold leading-none text-white [text-shadow:0_3px_0_rgb(0_0_0/0.25)]">
+                    {b.glyph}
+                  </span>
+                ) : null}
+                <StatusBadge status={b.status} />
+              </span>
+              {b.label ? (
+                <span
+                  className={cn(
+                    "-mt-[14%] whitespace-nowrap rounded-full px-2.5 py-0.5 font-display text-xs font-bold shadow-sticker sm:px-3.5 sm:text-base",
+                    isNext ? "bg-saffron text-navy" : "bg-white text-navy",
+                  )}
+                >
+                  {b.label}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: BodyStatus }) {
+  if (status === "new") return null;
+  const map = {
+    gem: { el: <Gem size={16} />, bg: "bg-white" },
+    star: { el: <Glyph name="star" size={15} className="text-saffron" />, bg: "bg-navy" },
+    check: { el: <Glyph name="check" size={14} className="text-white" />, bg: "bg-teal" },
+  }[status];
+  return (
+    <span aria-hidden className={cn("absolute end-[4%] top-[6%] grid size-6 place-items-center rounded-full shadow-sticker ring-2 ring-white sm:size-8", map.bg)}>
+      {map.el}
+    </span>
+  );
+}
+
+function ArrowButton({ side, label, disabled, onClick }: { side: "start" | "end"; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "absolute top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-[#dff1ff] text-[#5b4ae6] shadow-[0_4px_0_#9cc3e6] transition-[transform,opacity] hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:grid sm:size-14",
+        side === "start" ? "start-2 sm:start-5" : "end-2 sm:end-5",
+      )}
+    >
+      <Glyph name={side === "start" ? "back" : "forward"} size={26} />
+    </button>
+  );
+}

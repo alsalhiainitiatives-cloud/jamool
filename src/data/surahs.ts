@@ -149,7 +149,6 @@ export const systemOf = (slug: string) => solarSystems.find((s) => s.slugs.inclu
 
 /** Progress ids recorded in lib/progress for each surah. */
 export const surahProgressId = {
-  read: (slug: string) => `tilawa:${slug}`,
   repeat: (slug: string) => `tardeed:${slug}`,
   memorised: (slug: string) => `hifz:${slug}`,
 };

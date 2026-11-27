@@ -31,10 +31,10 @@ export const sections: Section[] = [
   },
   {
     id: "surahs",
-    href: "/surahs",
+    href: "/noor",
     name: "قصار السور",
     tagline: "نور في القلب",
-    description: "سور قصيرة بخط واضح، نقرؤها بهدوء ونحفظها آية آية.",
+    description: "عالم نور: نردّد الآيات ونسمّعها على صفحة كالمصحف، ونتعرّف على الحروف والأعداد.",
     guide: "noor",
     greeting: "هيّا نقرأ بهدوء وتدبّر.",
   },
