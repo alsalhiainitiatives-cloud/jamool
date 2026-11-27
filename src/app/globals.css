@@ -255,3 +255,10 @@
     50% { transform: translateY(-8px) rotate(1.5deg); }
   }
 }
+
+@theme {
+  --animate-thread: thread 2.2s linear infinite;
+  @keyframes thread {
+    to { stroke-dashoffset: -22; }
+  }
+}

@@ -33,20 +33,20 @@ const sizeFor = (n: number) => (n <= 4 ? 23 : n <= 5 ? 20 : 16.5);
 const anglesFor = (n: number) => (n === 4 ? [-58, 22, 128, 208] : Array.from({ length: n }, (_, i) => -90 + (360 / n) * i + (i % 2 ? 8 : -4)));
 
 /**
- * A swipeable row of solar systems: a sun in the middle and its planets on
- * one orbit. Shared by every galaxy in Noor's world.
+ * Solar systems strung on a thread of stars, like beads on a necklace.
+ * Drag (or swipe) the necklace to bring the next system into view; the
+ * system holding the child's next planet opens first. Very little text:
+ * the planets, names and a glowing "next" ring do the talking.
  */
 export function OrbitGalaxy({
   label,
-  title,
   stats,
   systems,
   nextKey,
   cta,
-  doneMessage,
 }: {
   label: string;
-  title: string;
+  title?: string;
   stats?: ReactNode;
   systems: OrbitSystem[];
   nextKey?: string | null;
@@ -56,6 +56,8 @@ export function OrbitGalaxy({
   const slides = useRef<(HTMLElement | null)[]>([]);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const [grabbing, setGrabbing] = useState(false);
 
   const goTo = useCallback((i: number, smooth = true) => {
     const el = slides.current[i];
@@ -77,7 +79,6 @@ export function OrbitGalaxy({
     return () => io.disconnect();
   }, []);
 
-  /* Open on the system holding the next planet, once progress is known. */
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !nextKey) return;
@@ -87,86 +88,145 @@ export function OrbitGalaxy({
     goTo(i, false);
   }, [nextKey, systems, goTo]);
 
+  /* Mouse drag-to-pull (touch already scrolls natively). */
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || !track.current) return;
+    drag.current = { x: e.clientX, left: track.current.scrollLeft, moved: false };
+  }
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    const box = track.current;
+    if (!d || !box) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true;
+      setGrabbing(true);
+      box.setPointerCapture(e.pointerId);
+    }
+    if (d.moved) box.scrollLeft = d.left - dx;
+  }
+  function onPointerUp() {
+    const d = drag.current;
+    drag.current = null;
+    if (d?.moved && track.current) {
+      setGrabbing(false);
+      // settle on the bead closest to the centre
+      const mid = track.current.getBoundingClientRect();
+      const cx = mid.left + mid.width / 2;
+      let best = 0;
+      let bestD = Infinity;
+      slides.current.forEach((el, i) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const dd = Math.abs(r.left + r.width / 2 - cx);
+        if (dd < bestD) {
+          bestD = dd;
+          best = i;
+        }
+      });
+      window.setTimeout(() => goTo(best), 20);
+    }
+  }
+
   return (
-    <section aria-label={label} className="relative overflow-hidden rounded-xl bg-navy-deep shadow-lift ring-4 ring-white/10 sm:rounded-2xl">
-      <SpaceBackdrop />
+    <section aria-label={label} className="relative overflow-hidden rounded-[2rem] bg-navy-deep shadow-lift ring-4 ring-white/10 sm:rounded-[2.5rem]">
+      <SpaceBackdrop moon={false} />
       <div className="relative">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-8 sm:pt-7">
-          <h2 className="font-display text-2xl font-bold text-cream sm:text-3xl">{title}</h2>
-          {stats ? <div className="flex items-center gap-2">{stats}</div> : null}
+        {stats ? <div className="flex justify-end gap-2 px-4 pt-4 sm:px-8 sm:pt-6">{stats}</div> : null}
+
+        <div
+          ref={track}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={(e) => {
+            if (grabbing) e.preventDefault();
+          }}
+          className={cn(
+            "flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            grabbing ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-x snap-mandatory",
+          )}
+        >
+          <span aria-hidden className="w-[9%] shrink-0 sm:w-[20%] lg:w-[27%]" />
+          {systems.map((sys, i) => (
+            <article
+              key={sys.id}
+              ref={(el) => {
+                slides.current[i] = el;
+              }}
+              data-index={i}
+              aria-label={sys.name}
+              className="relative w-[82%] shrink-0 snap-center pb-28 sm:w-[60%] sm:pb-32 lg:w-[46%]"
+            >
+              <div className="relative">
+                <Thread first={i === 0} last={i === systems.length - 1} low={i % 2 === 1} />
+                <div className={cn("relative transition-[opacity,transform] duration-500", i === active ? "opacity-100" : "scale-[0.88] opacity-60")}>
+                  <SystemView sys={sys} nextKey={nextKey} low={i % 2 === 1} />
+                </div>
+              </div>
+            </article>
+          ))}
+          <span aria-hidden className="w-[9%] shrink-0 sm:w-[20%] lg:w-[27%]" />
         </div>
 
-        {systems.length > 1 ? (
-          <div role="tablist" aria-label="الكوكبات" className="mx-4 mt-5 flex w-fit max-w-[calc(100%-2rem)] gap-1 overflow-x-auto rounded-full bg-white/95 p-1.5 shadow-soft [scrollbar-width:none] sm:mx-8">
-            {systems.map((sys, i) => (
-              <button
-                key={sys.id}
-                role="tab"
-                type="button"
-                aria-selected={active === i}
-                onClick={() => goTo(i)}
-                className={cn(
-                  "min-h-10 shrink-0 rounded-full px-4 font-display text-sm font-bold transition-colors sm:px-5 sm:text-base",
-                  active === i ? "bg-[#5b4ae6] text-white shadow-[0_3px_0_#3a2caa]" : "text-navy hover:bg-navy/8",
-                )}
-              >
-                {sys.name}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="relative">
-          <div ref={track} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {systems.map((sys, i) => (
-              <article
-                key={sys.id}
-                ref={(el) => {
-                  slides.current[i] = el;
-                }}
-                data-index={i}
-                aria-label={sys.name}
-                className="w-full shrink-0 snap-center px-2 pb-24 pt-2 sm:pb-32"
-              >
-                <SystemView sys={sys} nextKey={nextKey} />
-              </article>
-            ))}
-          </div>
-          {systems.length > 1 ? (
-            <>
-              <ArrowButton side="start" label="الكوكبة السابقة" disabled={active === 0} onClick={() => goTo(active - 1)} />
-              <ArrowButton side="end" label="الكوكبة التالية" disabled={active === systems.length - 1} onClick={() => goTo(active + 1)} />
-            </>
-          ) : null}
+        {/* bead pager */}
+        <div className="absolute inset-x-0 bottom-20 flex justify-center gap-2 sm:bottom-24" aria-hidden>
+          {systems.map((s, i) => (
+            <button key={s.id} type="button" tabIndex={-1} onClick={() => goTo(i)} className={cn("size-2.5 rounded-full transition-all", i === active ? "w-7 bg-saffron" : "bg-white/30")} />
+          ))}
         </div>
 
-        <div className="absolute inset-x-0 bottom-4 flex justify-center px-4 sm:bottom-8">
+        <div className="absolute inset-x-0 bottom-4 flex justify-center px-4 sm:bottom-7">
           {cta ? (
             <Link
               href={cta.href}
-              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-saffron pe-3 ps-6 font-display text-lg font-bold text-navy shadow-[0_5px_0_#d9942a] transition-transform hover:-translate-y-0.5 active:translate-y-[3px]"
+              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-saffron pe-5 ps-2 font-display text-lg font-bold text-navy shadow-[0_5px_0_#d9942a] transition-transform hover:-translate-y-0.5 active:translate-y-[3px]"
             >
-              {cta.text}
-              <span className="grid size-9 place-items-center rounded-full bg-navy text-saffron">
-                <Glyph name="forward" size={18} />
+              <span className="grid size-11 place-items-center rounded-full bg-navy text-saffron">
+                <Glyph name="play" size={20} />
               </span>
+              {cta.text}
             </Link>
-          ) : doneMessage ? (
-            <p className="rounded-full bg-white/95 px-6 py-3 font-display text-lg font-bold text-navy">{doneMessage}</p>
-          ) : null}
+          ) : (
+            <span className="text-5xl" aria-label="أنهيت كل الكواكب">🌟</span>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-function SystemView({ sys, nextKey }: { sys: OrbitSystem; nextKey?: string | null }) {
+/**
+ * One bead's share of the necklace: a dotted star thread that enters from
+ * the slide edge, passes through the sun and leaves from the other edge.
+ * Neighbouring slides meet at the same height, so the thread is continuous.
+ */
+function Thread({ first, last, low }: { first: boolean; last: boolean; low: boolean }) {
+  // The system box is a square plus 12% padding: the sun sits at 44.6% or 55.4% of its height.
+  const y = low ? 55.4 : 44.6;
+  const edge = 50;
+  /* In RTL the first slide is on the right: it only needs the left half. */
+  const right = first ? "" : `M 100 ${edge} C 80 ${edge}, 66 ${y}, 50 ${y}`;
+  const left = last ? "" : `M 50 ${y} C 34 ${y}, 20 ${edge}, 0 ${edge}`;
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
+      {[right, left].filter(Boolean).map((d) => (
+        <g key={d}>
+          <path d={d} fill="none" stroke="#FFE7A3" strokeOpacity="0.18" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+          <path d={d} fill="none" stroke="#FFE7A3" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="0.1 12" vectorEffect="non-scaling-stroke" className="animate-thread motion-reduce:animate-none" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function SystemView({ sys, nextKey, low }: { sys: OrbitSystem; nextKey?: string | null; low?: boolean }) {
   const n = sys.bodies.length;
   const size = sizeFor(n);
   const angles = anglesFor(n);
   return (
-    <div className="mx-auto w-full max-w-[34rem]">
-      <p className="text-center text-sm text-[#c9c6f5] sm:text-base">{sys.tagline}</p>
+    <div className={cn("w-full", low ? "pt-[12%]" : "pb-[12%]")}>
       <div className="relative mx-auto aspect-square w-full">
         <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full">
           <circle cx="50" cy="50" r={ORBIT} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.35" />
@@ -232,22 +292,5 @@ function StatusBadge({ status }: { status: BodyStatus }) {
     <span aria-hidden className={cn("absolute end-[4%] top-[6%] grid size-6 place-items-center rounded-full shadow-sticker ring-2 ring-white sm:size-8", map.bg)}>
       {map.el}
     </span>
-  );
-}
-
-function ArrowButton({ side, label, disabled, onClick }: { side: "start" | "end"; label: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "absolute top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-[#dff1ff] text-[#5b4ae6] shadow-[0_4px_0_#9cc3e6] transition-[transform,opacity] hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:grid sm:size-14",
-        side === "start" ? "start-2 sm:start-5" : "end-2 sm:end-5",
-      )}
-    >
-      <Glyph name={side === "start" ? "back" : "forward"} size={26} />
-    </button>
   );
 }
