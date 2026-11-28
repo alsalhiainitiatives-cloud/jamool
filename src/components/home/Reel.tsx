@@ -37,7 +37,13 @@ export function Reel({ stops, children }: { stops: ReelStop[]; children: ReactNo
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine) return;
+    if (!fine) {
+      // touch: native snapping, turned on only after images and fonts settle
+      const on = () => document.documentElement.classList.add("reel-snap");
+      if (document.readyState === "complete") window.setTimeout(on, 300);
+      else window.addEventListener("load", () => window.setTimeout(on, 300), { once: true });
+      return () => document.documentElement.classList.remove("reel-snap");
+    }
     let lock = 0;
     const head = () => (window.innerWidth >= 1024 ? 80 : 72);
     const tops = () => slides.current.map((s) => (s ? s.getBoundingClientRect().top + window.scrollY - head() : 0));
@@ -94,11 +100,9 @@ export function Reel({ stops, children }: { stops: ReelStop[]; children: ReactNo
       if (lastSlideBottom() < window.innerHeight - 4 && dir === 1) return;
       if (go(dir)) e.preventDefault();
     };
-    document.documentElement.classList.add("reel-paged");
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
     return () => {
-      document.documentElement.classList.remove("reel-paged");
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };

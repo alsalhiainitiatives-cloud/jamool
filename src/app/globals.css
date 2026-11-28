@@ -348,9 +348,9 @@ html, body { transition: background-color 1s var(--ease-soft); }
 }
 
 /* ---- Reel: full-screen sections that snap like short-video reels ---- */
-html:has(.reel-home) { scroll-snap-type: y mandatory; scroll-padding-top: 4.5rem; }
-/* With a mouse the reel pages itself in JS; native snapping would fight it. */
-html.reel-paged { scroll-snap-type: none; }
+html:has(.reel-home) { scroll-padding-top: 4.5rem; }
+/* Touch screens snap section by section, switched on once the page has settled. */
+html.reel-snap { scroll-snap-type: y mandatory; }
 @media (min-width: 1024px) { html:has(.reel-home) { scroll-padding-top: 5rem; } }
 html:has(.reel-home) footer { scroll-snap-align: end; }
 .reel-slide { scroll-snap-align: start; scroll-snap-stop: always; }

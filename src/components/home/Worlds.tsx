@@ -1,35 +1,23 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import { Sparkle } from "@/components/brand/Decor";
-import { StoryCover } from "@/components/features/StoryCover";
 import { Planet } from "@/components/surahs/Planet";
 import { Glyph } from "@/components/ui/Glyph";
 import { noorGalaxyById } from "@/data/noor";
-import { storyBySlug } from "@/data/stories";
 import { worldByHero, type World, type WorldItem } from "@/data/worlds";
 import { cn } from "@/lib/cn";
 import { Burst, Tilt, enter, useInView } from "./fx";
+import { SceneTile } from "./SceneTile";
 
 /* ================================================================== */
 /* Shared bits                                                         */
 /* ================================================================== */
 
 function Art({ art, className }: { art: WorldItem["art"]; className?: string }) {
-  if (art.kind === "story") {
-    const story = storyBySlug(art.slug);
-    return story ? <StoryCover story={story} className={cn("size-full", className)} /> : null;
-  }
-  if (art.kind === "paint") {
-    return (
-      <div className={cn("grid size-full place-items-center p-[10%]", className)} style={{ background: art.bg }}>
-        <Image src={`/assets/alphabet/${art.slug}.webp`} alt="" width={640} height={640} sizes="260px" className="h-full w-auto transition-transform duration-700 ease-[var(--ease-bounce)] group-hover:scale-110 group-hover:-rotate-3" />
-      </div>
-    );
-  }
+  if (art.kind === "scene") return <SceneTile {...art} className={className} />;
   const g = noorGalaxyById[art.galaxy];
   return <Planet look={g.look} glow className={className} />;
 }
@@ -78,7 +66,7 @@ export function JamoolShelf() {
       <div ref={ref} className="container-page relative">
         <Title world={w} seen={seen} />
 
-        <div className="relative mx-auto mt-14 grid max-w-6xl items-end gap-6 lg:grid-cols-[1fr_15rem]">
+        <div className="relative mx-auto mt-14 grid max-w-6xl items-end gap-6 lg:grid-cols-[1fr_23rem]">
           {/* the shelf */}
           <div className="relative">
             <ul className="relative z-10 flex items-end justify-center gap-2 overflow-x-auto px-4 pb-0 pt-16 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
@@ -119,7 +107,7 @@ export function JamoolShelf() {
           {/* Jamool leaning on the shelf, waving */}
           <div className={cn("relative hidden justify-center transition-all duration-1000 ease-[var(--ease-bounce)] lg:flex", seen ? "translate-x-0 opacity-100" : "translate-x-20 opacity-0")}>
             <span aria-hidden className="absolute bottom-0 h-8 w-40 rounded-[50%] bg-black/25 blur-md" />
-            <Character id="jamool" decorative sizes="260px" className="relative !h-[21rem] !w-auto origin-bottom animate-[sway_4s_ease-in-out_infinite]" />
+            <Character id="jamool" decorative sizes="260px" className="relative !h-[28rem] !w-auto origin-bottom animate-[sway_4s_ease-in-out_infinite]" />
           </div>
         </div>
       </div>
@@ -158,7 +146,7 @@ export function ThaloobCards() {
         <div className="relative mx-auto mt-10 flex max-w-6xl flex-col items-center lg:flex-row-reverse lg:items-end lg:justify-center lg:gap-4">
           {/* Thaloob, arms crossed, sizing you up */}
           <div className={cn("relative z-0 -mb-6 transition-all duration-1000 ease-[var(--ease-bounce)] lg:mb-0", seen ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0")}>
-            <Character id="thaloob" decorative sizes="240px" className="!h-40 !w-auto lg:!h-[19rem]" />
+            <Character id="thaloob" decorative sizes="240px" className="!h-56 !w-auto lg:!h-[27rem]" />
           </div>
 
           {/* the hand of cards */}
@@ -230,7 +218,7 @@ export function NoorOrbit() {
           <span aria-hidden className="absolute inset-[6%] rounded-full border-2 border-dashed border-white/20" />
           <span aria-hidden className="absolute inset-[22%] rounded-full border border-white/10" />
           {/* Noor */}
-          <div className="absolute inset-[26%] flex items-end justify-center">
+          <div className="absolute inset-[17%] flex items-end justify-center">
             <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(255_231_163/0.45),transparent_65%)] animate-sun" />
             <Character id="noor" decorative sizes="300px" className="relative !h-full !w-auto animate-float" />
           </div>
@@ -317,7 +305,7 @@ export function MahaGallery() {
 
             {/* Maha at her easel */}
             <div className={cn("relative mt-10 hidden shrink-0 transition-all duration-1000 ease-[var(--ease-bounce)] lg:block", seen ? "translate-x-0 opacity-100" : "-translate-x-20 opacity-0")}>
-              <Character id="maha" decorative flip sizes="260px" className="!h-[21rem] !w-auto origin-bottom animate-[sway_5s_ease-in-out_infinite]" />
+              <Character id="maha" decorative flip sizes="260px" className="!h-[28rem] !w-auto origin-bottom animate-[sway_5s_ease-in-out_infinite]" />
             </div>
           </div>
         </div>

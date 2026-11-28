@@ -5,12 +5,16 @@ import type { CharacterId } from "@/lib/brand-assets";
  * Kept deliberately short: a name, one line, and things to open.
  */
 
+export type SceneIcon = "book" | "star" | "cards" | "letters" | "maze" | "search" | "trophy" | "brush" | "heart" | "hands" | "gift" | "moon";
+
 export type WorldItem = {
   title: string;
   tag: string;
   href: string;
   /** Card art: a story cover, a painted illustration, or a planet. */
-  art: { kind: "story"; slug: string } | { kind: "paint"; slug: string; bg: string } | { kind: "planet"; galaxy: "tardeed" | "tasmee" | "letters" | "numbers" };
+  art:
+    | { kind: "scene"; hero: CharacterId; icon: SceneIcon; from: string; to: string }
+    | { kind: "planet"; galaxy: "tardeed" | "tasmee" | "letters" | "numbers" };
 };
 
 export type World = {
@@ -49,11 +53,11 @@ export const worlds: World[] = [
     sub: "اختر حكاية وانطلق مع جمّول.",
     icon: "book",
     items: [
-      { title: "جمّول والنجمة الضائعة", tag: "مغامرة", href: "/stories/jamool-and-the-lost-star", art: { kind: "story", slug: "jamool-and-the-lost-star" } },
-      { title: "ثعلوب وكنز الواحة", tag: "ذكاء", href: "/stories/thaloob-and-the-oasis-treasure", art: { kind: "story", slug: "thaloob-and-the-oasis-treasure" } },
-      { title: "نور وبذرة الصدق", tag: "قيم", href: "/stories/noor-and-the-seed-of-truth", art: { kind: "story", slug: "noor-and-the-seed-of-truth" } },
-      { title: "مها واللون الناقص", tag: "خيال", href: "/stories/maha-and-the-missing-colour", art: { kind: "story", slug: "maha-and-the-missing-colour" } },
-      { title: "زيزو يتعلّم كيف يسأل", tag: "فضول", href: "/stories/zizou-learns-to-ask", art: { kind: "story", slug: "zizou-learns-to-ask" } },
+      { title: "جمّول والنجمة الضائعة", tag: "مغامرة", href: "/stories/jamool-and-the-lost-star", art: { kind: "scene", hero: "jamool", icon: "star", from: "#FFD58A", to: "#F5A63A" } },
+      { title: "ثعلوب وكنز الواحة", tag: "ذكاء", href: "/stories/thaloob-and-the-oasis-treasure", art: { kind: "scene", hero: "thaloob", icon: "gift", from: "#FFC7B5", to: "#F0563A" } },
+      { title: "نور وبذرة الصدق", tag: "قيم", href: "/stories/noor-and-the-seed-of-truth", art: { kind: "scene", hero: "noor", icon: "heart", from: "#D9CCFF", to: "#8D6BE8" } },
+      { title: "مها واللون الناقص", tag: "خيال", href: "/stories/maha-and-the-missing-colour", art: { kind: "scene", hero: "maha", icon: "brush", from: "#BFEDE3", to: "#1E9E96" } },
+      { title: "زيزو يتعلّم كيف يسأل", tag: "فضول", href: "/stories/zizou-learns-to-ask", art: { kind: "scene", hero: "zizou", icon: "moon", from: "#C6DCFF", to: "#2F7BEA" } },
     ],
   },
   {
@@ -70,11 +74,11 @@ export const worlds: World[] = [
     sub: "هل تستطيع أن تغلب ثعلوب؟",
     icon: "puzzle",
     items: [
-      { title: "ذاكرة ثعلوب", tag: "ذاكرة", href: "/games/memory", art: { kind: "paint", slug: "fox", bg: "#FFE0D6" } },
-      { title: "صيد الحروف", tag: "كلمات", href: "/games/letter-hunt", art: { kind: "paint", slug: "book", bg: "#DBE9FF" } },
-      { title: "متاهة الواحة", tag: "أحاجي", href: "/games/oasis-maze", art: { kind: "paint", slug: "palm", bg: "#E2F3D3" } },
-      { title: "أين الاختلاف؟", tag: "تركيز", href: "/games/spot-the-difference", art: { kind: "paint", slug: "butterfly", bg: "#ECE4FF" } },
-      { title: "تحدي بيئتنا", tag: "مسابقة", href: "/competitions", art: { kind: "paint", slug: "falcon", bg: "#FFE7BD" } },
+      { title: "ذاكرة ثعلوب", tag: "ذاكرة", href: "/games/memory", art: { kind: "scene", hero: "thaloob", icon: "cards", from: "#FFC7B5", to: "#F0563A" } },
+      { title: "صيد الحروف", tag: "كلمات", href: "/games/letter-hunt", art: { kind: "scene", hero: "jamool", icon: "letters", from: "#C6DCFF", to: "#2F7BEA" } },
+      { title: "متاهة الواحة", tag: "أحاجي", href: "/games/oasis-maze", art: { kind: "scene", hero: "maha", icon: "maze", from: "#CDEFB8", to: "#5DAA3A" } },
+      { title: "أين الاختلاف؟", tag: "تركيز", href: "/games/spot-the-difference", art: { kind: "scene", hero: "noor", icon: "search", from: "#D9CCFF", to: "#8D6BE8" } },
+      { title: "تحدي بيئتنا", tag: "مسابقة", href: "/competitions", art: { kind: "scene", hero: "zizou", icon: "trophy", from: "#FFE7A3", to: "#F5A63A" } },
     ],
   },
   {
@@ -91,9 +95,9 @@ export const worlds: World[] = [
     sub: "زيزو يكتب لك حكاية من خيالك.",
     icon: "spark",
     items: [
-      { title: "قصة باسمي", tag: "قصتي", href: "/ai", art: { kind: "paint", slug: "book", bg: "#DBE9FF" } },
-      { title: "قصة من خيالي", tag: "خيال", href: "/ai", art: { kind: "paint", slug: "moon", bg: "#ECE4FF" } },
-      { title: "مغامرة في الفضاء", tag: "فضاء", href: "/ai", art: { kind: "paint", slug: "sun", bg: "#FFE7BD" } },
+      { title: "قصة باسمي", tag: "قصتي", href: "/ai", art: { kind: "scene", hero: "zizou", icon: "book", from: "#C6DCFF", to: "#2F7BEA" } },
+      { title: "قصة من خيالي", tag: "خيال", href: "/ai", art: { kind: "scene", hero: "zizou", icon: "moon", from: "#D9CCFF", to: "#8D6BE8" } },
+      { title: "مغامرة في الفضاء", tag: "فضاء", href: "/ai", art: { kind: "scene", hero: "zizou", icon: "star", from: "#FFE7A3", to: "#F5A63A" } },
     ],
   },
   {
@@ -130,10 +134,10 @@ export const worlds: World[] = [
     sub: "ارسم ولوّن، وازرع القيم مع مها.",
     icon: "brush",
     items: [
-      { title: "الرسم والتلوين", tag: "فن", href: "/art", art: { kind: "paint", slug: "butterfly", bg: "#D5F0EA" } },
-      { title: "الصدق", tag: "قيمة", href: "/values", art: { kind: "paint", slug: "sun", bg: "#ECE4FF" } },
-      { title: "التعاون", tag: "قيمة", href: "/values", art: { kind: "paint", slug: "duck", bg: "#DBE9FF" } },
-      { title: "الكرم", tag: "قيمة", href: "/values", art: { kind: "paint", slug: "grapes", bg: "#FFE7BD" } },
+      { title: "الرسم والتلوين", tag: "فن", href: "/art", art: { kind: "scene", hero: "maha", icon: "brush", from: "#BFEDE3", to: "#1E9E96" } },
+      { title: "الصدق", tag: "قيمة", href: "/values", art: { kind: "scene", hero: "noor", icon: "heart", from: "#D9CCFF", to: "#8D6BE8" } },
+      { title: "التعاون", tag: "قيمة", href: "/values", art: { kind: "scene", hero: "thaloob", icon: "hands", from: "#FFC7B5", to: "#F0563A" } },
+      { title: "الكرم", tag: "قيمة", href: "/values", art: { kind: "scene", hero: "jamool", icon: "gift", from: "#FFE7A3", to: "#F5A63A" } },
     ],
   },
 ];
