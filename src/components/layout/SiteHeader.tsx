@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Glyph";
 import { mainNav } from "@/data/navigation";
 import { useProgress } from "@/lib/progress";
+import { setLang, useLang } from "@/lib/prefs";
 import { cn } from "@/lib/cn";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { stars } = useProgress();
+  const lang = useLang();
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -57,6 +59,17 @@ export function SiteHeader() {
             <Glyph name="star" size={20} className="text-amber" />
             <span suppressHydrationWarning>{stars}</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            aria-label={lang === "ar" ? "Switch games to English and 123" : "التبديل إلى العربية و١٢٣"}
+            title={lang === "ar" ? "English · 123" : "العربية · ١٢٣"}
+            className="flex min-h-11 items-center gap-1 rounded-full bg-cream p-1 font-display text-sm font-extrabold text-ink"
+            suppressHydrationWarning
+          >
+            <span className={cn("rounded-full px-2.5 py-1 transition-colors", lang === "ar" ? "bg-navy text-cream" : "text-ink/60")}>ع</span>
+            <span className={cn("rounded-full px-2.5 py-1 transition-colors", lang === "en" ? "bg-navy text-cream" : "text-ink/60")}>EN</span>
+          </button>
           <Button href="/parents" variant="primary" size="sm" className="hidden sm:inline-flex">
             دخول
           </Button>
