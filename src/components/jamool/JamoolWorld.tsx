@@ -7,6 +7,7 @@ import { Character } from "@/components/brand/Character";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
 import { KidIcon } from "./KidIcons";
+import { VoiceMic } from "./VoiceMic";
 
 const kindIcon: Record<LibraryItem["kind"], LibraryFilter> = { story: "story", video: "video", audio: "audio", photos: "photos" };
 
@@ -43,6 +44,7 @@ export function JamoolWorld() {
             placeholder="ابحث في عالم جمّول"
             className="min-w-0 flex-1 bg-transparent px-6 text-lg font-medium text-ink outline-none placeholder:text-ink/40 sm:text-xl"
           />
+          <VoiceMic onText={(t) => setQuery(t.replace(/[.،؟!]/g, ""))} label="ابحث بصوتك" className="mx-1 size-12 self-center bg-white shadow-sm sm:size-14" />
           <button type="submit" aria-label="بحث" className="grid w-16 shrink-0 place-items-center bg-[#F5A63A] text-white transition-colors hover:bg-[#E6922A] sm:w-24">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
               <circle cx="10.5" cy="10.5" r="6.5" />

@@ -10,7 +10,7 @@ import { Icon } from "./icons";
 import { Celebration, RoundBtn, useReward, type RewardResult } from "./Reward";
 import { Social } from "./Social";
 import { StoryGame } from "./StoryGame";
-import { UpNext } from "./UpNext";
+import { ViewerLayout } from "./ViewerLayout";
 import { say, useArabicVoice } from "./voice";
 
 const speeds = [
@@ -91,91 +91,98 @@ export function AudioListen({ item }: { item: LibraryItem }) {
   const R = 46;
   const C = 2 * Math.PI * R;
 
-  return (
-    <div className="min-h-[calc(100svh-5rem)] pb-16" style={{ background: `radial-gradient(80% 60% at 50% 30%, ${world.color} 0%, ${world.page} 70%, color-mix(in oklab, ${world.page} 70%, #0d0820) 100%)` }}>
-      <div className="container-page grid gap-8 pt-5 lg:grid-cols-[1fr_22rem]">
-        <div className="min-w-0">
-          <RoundBtn label="عالم جمّول" href="/stories">
-            <Icon name="home" />
-          </RoundBtn>
+  const bg = { background: `radial-gradient(80% 60% at 50% 30%, ${world.color} 0%, ${world.page} 70%, color-mix(in oklab, ${world.page} 70%, #0d0820) 100%)` };
 
-          {/* the stage */}
-          <div className="relative mx-auto mt-2 flex flex-col items-center">
-            <div className="relative aspect-square w-[min(80vw,24rem)]">
-              <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-                <circle cx="50" cy="50" r={R} fill="rgb(255 255 255 / 0.12)" stroke="rgb(255 255 255 / 0.18)" strokeWidth="3" />
-                <circle cx="50" cy="50" r={R} fill="none" stroke="#FFD866" strokeWidth="3.4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} className="transition-[stroke-dashoffset] duration-500" />
-              </svg>
-              {playing ? [0, 1, 2].map((k) => <span key={k} aria-hidden className="absolute inset-[6%] rounded-full border-2 border-white/30" style={{ animation: `ripple 2.4s ease-out ${k * 0.8}s infinite` }} />) : null}
-              <div className="absolute inset-[10%] flex items-end justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_35%,rgb(255_255_255/0.45),transparent_70%)]">
-                <Character id={item.hero} decorative priority sizes="360px" className={cn("!h-[92%] !w-auto drop-shadow-[0_12px_14px_rgb(0_0_0/0.3)]", playing && "animate-[bob_1.4s_ease-in-out_infinite]")} />
-              </div>
-            </div>
+  const media = (
+    <div className="relative flex flex-col overflow-hidden rounded-[2rem] bg-white/8 p-4 ring-1 ring-white/15 sm:p-6 lg:h-[calc(var(--stage)-2rem)]">
+      <div className="flex items-center justify-between">
+        <RoundBtn label="عالم جمّول" href="/stories" tone="dark">
+          <Icon name="home" />
+        </RoundBtn>
+        <h1 className="mx-3 line-clamp-1 text-center text-2xl font-extrabold text-white sm:text-4xl">{item.title}</h1>
+        <div className="flex gap-2" role="radiogroup" aria-label="السرعة">
+          {speeds.map((s, k) => (
+            <button key={s.rate} type="button" role="radio" aria-checked={k === speed} aria-label={s.label} title={s.label} onClick={() => setSpeed(k)} className={cn("grid size-11 place-items-center rounded-full text-2xl transition-all sm:size-12", k === speed ? "scale-110 bg-white shadow-lg" : "bg-white/15 hover:bg-white/30")}>
+              {s.pic}
+            </button>
+          ))}
+        </div>
+      </div>
 
-            <h1 className="mt-4 text-center text-3xl font-extrabold text-white sm:text-4xl">{item.title}</h1>
-
-            {/* karaoke text */}
-            <p key={page} className="mt-5 min-h-[7.5rem] w-full max-w-3xl animate-rise rounded-[1.75rem] bg-white/95 px-6 py-5 text-center text-2xl font-bold leading-loose text-[#2a1d0c] shadow-xl sm:text-3xl">
-              {words.map((w, k) => (
-                <span key={k} className={cn("rounded-lg px-0.5 transition-colors duration-150", k === wordAt && "bg-[#FFD866]", k < wordAt && "text-[#2a1d0c]/55")}>
-                  {w.w}{" "}
-                </span>
-              ))}
-            </p>
-
-            {/* controls */}
-            <div className="mt-6 flex items-center gap-4">
-              <RoundBtn label="الصفحة السابقة" onClick={() => { setPage((p) => Math.max(0, p - 1)); setWordAt(-1); }}>
-                <Icon name="prev" />
-              </RoundBtn>
-              <RoundBtn label={playing ? "إيقاف مؤقت" : "استمع"} tone="brand" big onClick={() => { setDone(null); setPlaying(!playing); }}>
-                <Icon name={playing ? "pause" : "play"} size={34} />
-              </RoundBtn>
-              <RoundBtn label="الصفحة التالية" onClick={() => { setPage((p) => Math.min(pages.length - 1, p + 1)); setWordAt(-1); }}>
-                <Icon name="next" />
-              </RoundBtn>
-            </div>
-            <div className="mt-4 flex gap-2" role="radiogroup" aria-label="السرعة">
-              {speeds.map((s, k) => (
-                <button key={s.rate} type="button" role="radio" aria-checked={k === speed} aria-label={s.label} title={s.label} onClick={() => setSpeed(k)} className={cn("grid size-12 place-items-center rounded-full text-2xl transition-all", k === speed ? "scale-110 bg-white shadow-lg" : "bg-white/15 hover:bg-white/30")}>
-                  {s.pic}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {done ? (
-            <div className="mx-auto mt-8 w-[min(36rem,100%)] animate-pop overflow-hidden rounded-[1.75rem] bg-white">
-              <Celebration
-                hero={item.hero}
-                result={done}
-                actions={
-                  <>
-                    <RoundBtn label="استمع مرة أخرى" onClick={() => { setPage(0); setDone(null); setPlaying(true); }} big>
-                      <Icon name="replay" size={30} />
-                    </RoundBtn>
-                    <RoundBtn label="هيا نتذكّر الحكاية" onClick={() => setGame(true)} tone="brand" big>
-                      <Icon name="game" size={32} />
-                    </RoundBtn>
-                    <RoundBtn label="اقرأ الكتاب" href={`/stories/${story.slug}`} big>
-                      <Icon name="book" size={30} />
-                    </RoundBtn>
-                  </>
-                }
-              />
-            </div>
-          ) : null}
-
-          <div className="mx-auto mt-8 max-w-3xl">
-            <Social id={item.id} dark />
+      <div className="grid flex-1 items-center gap-6 py-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+        {/* the hero on stage, ringed by the tale's progress */}
+        <div className="relative mx-auto aspect-square w-[min(78vw,calc(var(--stage)-14rem),34rem)]">
+          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+            <circle cx="50" cy="50" r={R} fill="rgb(255 255 255 / 0.1)" stroke="rgb(255 255 255 / 0.18)" strokeWidth="3" />
+            <circle cx="50" cy="50" r={R} fill="none" stroke="#FFD866" strokeWidth="3.4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} className="transition-[stroke-dashoffset] duration-500" />
+          </svg>
+          {playing ? [0, 1, 2].map((k) => <span key={k} aria-hidden className="absolute inset-[6%] rounded-full border-2 border-white/30" style={{ animation: `ripple 2.4s ease-out ${k * 0.8}s infinite` }} />) : null}
+          <div className="absolute inset-[9%] flex items-end justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_35%,rgb(255_255_255/0.45),transparent_70%)]">
+            <Character id={item.hero} decorative priority sizes="480px" className={cn("!h-[92%] !w-auto drop-shadow-[0_12px_14px_rgb(0_0_0/0.3)]", playing && "animate-[bob_1.4s_ease-in-out_infinite]")} />
           </div>
         </div>
 
-        <aside aria-label="استمع بعد ذلك">
-          <UpNext current={item.id} dark />
-        </aside>
+        {/* karaoke words */}
+        <div>
+          <p key={page} className="animate-rise rounded-[2rem] bg-white px-6 py-6 text-[clamp(1.5rem,2.6vw,2.6rem)] font-bold leading-[1.9] text-[#2a1d0c] shadow-2xl sm:px-9">
+            {words.map((w, k) => (
+              <span key={k} className={cn("rounded-lg px-0.5 transition-colors duration-150", k === wordAt && "bg-[#FFD866]", k < wordAt && "text-[#2a1d0c]/50")}>
+                {w.w}{" "}
+              </span>
+            ))}
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            {pages.map((_, k) => (
+              <button key={k} type="button" aria-label={`الصفحة ${k + 1}`} onClick={() => { setPage(k); setWordAt(-1); }} className={cn("h-3 rounded-full transition-all", k === page ? "w-10 bg-[#FFD866]" : "w-3 bg-white/35 hover:bg-white/60")} />
+            ))}
+          </div>
+        </div>
       </div>
-      {game ? <StoryGame story={story} voice={voice} onClose={() => setGame(false)} /> : null}
+
+      {/* controls */}
+      <div className="flex items-center justify-center gap-5">
+        <RoundBtn label="الصفحة السابقة" onClick={() => { setPage((p) => Math.max(0, p - 1)); setWordAt(-1); }} big>
+          <Icon name="prev" size={30} />
+        </RoundBtn>
+        <button type="button" aria-label={playing ? "إيقاف مؤقت" : "استمع"} title={playing ? "إيقاف مؤقت" : "استمع"} onClick={() => { setDone(null); setPlaying(!playing); }} className="grid size-24 place-items-center rounded-full bg-[#F5A63A] text-white shadow-[0_7px_0_#B8650E] transition-transform duration-200 ease-[var(--ease-bounce)] hover:scale-110 active:translate-y-1 sm:size-28">
+          <Icon name={playing ? "pause" : "play"} size={52} />
+        </button>
+        <RoundBtn label="الصفحة التالية" onClick={() => { setPage((p) => Math.min(pages.length - 1, p + 1)); setWordAt(-1); }} big>
+          <Icon name="next" size={30} />
+        </RoundBtn>
+      </div>
     </div>
   );
+
+  const below = (
+    <>
+      <Social id={item.id} dark />
+      {done ? (
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-[min(36rem,100%)] animate-pop overflow-hidden rounded-[1.75rem] bg-white">
+            <Celebration
+              hero={item.hero}
+              result={done}
+              actions={
+                <>
+                  <RoundBtn label="استمع مرة أخرى" onClick={() => { setPage(0); setDone(null); setPlaying(true); }} big>
+                    <Icon name="replay" size={30} />
+                  </RoundBtn>
+                  <RoundBtn label="هيا نتذكّر الحكاية" onClick={() => { setDone(null); setGame(true); }} tone="brand" big>
+                    <Icon name="game" size={32} />
+                  </RoundBtn>
+                  <RoundBtn label="اقرأ الكتاب" href={`/stories/${story.slug}`} big>
+                    <Icon name="book" size={30} />
+                  </RoundBtn>
+                </>
+              }
+            />
+          </div>
+        </div>
+      ) : null}
+      {game ? <StoryGame story={story} voice={voice} onClose={() => setGame(false)} /> : null}
+    </>
+  );
+
+  return <ViewerLayout current={item.id} media={media} below={below} dark style={bg} />;
 }
