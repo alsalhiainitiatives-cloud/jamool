@@ -347,19 +347,28 @@ html, body { transition: background-color 1s var(--ease-soft); }
   .tilt { transform: none !important; }
 }
 
-/* ---- Reel: each home section is a card that sinks as the next covers it ---- */
-.reel-card {
-  transform-origin: 50% 0%;
-  transform: scale(calc(1 - var(--c, 0) * 0.08)) translateY(calc(var(--c, 0) * 2.5%));
-  border-radius: calc(var(--c, 0) * 2.75rem);
-  will-change: transform;
+/* ---- Reel: full-screen sections that snap like short-video reels ---- */
+html:has(.reel-home) { scroll-snap-type: y mandatory; scroll-padding-top: 4.5rem; }
+/* With a mouse the reel pages itself in JS; native snapping would fight it. */
+html.reel-paged { scroll-snap-type: none; }
+@media (min-width: 1024px) { html:has(.reel-home) { scroll-padding-top: 5rem; } }
+html:has(.reel-home) footer { scroll-snap-align: end; }
+.reel-slide { scroll-snap-align: start; scroll-snap-stop: always; }
+.reel-slide > section { min-height: var(--stage); display: flex; flex-direction: column; justify-content: center; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-slide > section > * {
+      animation: reel-in linear both, reel-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 5% cover 42%, exit 10% exit 100%;
+    }
+  }
 }
-.reel-edge {
-  border-start-start-radius: 2.75rem;
-  border-start-end-radius: 2.75rem;
-  box-shadow: 0 -24px 50px -20px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+@keyframes reel-in {
+  from { opacity: 0; transform: translateY(9vh) scale(0.86); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
-.reel-edge > section { border-radius: inherit; }
-@media (prefers-reduced-motion: reduce) {
-  .reel-card { transform: none; border-radius: 0; }
+@keyframes reel-out {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0.15; transform: translateY(-6vh) scale(0.92); filter: blur(6px); }
 }

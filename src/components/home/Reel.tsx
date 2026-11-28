@@ -9,130 +9,143 @@ import { cn } from "@/lib/cn";
 export type ReelStop = { label: string; face?: CharacterId; color: string };
 
 /**
- * The home page as a reel of cards. Each section sticks in place while the
- * next one slides up over it; the one underneath sinks back (smaller,
- * dimmer, rounded corners) like a card being covered by the next. A column
- * of faces at the side shows where you are and jumps to any section.
- * Sections taller than the screen are pinned by their bottom edge so all of
- * their content is still seen. Reduced motion: plain scrolling.
+ * The home page as a reel, the way short-video apps move: every section
+ * fills the screen, one swipe or scroll snaps to the next, and the arriving
+ * section zooms up into focus while the leaving one recedes (CSS
+ * scroll-driven animation; browsers without it simply snap). A rail of
+ * hero faces shows where you are and jumps anywhere.
  */
 export function Reel({ stops, children }: { stops: ReelStop[]; children: ReactNode }) {
-  const panels = useRef<(HTMLDivElement | null)[]>([]);
-  const inners = useRef<(HTMLDivElement | null)[]>([]);
+  const slides = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const [calm, setCalm] = useState(false);
   const items = Children.toArray(children);
 
   useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setCalm(m.matches);
-    if (m.matches) return;
-
-    let raf = 0;
-    const header = () => (window.innerWidth >= 1024 ? 80 : 72);
-
-    /* Pin each panel so it never hides its own bottom: top = min(header, viewport - height). */
-    const pin = () => {
-      const vh = window.innerHeight;
-      panels.current.forEach((p) => {
-        if (!p) return;
-        p.style.top = `${Math.min(header(), vh - p.offsetHeight)}px`;
-      });
-    };
-
-    const frame = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      let current = 0;
-      panels.current.forEach((p, i) => {
-        const inner = inners.current[i];
-        const next = panels.current[i + 1];
-        if (!p || !inner) return;
-        const top = p.getBoundingClientRect().top;
-        if (top < vh * 0.55) current = i;
-        // how far the next card has covered this one (0..1)
-        let c = 0;
-        if (next) {
-          const nt = next.getBoundingClientRect().top;
-          c = Math.min(1, Math.max(0, 1 - (nt - header()) / (vh - header())));
-        }
-        inner.style.setProperty("--c", c.toFixed(3));
-      });
-      setActive(current);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-    const onResize = () => {
-      pin();
-      onScroll();
-    };
-
-    pin();
-    frame();
-    const ro = new ResizeObserver(onResize);
-    panels.current.forEach((p) => p && ro.observe(p));
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
+      },
+      { threshold: 0.55 },
+    );
+    slides.current.forEach((s) => s && io.observe(s));
+    return () => io.disconnect();
   }, [items.length]);
 
+  /* Mouse and keyboard: one wheel tick or key press = one section.
+     Sections taller than the screen scroll through first. Touch keeps
+     the native snapping from CSS. */
+  useEffect(() => {
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine) return;
+    let lock = 0;
+    const head = () => (window.innerWidth >= 1024 ? 80 : 72);
+    const tops = () => slides.current.map((s) => (s ? s.getBoundingClientRect().top + window.scrollY - head() : 0));
+    const go = (dir: 1 | -1) => {
+      const now = performance.now();
+      if (now < lock) return true;
+      const y = window.scrollY;
+      const vh = window.innerHeight - head();
+      const ts = tops();
+      // index of the slide currently filling the screen
+      let i = 0;
+      ts.forEach((t, k) => {
+        if (t <= y + 4) i = k;
+      });
+      const el = slides.current[i];
+      if (!el) return false;
+      const bottom = ts[i] + el.offsetHeight;
+      // still inside a tall slide: scroll through it a screen at a time
+      if (dir === 1 && bottom - (y + vh) > 140) {
+        window.scrollTo({ top: Math.min(bottom - vh, y + vh * 0.85), behavior: reduce ? "auto" : "smooth" });
+        lock = now + 650;
+        return true;
+      }
+      if (dir === -1 && y - ts[i] > 140) {
+        window.scrollTo({ top: Math.max(ts[i], y - vh * 0.85), behavior: reduce ? "auto" : "smooth" });
+        lock = now + 650;
+        return true;
+      }
+      const target = i + dir;
+      if (target < 0) return true;
+      if (target >= ts.length) return false; // let the footer scroll normally
+      window.scrollTo({ top: ts[target], behavior: reduce ? "auto" : "smooth" });
+      lock = now + 900;
+      return true;
+    };
+    const lastSlideBottom = () => {
+      const last = slides.current[slides.current.length - 1];
+      return last ? last.getBoundingClientRect().bottom : 0;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 4 || e.ctrlKey) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      // below the reel (footer): scroll normally until we come back up into it
+      if (lastSlideBottom() < window.innerHeight - 4 && dir === 1) return;
+      if (lastSlideBottom() < window.innerHeight * 0.5 && dir === -1) return;
+      if (go(dir)) e.preventDefault();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      const map: Record<string, 1 | -1> = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 };
+      const dir = map[e.key];
+      if (!dir) return;
+      if (lastSlideBottom() < window.innerHeight - 4 && dir === 1) return;
+      if (go(dir)) e.preventDefault();
+    };
+    document.documentElement.classList.add("reel-paged");
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("reel-paged");
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   const jump = (i: number) => {
-    const p = panels.current[i];
-    if (!p) return;
-    const y = i === 0 ? 0 : p.offsetTop - (window.innerWidth >= 1024 ? 80 : 72) + 2;
-    window.scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    slides.current[i]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
   return (
-    <div className="relative">
+    <div className="reel-home">
       {items.map((child, i) => (
         <div
           key={i}
+          data-i={i}
           ref={(el) => {
-            panels.current[i] = el;
+            slides.current[i] = el;
           }}
-          className={cn(!calm && "sticky")}
-          style={{ zIndex: i + 1 }}
+          className="reel-slide"
         >
-          <div
-            ref={(el) => {
-              inners.current[i] = el;
-            }}
-            className={cn("reel-card relative overflow-hidden bg-[var(--page)] transition-colors duration-1000", i > 0 && "reel-edge")}
-          >
-            {child}
-            {/* the shade that falls on a card as the next one covers it */}
-            <span aria-hidden className="pointer-events-none absolute inset-0 z-40 bg-black" style={{ opacity: "calc(var(--c, 0) * 0.45)" }} />
-          </div>
+          {child}
         </div>
       ))}
 
-      {/* the face rail */}
-      <nav aria-label="أقسام الصفحة" className="pointer-events-none fixed end-3 top-1/2 z-50 hidden -translate-y-1/2 lg:block">
-        <ol className="pointer-events-auto flex flex-col items-center gap-2 rounded-full bg-black/20 p-1.5 backdrop-blur-md">
+      <nav aria-label="أقسام الصفحة" className="fixed end-3 top-1/2 z-50 hidden -translate-y-1/2 lg:block">
+        <ol className="flex flex-col items-center gap-2 rounded-full bg-black/15 p-1.5 backdrop-blur-md">
           {stops.map((s, i) => {
             const on = i === active;
             return (
-              <li key={s.label}>
+              <li key={s.label} className="relative">
                 <button
                   type="button"
                   onClick={() => jump(i)}
                   aria-label={s.label}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "group relative grid place-items-center overflow-hidden rounded-full ring-2 transition-all duration-500 ease-[var(--ease-bounce)]",
-                    on ? "size-12 ring-white" : "size-8 opacity-70 ring-white/30 hover:size-10 hover:opacity-100",
+                    "peer grid place-items-center overflow-hidden rounded-full ring-2 transition-all duration-500 ease-[var(--ease-bounce)]",
+                    on ? "size-11 ring-white" : "size-7 opacity-60 ring-white/25 hover:size-9 hover:opacity-100",
                   )}
                   style={{ background: s.color }}
                 >
-                  {s.face ? <Character id={s.face} decorative sizes="48px" className="!h-[135%] !w-auto translate-y-[20%]" /> : <Glyph name="sparkle" size={16} className="text-white" />}
+                  {s.face ? <Character id={s.face} decorative sizes="44px" className="!h-[135%] !w-auto translate-y-[20%]" /> : <Glyph name="sparkle" size={14} className="text-white" />}
                 </button>
+                <span className="pointer-events-none absolute end-full top-1/2 me-3 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-sm font-bold text-navy opacity-0 shadow-soft transition-opacity peer-hover:opacity-100">
+                  {s.label}
+                </span>
               </li>
             );
           })}

@@ -225,7 +225,7 @@ export function NoorOrbit() {
       <div ref={ref} className="container-page relative">
         <Title world={w} seen={seen} />
 
-        <div className={cn("group/orbit relative mx-auto mb-8 mt-10 aspect-square w-[min(92vw,38rem)] transition-all duration-[1200ms] ease-[var(--ease-soft)]", seen ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
+        <div className={cn("group/orbit relative mx-auto mb-8 mt-10 aspect-square w-[min(92vw,38rem,calc(var(--stage)-11rem))] transition-all duration-[1200ms] ease-[var(--ease-soft)]", seen ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
           {/* rings */}
           <span aria-hidden className="absolute inset-[6%] rounded-full border-2 border-dashed border-white/20" />
           <span aria-hidden className="absolute inset-[22%] rounded-full border border-white/10" />
