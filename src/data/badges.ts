@@ -22,7 +22,6 @@ export const badges: Badge[] = [
   { id: "treasure-step", name: "مستكشف شجاع", hint: "افتح بوابة الأنماط في مغامرة الكنز", section: "games", prefix: "treasure:level-", count: 1 },
   { id: "treasure", name: "صائد الكنوز", hint: "اكشف سر الكنز المفقود بمستوياته الستة", section: "games", prefix: "treasure:level-", count: 6 },
   { id: "tug-win", name: "بطل شدّ الحبل", hint: "اربح مباراة في «شدّ الحبل»", section: "games", prefix: "mathtug:win", count: 1 },
-  { id: "tug-practice", name: "متدرّب ذكي", hint: "أكمل تدريبًا في «شدّ الحبل»", section: "games", prefix: "mathtug:practice", count: 1 },
   { id: "tug-master", name: "سيّد العمليات", hint: "أتقن ثلاث عمليات حسابية في «شدّ الحبل»", section: "games", prefix: "mathtug:op-", count: 3 },
   { id: "artist", name: "رسّام صغير", hint: "احفظ لوحة من رسمك", section: "art", prefix: "art:", count: 1 },
   { id: "gardener", name: "بستاني القيم", hint: "العب «ماذا تفعل؟» في القيم الست", section: "values", prefix: "storygame:value-", count: 6 },
