@@ -58,7 +58,7 @@ export function PatternBoard({ r, api, seed, onSolved, compact }: { r: PatternRo
   };
 
   return (
-    <div className={cn("relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-3", compact ? "gap-5" : "gap-8 pt-[4vh] sm:gap-12")}>
+    <div className={cn("relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-3", compact ? "gap-5" : "gap-8 pt-[11vh] sm:gap-12")}>
       <div className={cn("tq-gate-row", solved && "is-solved")} style={{ ["--n" as string]: r.length }}>
         {Array.from({ length: r.length }, (_, i) => {
           const missing = r.missing.includes(i);

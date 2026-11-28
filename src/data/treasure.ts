@@ -29,15 +29,17 @@ export type Level = {
   reward: string;
   /** Position of the location on the adventure map (% of the map art). */
   at: [number, number];
+  /** On tall screens, keep this horizontal slice of the painting in view ([from, to] as fractions). */
+  focus?: [number, number];
 };
 
 export const levels: Level[] = [
   { id: 1, title: "بوابة الأنماط", skill: "الأنماط", objective: "اكتشف القاعدة وأكمل صف الجواهر", bg: "/assets/thaloob/game/bg-gate.webp", tutorial: "انظر إلى الجواهر على البوابة: إنها تتكرر بترتيب! اختر الجوهرة التي تكمل الصف.", reward: "انفتحت البوابة!", at: [43, 82] },
-  { id: 2, title: "جسر الذاكرة", skill: "الذاكرة", objective: "تذكّر الحجارة المضيئة وأعد ترتيبها", bg: "/assets/thaloob/game/bg-bridge.webp", tutorial: "ستضيء بعض الحجارة بالترتيب. راقب جيدًا، ثم المسها بالترتيب نفسه.", reward: "اكتمل الجسر!", at: [50, 70] },
-  { id: 3, title: "متاهة الأذكياء", skill: "التخطيط", objective: "خطّط طريق ثعلوب إلى قطعة الخريطة", bg: "/assets/thaloob/game/bg-maze.webp", tutorial: "رتّب الأسهم لترسم طريق ثعلوب، ثم اضغط «انطلق» وشاهده يمشي.", reward: "وجدت قطعة من الخريطة!", at: [50, 55] },
+  { id: 2, title: "جسر الذاكرة", skill: "الذاكرة", objective: "تذكّر الحجارة المضيئة وأعد ترتيبها", bg: "/assets/thaloob/game/bg-bridge.webp", focus: [0.1, 0.97], tutorial: "ستضيء بعض الحجارة بالترتيب. راقب جيدًا، ثم المسها بالترتيب نفسه.", reward: "اكتمل الجسر!", at: [50, 70] },
+  { id: 3, title: "متاهة الأذكياء", skill: "التخطيط", objective: "خطّط طريق ثعلوب من البداية إلى المخرج", bg: "/assets/thaloob/game/bg-maze.webp", tutorial: "ثعلوب عند البداية، والمخرج في الجهة الأخرى من المتاهة. رتّب الأسهم لترسم طريقه، ثم اضغط «انطلق».", reward: "وجدت قطعة من الخريطة!", at: [50, 55] },
   { id: 4, title: "مصنع الترتيب", skill: "الترتيب", objective: "رتّب الصور من الأول إلى الأخير", bg: "/assets/thaloob/game/bg-workshop.webp", tutorial: "ضع الصور في الخانات بالترتيب الصحيح لتدور التروس.", reward: "دارت التروس وانفتح الممر!", at: [48, 37] },
   { id: 5, title: "لغز الظلال", skill: "الملاحظة", objective: "طابق كل شيء مع ظله", bg: "/assets/thaloob/game/bg-shadow.webp", tutorial: "اختر شيئًا، ثم المس ظله على الجدار. في الجولة الأخيرة أدِر الشيء ليشبه ظله.", reward: "أضاءت القاعة!", at: [57, 23] },
-  { id: 6, title: "سر الكنز", skill: "كل مهاراتك", objective: "افتح باب الكنز بثلاثة أقفال", bg: "/assets/thaloob/game/bg-treasure.webp", tutorial: "للباب ثلاثة أقفال: نمط، وذاكرة، وترتيب. استخدم كل ما تعلّمته!", reward: "انفتح صندوق الكنز!", at: [63, 9] },
+  { id: 6, title: "سر الكنز", skill: "كل مهاراتك", objective: "افتح باب الكنز بثلاثة أقفال", bg: "/assets/thaloob/game/bg-treasure.webp", tutorial: "للباب ثلاثة أقفال: نمط، وذاكرة، وخريطة ممزقة تعيد تركيبها. استخدم كل ما تعلّمته!", reward: "انفتح صندوق الكنز!", at: [63, 9] },
 ];
 
 export const intro = "وجد ثعلوب خريطة غامضة! هل تساعده في حل الألغاز واكتشاف سر الكنز؟";
@@ -62,12 +64,13 @@ export const memoryStones = 6;
 /* ---------- Level 3: maze ---------- */
 /**
  * Grid rows: "#" hedge, "." path, "o" rock, "S" start, "G" map piece.
- * Each command is an arrow with 1–4 steps (tapping the same arrow again adds a step).
+ * The hedge wall has two gaps: "S" (the way in, left) and "G" (the way out, right).
+ * Each command is an arrow with 1–6 steps (tapping the same arrow again adds a step).
  */
 export const mazes: string[][] = [
-  ["..#S..", ".o#.#.", ".....#", "##.#..", "G..#o.", ".#...."],
-  ["S..#.", "##.#.", "...#.", ".###.", "....G"],
-  ["S.o...", "#.##.#", "..#..o", ".##.#.", "....#G", ".o#..."],
+  ["#######", "S...#.#", "###.#.#", "#...#.#", "#.###.#", "#.....G", "#######"],
+  ["#######", "S.#...#", "#.#.#.#", "#...#.#", "###.#.#", "#...#.G", "#######"],
+  ["########", "S..#...#", "##.#.#.#", "#..#o#.#", "#.##.#.#", "#....#.#", "#.##...G", "########"],
 ];
 export const MAX_COMMANDS = 10;
 
@@ -90,7 +93,7 @@ export const shadowRounds: ShadowRound[] = [
 /* ---------- Level 6: the three locks ---------- */
 export const finalPattern: PatternRound = { rule: ["heart", "star", "star"], length: 6, missing: [5], choices: ["star", "heart", "hex"] };
 export const finalMemory: Gem[] = ["star", "round", "heart", "round"];
-/** Map pieces: the child lines them up by the number of steps on the path. */
+/** The torn map: three strips the child puts back together. */
 export const finalPieces = [1, 2, 3];
 
 export const BADGE_PREFIX = "treasure:";

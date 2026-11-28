@@ -19,7 +19,6 @@ export const badges: Badge[] = [
   { id: "explorer", name: "مستكشف الصور", hint: "شاهد كل صور ألبوم", section: "stories", prefix: "photos:", count: 1 },
   { id: "letters", name: "صديق الحروف", hint: "أنهِ نشاطًا في الحروف أو الأرقام", section: "learn", prefix: "learn:", count: 1 },
   { id: "hafiz", name: "حافظ صغير", hint: "سمّع سورة من قصار السور من حفظك", section: "surahs", prefix: "hifz:", count: 1 },
-  { id: "memory", name: "بطل الذاكرة", hint: "اربح جولة في لعبة الذاكرة", section: "games", prefix: "game:", count: 1 },
   { id: "treasure-step", name: "مستكشف شجاع", hint: "افتح بوابة الأنماط في مغامرة الكنز", section: "games", prefix: "treasure:level-", count: 1 },
   { id: "treasure", name: "صائد الكنوز", hint: "اكشف سر الكنز المفقود بمستوياته الستة", section: "games", prefix: "treasure:level-", count: 6 },
   { id: "artist", name: "رسّام صغير", hint: "احفظ لوحة من رسمك", section: "art", prefix: "art:", count: 1 },

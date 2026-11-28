@@ -58,7 +58,7 @@ function Maze({ grid, api }: { grid: string[]; api: ReturnType<typeof useLevel> 
     api.sfx("tap", dirRot[d] / 30);
     setCmds((cs) => {
       const last = cs[cs.length - 1];
-      if (last && last.d === d && last.n < 4) return [...cs.slice(0, -1), { d, n: last.n + 1 }];
+      if (last && last.d === d && last.n < 6) return [...cs.slice(0, -1), { d, n: last.n + 1 }];
       return cs.length >= MAX_COMMANDS ? cs : [...cs, { d, n: 1 }];
     });
   };
@@ -111,25 +111,31 @@ function Maze({ grid, api }: { grid: string[]; api: ReturnType<typeof useLevel> 
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const msg = { plan: cmds.length ? "أكمل خطتك ثم اضغط «انطلق»" : "خطّط الطريق إلى قطعة الخريطة", run: "ثعلوب في الطريق…", bump: "طريق مسدود! عدّل خطتك", short: "اقتربت! أضف خطوات أخرى", win: "وصل ثعلوب!" }[state];
+  const msg = { plan: cmds.length ? "أكمل خطتك ثم اضغط «انطلق»" : "خطّط طريق ثعلوب إلى المخرج", run: "ثعلوب في الطريق…", bump: "طريق مسدود! عدّل خطتك", short: "اقتربت! أضف خطوات أخرى", win: "وصل ثعلوب!" }[state];
 
   return (
     <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-3 pb-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10 lg:pt-[2vh]">
       <div className="tq-maze" style={{ ["--cols" as string]: cols, ["--rows" as string]: rows } as CSSProperties} role="img" aria-label={`متاهة ${rows.toLocaleString("ar-EG")} في ${cols.toLocaleString("ar-EG")}`}>
         {grid.flatMap((row, r) =>
           [...row].map((ch, c) => (
-            <span key={`${r}-${c}`} className="tq-cell">
+            <span key={`${r}-${c}`} className={cn("tq-cell", ch === "#" && "is-wall", "SG".includes(ch) && "is-gate")}>
               <Sprite src={ch === "#" ? ART.hedge : ART.path} className={cn("absolute inset-0 h-full w-full", ch === "#" && "tq-hedge")} />
               {ch === "o" ? <Sprite src={ART.rock} className="absolute inset-[8%] h-[84%] w-[84%]" /> : null}
             </span>
           )),
         )}
-        <span className="tq-maze-goal" style={{ ["--r" as string]: goal[0], ["--c" as string]: goal[1] } as CSSProperties}>
-          <Sprite src={ART.map} alt="قطعة الخريطة" className={cn("h-full w-full", state !== "win" && "tq-float")} />
+        {/* the way in and the way out: gaps in the hedge wall, clearly marked */}
+        <span className="tq-maze-door is-in" style={{ ["--r" as string]: start[0], ["--c" as string]: start[1] } as CSSProperties} aria-hidden>
+          <span className="tq-door-tag">البداية</span>
+        </span>
+        <span className="tq-maze-door is-out" style={{ ["--r" as string]: goal[0], ["--c" as string]: goal[1] } as CSSProperties}>
+          <span className="tq-door-glow" aria-hidden />
+          <img src={ART.map} alt="قطعة الخريطة عند المخرج" className={cn("tq-door-prize", state !== "win" && "tq-float")} />
+          <span className="tq-door-tag is-out">المخرج</span>
           {state === "win" ? <Twinkle /> : null}
         </span>
         <span className={cn("tq-maze-hero", state === "bump" && "tq-bump")} style={{ ["--r" as string]: pos[0], ["--c" as string]: pos[1] } as CSSProperties}>
-          <Sprite src={THALOOB} alt="ثعلوب" className={cn("h-full w-auto", face === "right" && "-scale-x-100")} />
+          <img src={THALOOB} alt="ثعلوب" className={cn("tq-maze-fox", face === "right" && "-scale-x-100")} />
         </span>
       </div>
 

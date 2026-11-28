@@ -27,7 +27,7 @@ export function TreasureChamber() {
 }
 
 function Locks({ n }: { n: number }) {
-  const names = ["قفل النمط", "قفل الذاكرة", "قفل الترتيب"];
+  const names = ["قفل النمط", "قفل الذاكرة", "قفل الخريطة"];
   return (
     <ol className="flex gap-2 sm:gap-4" aria-label="أقفال الباب">
       {names.map((t, i) => (
@@ -94,46 +94,50 @@ function GlowLock({ api }: { api: LevelApi }) {
   );
 }
 
+/**
+ * The last lock: the treasure map was torn into three strips. Pick a strip,
+ * then tap where it belongs; the dotted path and the edges show the way.
+ */
 function PiecesLock({ api }: { api: LevelApi }) {
   const order = shuffle(finalPieces, 4);
+  const [sel, setSel] = useState<number | null>(null);
   const [placed, setPlaced] = useState<number[]>([]);
   const [bad, setBad] = useState<number | null>(null);
   const done = placed.length === finalPieces.length;
 
-  const put = (n: number) => {
-    if (done || placed.includes(n)) return;
-    if (n === finalPieces[placed.length]) {
+  const drop = (slot: number) => {
+    if (done || sel === null || placed.includes(slot)) return;
+    if (sel === slot) {
       api.sfx("good", placed.length * 2);
-      const p = [...placed, n];
+      const p = [...placed, slot];
       setPlaced(p);
-      if (p.length === finalPieces.length) window.setTimeout(api.next, 1600);
+      setSel(null);
+      if (p.length === finalPieces.length) window.setTimeout(api.next, 1700);
     } else {
       api.sfx("oops");
       api.hint();
-      setBad(n);
+      setBad(slot);
       window.setTimeout(() => setBad(null), 600);
     }
   };
 
   return (
     <>
-      <Nudge text={done ? "اكتملت الخريطة!" : "رتّب قطع الخريطة: من الخطوة الأقل إلى الأكثر"} />
-      <ol className="tq-mapline" aria-label="الخريطة">
-        {finalPieces.map((_, i) => (
-          <li key={i} className={cn("tq-mapslot", placed[i] !== undefined && "is-full")}>
-            {placed[i] ? (
-              <span className="tq-pop relative block h-full">
-                <Piece n={placed[i]} />
-                {done ? <Twinkle n={5} /> : null}
-              </span>
-            ) : null}
+      <Nudge text={done ? "اكتملت الخريطة! الكنز هنا" : sel === null ? "الخريطة ممزقة! اختر قطعة" : "أين مكان هذه القطعة؟ المس مكانها"} />
+      <ol className={cn("tq-mapline", done && "is-done")} aria-label="الخريطة">
+        {finalPieces.map((n) => (
+          <li key={n}>
+            <button type="button" onClick={() => drop(n)} disabled={done || sel === null || placed.includes(n)} className={cn("tq-mapslot", placed.includes(n) && "is-full", sel !== null && !placed.includes(n) && "is-target", bad === n && "tq-shake")} aria-label={placed.includes(n) ? "قطعة في مكانها" : "مكان فارغ في الخريطة"}>
+              {placed.includes(n) ? <Strip n={n} className="tq-pop" /> : null}
+            </button>
           </li>
         ))}
+        {done ? <Twinkle n={10} /> : null}
       </ol>
       <div className="flex gap-3 sm:gap-6" role="group" aria-label="قطع الخريطة">
         {order.map((n) => (
-          <button key={n} type="button" onClick={() => put(n)} disabled={placed.includes(n) || done} className={cn("tq-piece", placed.includes(n) && "is-used", bad === n && "tq-shake")} aria-label={`قطعة فيها ${n.toLocaleString("ar-EG")} خطوات`}>
-            <Piece n={n} />
+          <button key={n} type="button" onClick={() => { api.sfx("tap"); setSel(n); }} disabled={placed.includes(n) || done} aria-pressed={sel === n} className={cn("tq-piece", placed.includes(n) && "is-used", sel === n && "is-sel")} aria-label={`قطعة الخريطة ${n.toLocaleString("ar-EG")}`}>
+            <Strip n={n} />
           </button>
         ))}
       </div>
@@ -142,16 +146,7 @@ function PiecesLock({ api }: { api: LevelApi }) {
   );
 }
 
-/** A map piece with n golden footsteps drawn on it. */
-function Piece({ n }: { n: number }) {
-  return (
-    <span className="relative block h-full w-full">
-      <Sprite src={ART.map} className="h-full w-full" />
-      <span className="absolute inset-0 flex items-center justify-center gap-[6%]" aria-hidden>
-        {Array.from({ length: n }, (_, k) => (
-          <span key={k} className="tq-step" />
-        ))}
-      </span>
-    </span>
-  );
+/** One of three vertical strips of the treasure map art. */
+function Strip({ n, className }: { n: number; className?: string }) {
+  return <span className={cn("tq-strip", className)} style={{ backgroundImage: `url(${ART.map})`, backgroundPosition: `${(n - 1) * 50}% 50%` }} aria-hidden />;
 }

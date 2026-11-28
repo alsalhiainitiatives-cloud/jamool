@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MemoryGame } from "@/components/features/MemoryGame";
 import { PageHero } from "@/components/layout/PageHero";
 import { PageBody, SectionHeading, SectionShell } from "@/components/layout/Shell";
 import { Button } from "@/components/ui/Button";
@@ -35,25 +34,10 @@ export default async function GamePage({ params }: Props) {
         </ul>
       </PageHero>
       <PageBody>
-        {game.status === "ready" ? (
-          <div className="grid gap-10 lg:grid-cols-[1fr_18rem]">
-            <MemoryGame />
-            <aside className="h-fit rounded-xl bg-accent-soft p-6">
-              <h2 className="text-xl">طريقة اللعب</h2>
-              <ol className="mt-4 grid gap-3">
-                {game.howTo.map((step, i) => (
-                  <li key={step} className="flex gap-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-deep font-display font-bold text-white">{i + 1}</span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </aside>
-          </div>
-        ) : (
+        {(
           <>
             <SectionHeading center title="هذه اللعبة قيد الإعداد" />
-            <EmptyState character="thaloob" title="ثعلوب ما زال يجهّزها" action={<Button href="/games/memory">العب «ذاكرة ثعلوب» الآن</Button>}>
+            <EmptyState character="thaloob" title="ثعلوب ما زال يجهّزها" action={<Button href="/games/treasure">العب «سر الكنز المفقود» الآن</Button>}>
               لم تُنشر هذه اللعبة بعد. نعرضها هنا لتتعرف على ما نخطط له فقط.
             </EmptyState>
           </>

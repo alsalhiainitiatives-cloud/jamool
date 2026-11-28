@@ -74,7 +74,7 @@ export const worlds: World[] = [
     sub: "هل تستطيع أن تغلب ثعلوب؟",
     icon: "puzzle",
     items: [
-      { title: "ذاكرة ثعلوب", tag: "ذاكرة", href: "/games/memory", art: { kind: "scene", hero: "thaloob", icon: "cards", from: "#FFC7B5", to: "#F0563A" } },
+      { title: "سر الكنز المفقود", tag: "ألغاز", href: "/games/treasure", art: { kind: "scene", hero: "thaloob", icon: "gift", from: "#FFC7B5", to: "#F0563A" } },
       { title: "صيد الحروف", tag: "كلمات", href: "/games/letter-hunt", art: { kind: "scene", hero: "jamool", icon: "letters", from: "#C6DCFF", to: "#2F7BEA" } },
       { title: "متاهة الواحة", tag: "أحاجي", href: "/games/oasis-maze", art: { kind: "scene", hero: "maha", icon: "maze", from: "#CDEFB8", to: "#5DAA3A" } },
       { title: "أين الاختلاف؟", tag: "تركيز", href: "/games/spot-the-difference", art: { kind: "scene", hero: "noor", icon: "search", from: "#D9CCFF", to: "#8D6BE8" } },

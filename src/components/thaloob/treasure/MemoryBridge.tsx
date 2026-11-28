@@ -8,13 +8,18 @@ import { ART, Sprite, THALOOB, Twinkle } from "./pieces";
 
 /** The six painted stones in bg-bridge (x, y centre and width, % of the painting). */
 const STONES: [number, number, number][] = [
-  [25, 78, 15],
-  [39, 70, 13],
+  [25, 76, 15],
+  [39, 68, 13],
   [51, 63, 12],
-  [63, 58.5, 11],
-  [74, 55, 10],
-  [84, 51.5, 9.5],
+  [63, 58, 11.5],
+  [74, 54, 10.5],
+  [84, 51, 10],
 ];
+/** Where Thaloob waits (left bank) and arrives (right bank). */
+const BANK_START: [number, number] = [15, 89];
+const BANK_END: [number, number] = [94, 57];
+/** Nearer spots look bigger: Thaloob's height follows the depth of the scene. */
+const heroH = (y: number) => `${Math.max(14, 14 + (y - 50) * 0.55)}%`;
 
 function makeSeq(len: number, seed: number) {
   const out: number[] = [];
@@ -89,52 +94,32 @@ function Bridge({ len, seed, api }: { len: number; seed: number; api: ReturnType
   }[phase];
 
   return (
-    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-3 pt-[3vh]">
-      <Nudge text={msg} />
-      {phase === "ready" ? (
-        <button type="button" onClick={show} className="tq-cta" autoFocus>
-          أرني الحجارة
-        </button>
-      ) : null}
-      {/* wide screens: the painted stones themselves light up and are tapped */}
-      <div className="tq-cover only-wide-q" aria-hidden={false}>
-        <span className="tq-hero-at" style={{ left: at === null ? (phase === "done" ? "93%" : "11%") : `${STONES[at][0]}%`, top: at === null ? (phase === "done" ? "50%" : "80%") : `${STONES[at][1] - 1}%` }}>
-          <Sprite src={THALOOB} alt="ثعلوب" className={cn("tq-hero h-full w-auto", at !== null && "tq-hop-s")} key={`${at}-${phase}`} />
-        </span>
+    <>
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-3 pt-[3vh]">
+        <Nudge text={msg} />
+        {phase === "ready" ? (
+          <button type="button" onClick={show} className="tq-cta" autoFocus>
+            أرني الحجارة
+          </button>
+        ) : null}
+      </div>
+      {/* the painted stones themselves light up and are tapped; Thaloob stands on them */}
+      <div className="tq-cover tq-focus tq-stones">
+        {(() => {
+          const [x, y] = at !== null ? [STONES[at][0], STONES[at][1]] : phase === "done" ? BANK_END : BANK_START;
+          return (
+            <span className="tq-hero-at" style={{ left: `${x}%`, top: `${y}%`, height: heroH(y) }}>
+              <img src={THALOOB} alt="ثعلوب" className={cn("tq-hero h-full w-auto max-w-none", (at !== null || phase === "done") && "tq-hop-s")} key={`${at}-${phase}`} />
+              {phase === "done" ? <Twinkle /> : null}
+            </span>
+          );
+        })()}
         {STONES.map(([x, y, w], n) => (
           <button key={n} type="button" onClick={() => tap(n)} disabled={phase !== "repeat"} aria-label={`الحجر ${(n + 1).toLocaleString("ar-EG")}`} className={cn("tq-pstone", lit === n && "is-lit", phase === "repeat" && "is-ready")} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%` }}>
             <Sprite src={ART.stoneLit} className="tq-stone-glow h-full w-full" />
           </button>
         ))}
-        {phase === "done" ? <span className="absolute" style={{ left: "93%", top: "44%", width: "8%", height: "14%" }}><Twinkle /></span> : null}
       </div>
-      {/* tall screens: a row of stones */}
-      <div className="tq-bridge only-tall-q" role="group" aria-label="حجارة الجسر">
-        <span className={cn("tq-bank tq-bank-start", at === null && phase !== "done" && "has-hero")}>{at === null && phase !== "done" ? <Sprite src={THALOOB} alt="ثعلوب" className="tq-hero h-full w-auto" /> : null}</span>
-        {Array.from({ length: memoryStones }, (_, n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => tap(n)}
-            disabled={phase !== "repeat"}
-            aria-label={`الحجر ${(n + 1).toLocaleString("ar-EG")}`}
-            className={cn("tq-stone", lit === n && "is-lit", phase === "repeat" && "is-ready")}
-            style={{ ["--k" as string]: n }}
-          >
-            <Sprite src={ART.stone} className="absolute inset-0 h-full w-full" />
-            <Sprite src={ART.stoneLit} className="tq-stone-glow absolute inset-0 h-full w-full" />
-            {at === n && phase !== "done" ? <Sprite src={THALOOB} alt="ثعلوب" className="tq-hero tq-hop absolute bottom-[40%] left-1/2 h-[190%] w-auto -translate-x-1/2" /> : null}
-          </button>
-        ))}
-        <span className="tq-bank tq-bank-end">
-          {phase === "done" ? (
-            <>
-              <Sprite src={THALOOB} alt="ثعلوب" className="tq-hero tq-hop h-full w-auto" />
-              <Twinkle />
-            </>
-          ) : null}
-        </span>
-      </div>
-    </div>
+    </>
   );
 }

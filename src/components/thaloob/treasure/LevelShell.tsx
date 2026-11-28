@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/jamool/icons";
 import { RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import { levelKey, levels, type Level, type LevelId } from "@/data/treasure";
@@ -79,8 +79,13 @@ export function LevelShell({ level, api, children, prize }: { level: Level; api:
   }, [api.result]);
 
   return (
-    <div className="tq-stage relative isolate flex h-[calc(100svh-4.5rem)] min-h-[36rem] flex-col overflow-hidden bg-[#141936]">
-      <div className="tq-cover -z-10" aria-hidden>
+    <div className="tq-stage relative isolate flex h-[calc(100svh-4.5rem)] min-h-[36rem] flex-col overflow-hidden bg-[#141936]" style={level.focus ? ({ ["--f0" as string]: level.focus[0], ["--f1" as string]: level.focus[1] } as CSSProperties) : undefined}>
+      {level.focus ? (
+        <div className="tq-backdrop -z-20" aria-hidden>
+          <Image src={level.bg} alt="" fill sizes="50vw" className="object-cover" />
+        </div>
+      ) : null}
+      <div className={cn("tq-cover -z-10", level.focus && "tq-focus")} aria-hidden>
         <Image src={level.bg} alt="" fill priority sizes="100vw" className="object-cover" />
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(14_18_48/0.45),transparent_22%,transparent_70%,rgb(14_18_48/0.35))]" />

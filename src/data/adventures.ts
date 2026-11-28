@@ -25,13 +25,13 @@ export const adventures: Adventure[] = [
     cta: "اقرأ القصة",
   },
   {
-    id: "game-memory",
+    id: "game-treasure",
     kind: "لعبة",
-    title: "ذاكرة ثعلوب",
-    blurb: "اقلب البطاقات وطابق أصدقاء جمّول.",
-    href: "/games/memory",
+    title: "ثعلوب وسر الكنز المفقود",
+    blurb: "ستة ألغاز على جزيرة الكنز: أنماط وذاكرة ومتاهة وترتيب وظلال.",
+    href: "/games/treasure",
     section: "games",
-    ages: ["3-5", "6-8", "9-12"],
+    ages: ["6-8", "9-12"],
     cta: "العب الآن",
   },
   {
