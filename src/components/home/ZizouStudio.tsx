@@ -17,8 +17,8 @@ const PAGE_MS = 4800;
 
 /**
  * Zizou's world: "the story where you are the hero". A tablet plays a
- * short illustrated story, and two cartoon buttons lead to the two paths:
- * famous stories retold with the child as the hero, and brand-new stories.
+ * short illustrated story, and cartoon buttons open the three formats:
+ * original stories, adaptations and short films.
  */
 export function ZizouStudio() {
   const [page, setPage] = useState(0);
@@ -101,10 +101,11 @@ export function ZizouStudio() {
           </div>
         </div>
 
-        {/* the two paths, as chunky cartoon buttons */}
+        {/* the three formats */}
         <div className="mt-8 flex flex-wrap justify-center gap-5 sm:gap-8">
-          <ToonButton href="/ai#personal" label="قصص مشهورة" face="#FFC43D" deep="#C98A12" icon={<CrownBook />} tilt="-rotate-2" />
-          <ToonButton href="/ai#create" label="قصة جديدة" face="#7FD3FF" deep="#2F7BEA" icon={<MagicWand />} tilt="rotate-2" />
+          <ToonButton href="/ai#personal" label="أنت البطل" face="#FFC43D" deep="#C98A12" icon={<CrownBook />} tilt="-rotate-2" />
+          <ToonButton href="/ai#create" label="قصة من خيالك" face="#7FD3FF" deep="#2F7BEA" icon={<MagicWand />} tilt="rotate-2" />
+          <ToonButton href="/ai#film" label="فيلمك القصصي" face="#D9CCFF" deep="#875ED2" icon={<Glyph name="play" size={27} className="text-navy" />} tilt="-rotate-1" />
         </div>
       </div>
     </section>
