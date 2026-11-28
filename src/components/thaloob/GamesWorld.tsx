@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/jamool/icons";
 import { RoundBtn } from "@/components/jamool/Reward";
-import { categoryLabel, gameCategories, gameHref, games, type GameCategory } from "@/data/games";
+import { gameCategories, gameCategoryText, gameHref, games, type GameCategory } from "@/data/games";
 import { levels } from "@/data/treasure";
 import { useTreasure } from "@/lib/treasure-progress";
 import { cn } from "@/lib/cn";
@@ -19,8 +19,8 @@ export function GamesWorld() {
   const t = useTreasure();
   const [cat, setCat] = useState<GameCategory | "all">("all");
   const featured = games.find((g) => g.featured)!;
-  const ready = games.filter((g) => g.status === "ready" && (cat === "all" || g.category === cat));
-  const soon = games.filter((g) => g.status === "planned");
+  const ready = games.filter((g) => g.status === "ready" && (cat === "all" || g.categories.includes(cat)));
+  const soon = games.filter((g) => g.status === "planned" && (cat === "all" || g.categories.includes(cat)));
   const next = levels.find((l) => !t.done[l.id]);
 
   return (
@@ -41,7 +41,7 @@ export function GamesWorld() {
         {/* featured adventure */}
         <Link href={gameHref(featured)} className="gw-hero group mt-6 block">
           <span className="absolute inset-0 overflow-hidden rounded-[2rem]">
-            <Image src={featured.cover!} alt="" fill priority sizes="(min-width: 1024px) 80rem, 100vw" className="gw-hero-art object-cover" />
+            <Image src={featured.poster ?? featured.cover!} alt="" fill priority sizes="(min-width: 1024px) 80rem, 100vw" className="gw-hero-art object-cover" />
             <span className="absolute inset-0 bg-[linear-gradient(to_left,rgb(8_30_56/0.95)_0%,rgb(8_30_56/0.75)_38%,transparent_70%)]" />
           </span>
           <span className="relative flex h-full max-w-xl flex-col justify-center gap-3 p-6 sm:p-10">
@@ -62,30 +62,31 @@ export function GamesWorld() {
         </Link>
 
         {/* playable library */}
-        <section className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">ألعاب جاهزة</h2>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="نوع اللعبة">
-              {[{ value: "all" as const, label: "الكل" }, ...gameCategories].map((c) => (
-                <button key={c.value} type="button" aria-pressed={cat === c.value} onClick={() => setCat(c.value)} className={cn("gw-chip", cat === c.value && "is-on")}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <section className="mt-10">
+          <nav aria-label="أنواع الألعاب" className="gw-cats">
+            {[{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories].map((c) => (
+              <button key={c.value} type="button" aria-pressed={cat === c.value} onClick={() => setCat(c.value)} className={cn("gw-cat", cat === c.value && "is-on")}>
+                <span className="gw-cat-icon">
+                  <Image src={`/assets/thaloob/icons/${c.value}.webp`} alt="" width={240} height={240} sizes="96px" />
+                </span>
+                <span className="gw-cat-label">{c.label}</span>
+              </button>
+            ))}
+          </nav>
+          <ul key={cat} className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
             {ready.map((g, i) => (
               <li key={g.slug} className="gw-card-wrap" style={{ animationDelay: `${i * 80}ms` }}>
                 <Link href={gameHref(g)} className="gw-card group">
                   <span className="gw-cover">
-                    {g.cover ? <Image src={g.cover} alt="" fill sizes="(min-width: 1024px) 20rem, 46vw" className="object-cover transition-transform duration-700 group-hover:scale-105" /> : null}
+                    {g.isNew ? <span className="gw-new">جديدة</span> : null}
+                    {g.cover ? <Image src={g.cover} alt="" fill sizes="(min-width: 1024px) 26rem, (min-width: 640px) 46vw, 92vw" className="object-cover transition-transform duration-700 group-hover:scale-105" /> : null}
                     <span className="gw-play" aria-hidden>
                       <Icon name="play" size={30} />
                     </span>
                   </span>
                   <span className="mt-3 block font-display text-xl font-extrabold leading-tight">{g.title}</span>
                   <span className="mt-1 block text-sm font-bold text-[#7FE7E0]">
-                    {categoryLabel(g.category)} · {g.ages}
+                    {gameCategoryText(g)} · {g.ages}
                   </span>
                 </Link>
               </li>
