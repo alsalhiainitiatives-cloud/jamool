@@ -357,7 +357,7 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 .reel-slide > section { min-height: var(--stage); display: flex; flex-direction: column; justify-content: center; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reel-slide > section > * {
+    .reel-slide > section:not(.jamool-hero) > * {
       animation: reel-in linear both, reel-out linear both;
       animation-timeline: view(), view();
       animation-range: entry 5% cover 42%, exit 10% exit 100%;

@@ -1,189 +1,168 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Character } from "@/components/brand/Character";
-import { Sparkle } from "@/components/brand/Decor";
 import { Glyph } from "@/components/ui/Glyph";
 import { worlds } from "@/data/worlds";
-import { cn } from "@/lib/cn";
 import { HeroBanner } from "./HeroBanner";
-import { HeroVideo } from "./HeroVideo";
+import "./HeroSlider.css";
 
-const DURATION = 7000;
-const COUNT = worlds.length + 1; // the friends' clip, then one page per hero
-const HOME_PAGE = "#322F9E";
+const duration = 8_000;
+const count = worlds.length;
 
-const titles: Record<string, string> = {
-  jamool: "جمّول وعالم الحكايات",
-  thaloob: "ثعلوب وتحدّي الألغاز",
-  zizou: "زيزو وقصص الخيال",
-  noor: "نور ومجرّات المعرفة",
-  maha: "مها وحديقة الألوان",
-};
-
-/* Night scenes take light titles; daylight scenes take the hero's deep colour. */
-
-const stars: [number, number, number, number][] = [
-  [4, 12, 18, 0], [12, 70, 12, 1.1], [94, 18, 16, 2.3], [90, 78, 12, 1.7], [50, 6, 10, 2.9],
-];
-
-/**
- * The home hero is a luxury board book. Each page is a full illustrated
- * scene with its hero standing in it and a picture-book title; turning the
- * page (autoplay, swipe, arrows or the faces below) flips it over the
- * spine on the right, the way Arabic books open. The whole home page takes
- * on the colour of the hero on show.
- */
 export function HeroSlider() {
-  const [i, setI] = useState(0);
-  const [leaving, setLeaving] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [calm, setCalm] = useState(false);
-  const touch = useRef<{ x: number; y: number } | null>(null);
-
-  const go = useCallback(
-    (k: number) => {
-      const next = ((k % COUNT) + COUNT) % COUNT;
-      if (next === i) return;
-      setLeaving(i);
-      setI(next);
-    },
-    [i],
-  );
+  const [index, setIndex] = useState(0);
+  const [rotation, setRotation] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [filmOpen, setFilmOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  const world = worlds[index];
+  const playing = rotation && onScreen && tabVisible && !hovered && !filmOpen && !reducedMotion;
 
   useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setCalm(m.matches);
-    const vis = () => setPaused(document.hidden);
-    document.addEventListener("visibilitychange", vis);
-    return () => document.removeEventListener("visibilitychange", vis);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => {
+      setReducedMotion(preference.matches);
+      if (preference.matches) setRotation(false);
+    };
+    const syncVisibility = () => setTabVisible(!document.hidden);
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.intersectionRatio >= 0.4), { threshold: 0.4 });
+    if (section.current) observer.observe(section.current);
+    syncMotion();
+    syncVisibility();
+    preference.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      preference.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
 
-  /* The whole page wears the colour of the hero on show. */
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--page", i === 0 ? HOME_PAGE : worlds[i - 1].page);
-  }, [i]);
-  useEffect(() => () => void document.documentElement.style.removeProperty("--page"), []);
+    document.documentElement.style.setProperty("--page", world.page);
+    return () => void document.documentElement.style.removeProperty("--page");
+  }, [world.page]);
 
   useEffect(() => {
-    if (leaving === null) return;
-    const t = window.setTimeout(() => setLeaving(null), 1100);
-    return () => window.clearTimeout(t);
-  }, [leaving]);
+    if (!playing) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % count), duration);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
-  useEffect(() => {
-    if (paused || calm) return;
-    const t = window.setTimeout(() => go(i + 1), i === 0 ? DURATION + 2000 : DURATION);
-    return () => window.clearTimeout(t);
-  }, [i, paused, calm, go]);
+  function select(next: number) {
+    setRotation(false);
+    setIndex((next + count) % count);
+  }
 
+  function completeGesture(event: PointerEvent<HTMLElement>) {
+    const start = gesture.current;
+    gesture.current = null;
+    if (!start || event.pointerType !== "touch") return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.4) {
+      dragged.current = true;
+      select(index + (dx > 0 ? 1 : -1));
+    }
+  }
 
   return (
     <section
-      aria-roledescription="carousel"
-      aria-label="كتاب أبطال جمّول"
-      className="stage-h relative isolate flex flex-col items-center justify-end overflow-hidden pb-5"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-        e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+      ref={section}
+      className="jamool-hero"
+      aria-roledescription="عارض شرائح"
+      aria-label="عوالم أبطال جمّول"
+      onFocusCapture={(event) => {
+        if (!event.target.closest(".jamool-hero-rotate")) setRotation(false);
       }}
-      onPointerDown={(e) => (touch.current = { x: e.clientX, y: e.clientY })}
-      onPointerUp={(e) => {
-        const t = touch.current;
-        touch.current = null;
-        if (!t) return;
-        const dx = e.clientX - t.x;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - t.y)) go(dx > 0 ? i + 1 : i - 1);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") go(i + 1);
-        if (e.key === "ArrowRight") go(i - 1);
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          select(index + (event.key === "ArrowLeft" ? 1 : -1));
+        }
       }}
     >
-      {/* the cover: the whole hero, edge to edge */}
-      <div className="absolute inset-0" style={{ perspective: "2400px" }}>
-        <Page index={0} active={i} leaving={leaving} label="جمّول وأصدقاؤه">
-          <VideoPage />
-        </Page>
-        {worlds.map((w, k) => (
-          <Page key={w.hero} index={k + 1} active={i} leaving={leaving} label={w.name}>
-            <HeroBanner world={w} on={i === k + 1} priority={k === 0} />
-          </Page>
-        ))}
-      </div>
-      {/* the cover melts into the page below */}
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-linear-to-t from-[var(--page)] to-transparent transition-colors duration-1000" />
-
-      {/* faces as page markers */}
-      <nav aria-label="صفحات الكتاب" className="safe-b absolute inset-x-0 bottom-5 z-30 flex items-center justify-center gap-2 sm:gap-3">
-        {Array.from({ length: COUNT }, (_, k) => {
-          const w = worlds[k - 1];
-          const on = i === k;
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => go(k)}
-              aria-label={k === 0 ? "الفيديو" : w.name}
-              aria-current={on ? "true" : undefined}
-              className={cn("relative grid size-11 place-items-center overflow-hidden rounded-full ring-2 transition-all duration-300 sm:size-14", on ? "scale-110 ring-white" : "opacity-75 ring-white/30 hover:opacity-100")}
-              style={{ background: w ? w.color : "#2a2578" }}
-            >
-              {w ? <Character id={w.hero} decorative sizes="56px" className="!h-[130%] !w-auto translate-y-[18%]" /> : <Glyph name="play" size={20} className="text-cream" />}
-              {on && !paused && !calm ? (
-                <svg aria-hidden viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90">
-                  <circle key={i} cx="20" cy="20" r="18.5" fill="none" stroke="#FFC43D" strokeWidth="3" pathLength={100} strokeDasharray="100" className="animate-[ring_var(--d)_linear_forwards]" style={{ ["--d" as string]: `${i === 0 ? DURATION + 2000 : DURATION}ms` }} />
-                </svg>
-              ) : null}
+      <h1 className="sr-only">جمّول، عالم صغير لمغامرات كبيرة</h1>
+      <div className="jamool-hero-layout">
+        <div
+          className="jamool-hero-stage"
+          aria-live={rotation ? "off" : "polite"}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onPointerDown={(event) => {
+            dragged.current = false;
+            if (event.pointerType === "touch" && event.isPrimary) gesture.current = { x: event.clientX, y: event.clientY };
+          }}
+          onPointerUp={completeGesture}
+          onPointerCancel={() => { gesture.current = null; }}
+          onClickCapture={(event) => {
+            if (!dragged.current || !event.detail) return;
+            event.preventDefault();
+            event.stopPropagation();
+            dragged.current = false;
+          }}
+        >
+          <HeroBanner key={world.hero} world={world} />
+        </div>
+        <div className="jamool-hero-navigation">
+          <nav aria-label="اختر عالمًا" className="jamool-hero-worlds">
+            {worlds.map((item, i) => (
+              <button
+                key={item.hero}
+                type="button"
+                aria-current={i === index ? "true" : undefined}
+                aria-controls="home-hero-cover"
+                onClick={() => select(i)}
+                style={{ "--tab-pastel": item.light, "--tab-color": item.color } as CSSProperties}
+              >
+                <span className="jamool-hero-avatar">
+                  <Character id={item.hero} decorative sizes="54px" />
+                </span>
+                {item.name}
+              </button>
+            ))}
+          </nav>
+          <div className="jamool-hero-controls">
+            <button className="jamool-hero-film" type="button" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
+              <Glyph name="play" size={17} /> فيديو الأصدقاء
             </button>
-          );
-        })}
-      </nav>
+            <div className="jamool-hero-arrows">
+              {!reducedMotion && (
+                <button
+                  className="jamool-hero-rotate"
+                  aria-label={rotation ? "إيقاف تبديل الأغلفة تلقائيًا" : "تبديل الأغلفة تلقائيًا"}
+                  title={rotation ? "إيقاف التبديل التلقائي" : "تشغيل التبديل التلقائي"}
+                  type="button"
+                  onClick={() => setRotation((current) => !current)}
+                >
+                  <Glyph name={rotation ? "stop" : "play"} size={16} />
+                </button>
+              )}
+              <button aria-label="الغلاف السابق" type="button" onClick={() => select(index - 1)}><Glyph name="back" size={20} /></button>
+              <button aria-label="الغلاف التالي" type="button" onClick={() => select(index + 1)}><Glyph name="forward" size={20} /></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog ref={dialog} className="jamool-hero-dialog" aria-labelledby="home-hero-film-title" onClose={() => setFilmOpen(false)} onKeyDown={(event) => event.stopPropagation()}>
+        <div className="jamool-hero-dialog-top">
+          <h2 id="home-hero-film-title">جمّول وأصدقاؤه</h2>
+          <button type="button" autoFocus aria-label="إغلاق الفيديو" onClick={() => dialog.current?.close()}><Glyph name="close" /></button>
+        </div>
+        {filmOpen && (
+          <video controls autoPlay playsInline poster="/assets/video/hero-friends-poster.webp" aria-label="جمّول يلوّح مع أصدقائه">
+            <source src="/assets/video/hero-friends.webm" type="video/webm" />
+            <source src="/assets/video/hero-friends.mp4" type="video/mp4" />
+          </video>
+        )}
+      </dialog>
     </section>
-  );
-}
-
-/** A page of the book. The page being left turns over the spine on the right. */
-function Page({ index, active, leaving, label, children }: { index: number; active: number; leaving: number | null; label: string; children: React.ReactNode }) {
-  const on = index === active;
-  const turning = index === leaving;
-  return (
-    <div
-      role="group"
-      aria-roledescription="slide"
-      aria-label={label}
-      aria-hidden={!on}
-      inert={!on}
-      className={cn(
-        "absolute inset-0 origin-right [backface-visibility:hidden]",
-        on && "z-10",
-        turning && "z-20 animate-[pageturn_1.05s_cubic-bezier(0.45,0.05,0.25,1)_forwards]",
-        !on && !turning && "invisible",
-      )}
-    >
-      {children}
-      {turning ? <span aria-hidden className="absolute inset-0 animate-[pageshade_1.05s_ease-in_forwards] bg-black/0" /> : null}
-    </div>
-  );
-}
-
-function VideoPage() {
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--page)] pb-16 transition-colors duration-1000">
-      {stars.map(([x, y, size, delay], k) => (
-        <span key={k} aria-hidden className="absolute animate-twinkle text-cream/70" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }}>
-          <Sparkle size={size} />
-        </span>
-      ))}
-      <h1 className="sr-only">جمّول: عالم صغير لمغامرات كبيرة</h1>
-      <HeroVideo className="w-[min(100vw,78rem,calc((var(--stage)-8rem)*1280/756))]" />
-    </div>
   );
 }

@@ -93,7 +93,8 @@ export function Reel({ stops, children }: { stops: ReelStop[]; children: ReactNo
     };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.defaultPrevented || t.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
+      if (e.key === " " && t.closest("button, a[href], summary, video, audio")) return;
       const map: Record<string, 1 | -1> = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 };
       const dir = map[e.key];
       if (!dir) return;
