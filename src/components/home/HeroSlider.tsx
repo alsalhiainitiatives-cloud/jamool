@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Character } from "@/components/brand/Character";
 import { Glyph } from "@/components/ui/Glyph";
 import { worlds } from "@/data/worlds";
 import { HeroBanner } from "./HeroBanner";
@@ -44,11 +43,6 @@ export function HeroSlider() {
       document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
-
-  useEffect(() => {
-    document.documentElement.style.setProperty("--page", world.page);
-    return () => void document.documentElement.style.removeProperty("--page");
-  }, [world.page]);
 
   useEffect(() => {
     if (!playing) return;
@@ -120,18 +114,15 @@ export function HeroSlider() {
                 aria-current={i === index ? "true" : undefined}
                 aria-controls="home-hero-cover"
                 onClick={() => select(i)}
-                style={{ "--tab-pastel": item.light, "--tab-color": item.color } as CSSProperties}
+                style={{ "--tab-pastel": item.light } as CSSProperties}
               >
-                <span className="jamool-hero-avatar">
-                  <Character id={item.hero} decorative sizes="54px" />
-                </span>
                 {item.name}
               </button>
             ))}
           </nav>
           <div className="jamool-hero-controls">
-            <button className="jamool-hero-film" type="button" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
-              <Glyph name="play" size={17} /> فيديو الأصدقاء
+            <button type="button" aria-label="فيديو الأصدقاء" title="فيديو الأصدقاء" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
+              <Glyph name="play" size={18} />
             </button>
             <div className="jamool-hero-arrows">
               {!reducedMotion && (
