@@ -78,8 +78,8 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
   );
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[radial-gradient(90%_80%_at_50%_30%,#5FE0F0_0%,#14B8D4_60%,#0E8FAA_100%)]">
-      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.22)_1.5px,transparent_1.6px)] [background-size:22px_22px]" />
+    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha/scenes/studio-wide.webp)] bg-cover bg-center">
+      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
       <div className="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[110rem] items-center gap-4 px-3 py-4 sm:px-6 lg:min-h-[var(--stage)] lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
         {/* tools */}
         <div className="flex justify-center gap-3 lg:flex-col">{tools}</div>

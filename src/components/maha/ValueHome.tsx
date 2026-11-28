@@ -1,136 +1,198 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { Icon } from "@/components/jamool/icons";
-import { KidIcon } from "@/components/jamool/KidIcons";
-import { RoundBtn } from "@/components/jamool/Reward";
 import { StoryGame } from "@/components/jamool/StoryGame";
 import { useArabicVoice } from "@/components/jamool/voice";
-import { drawingById } from "@/data/coloring";
+import { growthLevel, harvestImage, plantImage, plantOf, stageInfo, stageKey, stages, type Stage } from "@/data/garden";
 import { valueById, type ValueId } from "@/data/maha";
+import { badges } from "@/data/badges";
+import { markTended, useTended } from "@/lib/garden-tended";
+import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/cn";
-import { completeActivity, useProgress } from "@/lib/progress";
-import { GardenPlant, useGrowth, ValueBadge } from "./Garden";
-import { LineArt } from "./LineArt";
-import { MahaIcon } from "./MahaIcons";
+import { useReward, type RewardResult } from "@/components/jamool/Reward";
+import { GardenMoment } from "./GardenMoment";
+import { At, BackArrow, Bubble, PrimaryAction, SceneBox, SceneStage, SoftRound } from "./Scene";
+import { ActivitySheet, ChallengeActivity, SequenceActivity } from "./StageActivities";
+
+const toolImg: Record<Stage, string> = {
+  plant: "/assets/maha/items/trowel.webp",
+  water: "/assets/maha/items/can.webp",
+  nurture: "/assets/maha/items/gloves.webp",
+  harvest: "/assets/maha/items/basket.webp",
+};
 
 /**
- * One value's garden bed: the value's badge, its meaning in one line, the
- * plant that grows here, and four big activity cards — read the story,
- * play "what would you do?", colour its picture, and (soon) watch its
- * video — plus a small task to do today at home.
+ * One value's bed. The plant is the hero of the screen and shows the real
+ * growth reached. Maha says what comes next, one gold button starts the
+ * stage's learning activity, and when it is finished the matching gardening
+ * moment (dig, water, weed, pick) grows the plant right there.
  */
 export function ValueHome({ id }: { id: ValueId }) {
   const v = valueById(id)!;
-  const growth = useGrowth()(v);
   const p = useProgress();
+  const tended = useTended();
+  const reward = useReward();
   const voice = useArabicVoice();
-  const [game, setGame] = useState(false);
-  const today = new Date().toDateString();
-  const dailyId = `daily:${v.id}:${today}`;
-  const page = drawingById(v.page)!;
+  const [sheet, setSheet] = useState<Stage | null>(null);
+  const [celebrate, setCelebrate] = useState<RewardResult | null>(null);
+  const [grewAt, setGrewAt] = useState<number | null>(null);
+  const [harvestResult, setHarvestResult] = useState<RewardResult | null>(null);
+
+  const real = growthLevel(id, p.has);
+  const pending: Stage | null = real > 0 && !tended[`${id}:${stages[real - 1]}`] ? stages[real - 1] : null;
+  // during the harvest the plant is already mature; other moments show the plant before it grows
+  const shown = pending === "harvest" ? 4 : pending ? real - 1 : real;
+  const next: Stage | null = real < 4 ? stages[real] : null;
+  const plant = plantOf[id];
+
+  const guide = pending
+    ? { plant: "أحسنت! خذ المجرفة واغرس البذرة.", water: "البذرة عطشى، اسقِها بالمرشّة.", nurture: "نظّف الحوض من الأعشاب واليابس.", harvest: "النبتة أثمرت! اقطف الثمار إلى السلّة." }[pending]
+    : next === "plant"
+      ? `لنزرع بذرة ${v.name}! نبدأ بقصة قصيرة.`
+      : next === "water"
+        ? "رتّب الصور لنسقي البذرة."
+        : next === "nurture"
+          ? "ساعد النبتة لتكبر: ماذا تفعل لو…؟"
+          : next === "harvest"
+            ? `نبتتك كبرت! جرّب ${v.name} في بيتك.`
+            : `${plant.name} أثمرت في حديقتك. أحسنت!`;
+
+  const start = () => {
+    if (!next) return;
+    if (next === "plant") return; // a link (the story)
+    setSheet(next);
+  };
+
+  const finishMoment = () => {
+    if (!pending) return;
+    markTended(`${id}:${pending}`);
+    setGrewAt(real);
+    if (pending === "harvest") setCelebrate(harvestResult ?? { stars: 3, points: 0, first: false, unlocked: [] });
+  };
+
+  const plantNode = (h: string, y = 88) => (
+    <At x={52} y={y} h={h} className="z-[5]">
+      <Image key={shown} src={plantImage(id, shown)} alt={`${plant.name}: المرحلة ${shown} من ٤`} width={540} height={700} sizes="(orientation: portrait) 80vw, 40vw" priority className={cn("h-full w-auto drop-shadow-[0_14px_12px_rgb(60_40_10/0.22)]", grewAt === shown ? "anim-grow" : shown >= 3 && "anim-breeze")} />
+    </At>
+  );
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden pb-16" style={{ background: `radial-gradient(80% 60% at 50% 20%, ${v.light} 0%, color-mix(in oklab, ${v.color} 55%, ${v.light}) 55%, ${v.color} 100%)` }}>
-      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.25)_1.5px,transparent_1.6px)] [background-size:22px_22px]" />
-      <div className="relative mx-auto max-w-6xl px-4 pt-5 sm:px-6">
-        <div className="flex items-center justify-between">
-          <RoundBtn label="حديقة القيم" href="/values">
-            <MahaIcon name="garden" size={40} />
-          </RoundBtn>
-          <RoundBtn label="عالم مها" href="/art">
-            <Icon name="home" />
-          </RoundBtn>
-        </div>
+    <SceneStage>
+      <SceneBox src="/assets/maha/scenes/close-bed.webp" kind="wide" priority>
+        {plantNode("64%")}
+        {pending ? <GardenMoment stage={pending} harvestSrc={harvestImage(id)} onDone={finishMoment} /> : null}
+        <At x={16} y={97} h="66%" className="only-wide pointer-events-none">
+          <Character id="maha" decorative priority sizes="380px" className="!h-full !w-auto anim-breeze" />
+        </At>
+      </SceneBox>
+      <SceneBox src="/assets/maha/scenes/close-bed.webp" kind="tall">
+        {plantNode("44%", 74)}
+        {pending ? <GardenMoment stage={pending} harvestSrc={harvestImage(id)} onDone={finishMoment} fit={{ base: 74, scale: 44 / 64 }} /> : null}
+      </SceneBox>
 
-        {/* the value */}
-        <div className="mt-2 grid items-center gap-6 md:grid-cols-[auto_1fr_auto]">
-          <div className="mx-auto animate-pop">
-            <ValueBadge v={v} size="lg" />
-          </div>
-          <div className="text-center md:text-right">
-            <h1 className="text-5xl font-extrabold text-white [text-shadow:0_4px_0_rgb(38_33_63/0.55)] sm:text-6xl">{v.name}</h1>
-            <p className="mt-3 inline-block rounded-full border-[3px] border-[#26213f] bg-white px-5 py-2 text-xl font-extrabold text-[#2a1d0c] shadow-[0_4px_0_#26213f] sm:text-2xl">{v.meaning}</p>
-          </div>
-          <div className="mx-auto flex items-end">
-            <Character id={v.hero} decorative priority sizes="220px" className="!h-40 !w-auto animate-[bob_2.4s_ease-in-out_infinite]" />
-            <GardenPlant stage={growth.stage} color={v.color} className="-ms-6 h-32 w-32" />
-          </div>
+      {/* top bar: back, value, stages */}
+      <div className="absolute inset-x-4 top-4 z-30 flex items-start justify-between gap-3 sm:inset-x-6 sm:top-6">
+        <SoftRound label="حديقة القيم" href="/values">
+          <BackArrow />
+        </SoftRound>
+        <div className="flex flex-col items-center gap-2 rounded-[1.6rem] bg-[#FFF8EA]/92 px-5 py-3 text-center shadow-[0_10px_30px_-16px_rgb(32_48_44/0.55)] backdrop-blur sm:px-7">
+          <h1 className="text-3xl font-extrabold sm:text-4xl" style={{ color: v.deep }}>
+            {v.name}
+          </h1>
+          <p className="text-base font-bold text-[#20302C]/75 sm:text-lg">{v.meaning}</p>
+          <ol className="mt-1 flex items-center gap-1.5 sm:gap-2" aria-label="مراحل النمو">
+            {stages.map((s, k) => {
+              const done = k < real;
+              const now = k === real;
+              return (
+                <li key={s} className="flex items-center gap-1.5 sm:gap-2">
+                  {k ? <span aria-hidden className={cn("h-0.5 w-3 rounded-full sm:w-5", done ? "bg-[#75A77A]" : "bg-[#20302C]/15")} /> : null}
+                  <span className={cn("flex items-center gap-1 rounded-full py-1 pe-2.5 ps-1 text-xs font-extrabold sm:text-sm", done ? "bg-[#C9DDB0]/70 text-[#20302C]" : now ? "bg-[#E9BB68] text-[#20302C]" : "bg-[#20302C]/5 text-[#20302C]/45")} aria-current={now ? "step" : undefined}>
+                    <Image src={toolImg[s]} alt="" width={120} height={120} className={cn("size-6 object-contain", !done && !now && "opacity-40 grayscale")} />
+                    {stageInfo[s].verb}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-
-        {/* activities */}
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          <Activity href={`/values/${v.id}/story`} done={growth.steps[0]} color={v.color} label="القصة" art={<StoryArt />} />
-          <Activity onClick={() => setGame(true)} done={growth.steps[1]} color={v.color} label="ماذا تفعل؟" art={<Big><Icon name="game" size={96} /></Big>} />
-          <Activity href={`/values/${v.id}/color`} done={growth.steps[2]} color={v.color} label="لوّن" art={<div className="size-[82%]"><LineArt drawing={page} fills={Object.fromEntries(page.regions.slice(0, 1).map((r) => [r.id, page.sample[r.id]]))} /></div>} />
-          <Activity locked color={v.color} label="الفيديو" art={<Big><span className="block size-24"><KidIcon id="video" on /></span></Big>} />
-        </div>
-
-        {/* today's task */}
-        <div className="mt-8 flex flex-wrap items-center gap-4 rounded-[2rem] border-[4px] border-[#26213f] bg-white p-4 shadow-[0_7px_0_#26213f] sm:p-5">
-          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[#FFF3D1]">
-            <MahaIcon name="sprout" size={46} />
-          </span>
-          <p className="min-w-0 flex-1 text-xl font-extrabold text-[#2a1d0c] sm:text-2xl">{v.daily}</p>
-          <button
-            type="button"
-            aria-pressed={p.has(dailyId)}
-            aria-label="فعلتها!"
-            title="فعلتها!"
-            onClick={() => completeActivity(dailyId, 1)}
-            className={cn("grid size-16 place-items-center rounded-full border-[4px] border-[#26213f] shadow-[0_5px_0_#26213f] transition-all duration-300 ease-[var(--ease-bounce)] active:translate-y-1 active:shadow-none", p.has(dailyId) ? "scale-110 bg-[#D8F3E6]" : "bg-[#FFD866] hover:-translate-y-1")}
-          >
-            {p.has(dailyId) ? <Icon name="check" size={40} /> : <Icon name="star" size={40} />}
-          </button>
-        </div>
+        <span className="size-14 sm:size-16" aria-hidden />
       </div>
 
-      {game ? <StoryGame story={v.story} game={v.game} homeHref={`/values/${v.id}`} voice={voice} onClose={() => setGame(false)} /> : null}
-    </div>
-  );
-}
-
-function Big({ children }: { children: ReactNode }) {
-  return <span className="grid size-full place-items-center">{children}</span>;
-}
-
-function StoryArt() {
-  return (
-    <Big>
-      <Icon name="book" size={104} />
-    </Big>
-  );
-}
-
-function Activity({ href, onClick, done, locked, color, label, art }: { href?: string; onClick?: () => void; done?: boolean; locked?: boolean; color: string; label: string; art: ReactNode }) {
-  const inner = (
-    <>
-      <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-[1.4rem]" style={{ background: `radial-gradient(circle at 50% 40%, #fff 0%, color-mix(in oklab, ${color} 22%, #fff) 100%)` }}>
-        <span className={cn("grid size-full place-items-center transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-110 group-hover:rotate-[-4deg]", locked && "opacity-40 grayscale")}>{art}</span>
-        {locked ? (
-          <span className="absolute inset-0 grid place-items-center">
-            <MahaIcon name="lock" size={60} />
+      {/* Maha's guidance and the one next action */}
+      <div className="absolute inset-x-4 bottom-5 z-30 flex flex-col items-center gap-3 sm:bottom-8 lg:inset-x-auto lg:left-auto lg:right-[6%] lg:items-end">
+        <div className="flex items-end gap-2">
+          <span className="relative size-16 shrink-0 overflow-hidden rounded-full bg-[#FFF2D9] shadow-md lg:hidden">
+            <span className="absolute left-1/2 top-[4%] h-[270%] -translate-x-1/2">
+              <Character id="maha" decorative sizes="160px" className="!h-full !w-auto" />
+            </span>
           </span>
-        ) : null}
-      </span>
-      <span className="mt-3 block text-center text-xl font-extrabold text-[#2a1d0c] sm:text-2xl">{locked ? "قريبًا" : label}</span>
-      {done ? (
-        <span className="absolute -left-3 -top-3 animate-pop">
-          <Icon name="star" size={50} />
-        </span>
+          <Bubble tail="end" className="max-w-[24rem] lg:max-w-[28rem]">
+            {guide}
+          </Bubble>
+        </div>
+        {pending ? null : next === "plant" ? (
+          <PrimaryAction href={`/values/${id}/story`} icon={<Image src={toolImg.plant} alt="" width={120} height={120} className="size-9 object-contain" />}>
+            {stageInfo.plant.label}
+          </PrimaryAction>
+        ) : next ? (
+          <PrimaryAction onClick={start} icon={<Image src={toolImg[next]} alt="" width={120} height={120} className="size-9 object-contain" />}>
+            {stageInfo[next].label}
+          </PrimaryAction>
+        ) : (
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href={`/values/${id}/story`} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">اقرأ القصة</Link>
+            <button type="button" onClick={() => setSheet("nurture")} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">ماذا تفعل؟</button>
+            <Link href={`/values/${id}/color`} className="rounded-full bg-[#E9BB68] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_#B98A3C]">لوّن تذكارًا</Link>
+          </div>
+        )}
+      </div>
+
+      {sheet === "water" ? (
+        <SequenceActivity
+          v={v}
+          onClose={() => setSheet(null)}
+          onDone={() => {
+            reward(stageKey(id, "water"), 2);
+            setSheet(null);
+          }}
+        />
       ) : null}
-    </>
-  );
-  const cls = cn(
-    "group relative block rounded-[2rem] border-[4px] border-[#26213f] bg-white p-3 shadow-[0_8px_0_#26213f] transition-all duration-300 ease-[var(--ease-bounce)]",
-    locked ? "cursor-default" : "hover:-translate-y-1.5 active:translate-y-1 active:shadow-[0_2px_0_#26213f]",
-  );
-  if (href) return <Link href={href} className={cls} aria-label={label}>{inner}</Link>;
-  return (
-    <button type="button" onClick={onClick} disabled={locked} className={cn(cls, "w-full")} aria-label={locked ? `${label} (قريبًا)` : label}>
-      {inner}
-    </button>
+      {sheet === "nurture" ? <StoryGame story={v.story} game={v.game} homeHref={`/values/${id}`} voice={voice} onClose={() => setSheet(null)} /> : null}
+      {sheet === "harvest" ? (
+        <ChallengeActivity
+          v={v}
+          onClose={() => setSheet(null)}
+          onDone={() => {
+            // the stage completes when the fruit is picked; record the challenge now
+            setHarvestResult(reward(stageKey(id, "harvest"), 3));
+            setSheet(null);
+          }}
+        />
+      ) : null}
+
+      {celebrate ? (
+        <ActivitySheet title={`قطفت ثمار ${v.name}!`} onClose={() => setCelebrate(null)} color={v.color}>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="flex items-end gap-4">
+              <Character id="maha" decorative sizes="200px" className="!h-40 !w-auto animate-[hint_1.4s_ease-in-out_infinite]" />
+              <Image src={harvestImage(id)} alt={plant.harvest} width={600} height={600} className="h-28 w-auto anim-grow" />
+            </div>
+            <p className="text-xl font-bold text-[#20302C]">
+              {plant.name} صارت نبتة ناضجة في حديقتك، وستبقى تذكّرك بقيمة {v.name}.
+            </p>
+            {celebrate.unlocked.length ? (
+              <p className="rounded-full px-4 py-1.5 text-lg font-extrabold" style={{ background: v.light, color: v.deep }}>
+                وسام جديد: {celebrate.unlocked.map((b) => badges.find((x) => x.id === b.id)?.name).join("، ")}
+              </p>
+            ) : null}
+            <PrimaryAction href="/values">إلى الحديقة</PrimaryAction>
+          </div>
+        </ActivitySheet>
+      ) : null}
+    </SceneStage>
   );
 }

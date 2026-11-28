@@ -38,6 +38,11 @@ export function DrawStudio() {
 
   const ctx = () => canvas.current!.getContext("2d", { willReadFrequently: true })!;
 
+  // arriving through the studio's magic wand opens Maha's magic straight away
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("magic") === "1") setMagic({ state: "pick" });
+  }, []);
+
   useEffect(() => {
     const c = ctx();
     c.fillStyle = "#fff";
@@ -81,12 +86,12 @@ export function DrawStudio() {
   };
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[radial-gradient(90%_80%_at_50%_30%,#9BE7C4_0%,#1E9E96_65%,#0E6E68_100%)]">
-      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.2)_1.5px,transparent_1.6px)] [background-size:22px_22px]" />
+    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha/scenes/studio-wide.webp)] bg-cover bg-center">
+      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
       <div className="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[112rem] items-center gap-4 px-3 py-4 sm:px-6 lg:min-h-[var(--stage)] lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
         {/* tools */}
         <div className="flex flex-wrap justify-center gap-3 lg:flex-col">
-          <RoundBtn label="عالم مها" href="/art">
+          <RoundBtn label="مرسم مها" href="/art/studio">
             <Icon name="home" />
           </RoundBtn>
           <RoundBtn
@@ -238,7 +243,7 @@ export function DrawStudio() {
                 <RoundBtn label="ارسم من جديد" onClick={() => setDone(null)} big>
                   <MahaIcon name="brush" size={44} />
                 </RoundBtn>
-                <RoundBtn label="عالم مها" href="/art" tone="brand" big>
+                <RoundBtn label="مرسم مها" href="/art/studio" tone="brand" big>
                   <Icon name="home" size={40} />
                 </RoundBtn>
               </>

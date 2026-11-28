@@ -22,6 +22,8 @@ export const badges: Badge[] = [
   { id: "memory", name: "بطل الذاكرة", hint: "اربح جولة في لعبة الذاكرة", section: "games", prefix: "game:", count: 1 },
   { id: "artist", name: "رسّام صغير", hint: "احفظ لوحة من رسمك", section: "art", prefix: "art:", count: 1 },
   { id: "gardener", name: "بستاني القيم", hint: "العب «ماذا تفعل؟» في القيم الست", section: "values", prefix: "storygame:value-", count: 6 },
+  { id: "harvester", name: "قاطف الثمار", hint: "اقطف ثمار قيمة حتى النهاية", section: "values", prefix: "harvest:value-", count: 1 },
+  { id: "garden-keeper", name: "حديقة مزهرة", hint: "اقطف ثمار القيم الست", section: "values", prefix: "harvest:value-", count: 6 },
   { id: "colorist", name: "ملوّن ماهر", hint: "لوّن ثلاث رسومات حتى النهاية", section: "art", prefix: "color:", count: 3 },
   { id: "challenger", name: "نجم التحديات", hint: "أكمل تحديًا تدريبيًا", section: "competitions", prefix: "challenge:", count: 1 },
 ];

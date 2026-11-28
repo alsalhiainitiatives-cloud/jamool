@@ -30,11 +30,11 @@ export function ColorGallery() {
   const list = drawings.filter((d) => only === "all" || d.value);
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[radial-gradient(90%_80%_at_50%_20%,#5FE0F0_0%,#14B8D4_60%,#0E8FAA_100%)] pb-16">
-      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.22)_1.5px,transparent_1.6px)] [background-size:22px_22px]" />
+    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha/scenes/studio-wide.webp)] bg-cover bg-center pb-16">
+      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
       <div className="relative mx-auto max-w-[96rem] px-4 pt-5 sm:px-8">
         <div className="flex items-center justify-between gap-4">
-          <RoundBtn label="عالم مها" href="/art">
+          <RoundBtn label="مرسم مها" href="/art/studio">
             <Icon name="home" />
           </RoundBtn>
           <div className="flex gap-3" role="radiogroup" aria-label="أي الرسومات">
