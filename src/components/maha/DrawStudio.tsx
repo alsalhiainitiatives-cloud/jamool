@@ -86,7 +86,7 @@ export function DrawStudio() {
   };
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha/scenes/studio-wide.webp)] bg-cover bg-center">
+    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha3d/scenes/studio-wide.webp)] bg-cover bg-center">
       <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
       <div className="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[112rem] items-center gap-4 px-3 py-4 sm:px-6 lg:min-h-[var(--stage)] lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
         {/* tools */}

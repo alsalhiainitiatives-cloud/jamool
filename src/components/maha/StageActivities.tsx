@@ -126,7 +126,7 @@ export function ChallengeActivity({ v, onDone, onClose }: { v: GardenValue; onDo
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <PrimaryAction onClick={onDone}>فعلتها!</PrimaryAction>
         <a href={`/values/${v.id}/color`} className="inline-flex min-h-14 items-center gap-2 rounded-full bg-white px-6 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.12)]">
-          <Image src="/assets/maha/items/pencils.webp" alt="" width={360} height={336} className="h-8 w-auto" />
+          <Image src="/assets/maha3d/items/pencils.webp" alt="" width={360} height={336} className="h-8 w-auto" />
           لوّن تذكارًا
         </a>
       </div>

@@ -7,6 +7,7 @@ import { gardenValues, type GardenValue } from "@/data/maha";
 import { useProgress } from "@/lib/progress";
 import { useTended } from "@/lib/garden-tended";
 import { cn } from "@/lib/cn";
+import { Ambience } from "./Ambience";
 import { At, BackArrow, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 /**
@@ -53,13 +54,15 @@ export function ValuesGardenMap() {
 
   return (
     <SceneStage>
-      <SceneBox src="/assets/maha/scenes/garden-wide.webp" kind="wide" priority>
+      <SceneBox src="/assets/maha3d/scenes/garden-wide.webp" kind="wide" priority>
+        <Ambience butterflies={3} fall="blossom" count={5} glints={[[44, 49], [56, 53], [62, 48]]} sun={70} />
         {beds("wide")}
-        <At x={93} y={101} h="34%" className="pointer-events-none">
+        <At x={7} y={101} h="32%" className="pointer-events-none">
           <MahaPoseImg pose="wave" sizes="300px" className="anim-breeze" />
         </At>
       </SceneBox>
-      <SceneBox src="/assets/maha/scenes/garden-tall.webp" kind="tall" priority>
+      <SceneBox src="/assets/maha3d/scenes/garden-tall.webp" kind="tall" priority>
+        <Ambience butterflies={2} fall="blossom" count={4} glints={[[12, 38], [28, 41]]} />
         {beds("tall")}
         <At x={52} y={99} h="17%" className="pointer-events-none">
           <MahaPoseImg pose="wave" sizes="200px" />

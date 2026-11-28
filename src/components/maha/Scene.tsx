@@ -114,5 +114,5 @@ const poseSize: Record<MahaPose, [number, number]> = { wave: [610, 1200], water:
 /** Maha in one of her extra poses (drawn from the approved character). */
 export function MahaPoseImg({ pose, className, priority, sizes = "400px" }: { pose: MahaPose; className?: string; priority?: boolean; sizes?: string }) {
   const [w, h] = poseSize[pose];
-  return <Image src={`/assets/maha/poses/maha-${pose}.webp`} alt="" width={w} height={h} sizes={sizes} priority={priority} className={cn("h-full w-auto select-none", className)} draggable={false} />;
+  return <Image src={`/assets/maha3d/poses/maha-${pose}.webp`} alt="" width={w} height={h} sizes={sizes} priority={priority} className={cn("h-full w-auto select-none", className)} draggable={false} />;
 }

@@ -443,3 +443,48 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 @media (prefers-reduced-motion: reduce) {
   .anim-grow, .anim-breeze, [data-motion] { animation: none !important; }
 }
+
+/* ---------- Maha's world: living scenes ---------- */
+.scene-box { container: box / size; animation: scene-in 0.9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes scene-in { from { opacity: 0; scale: 1.035; filter: blur(6px) saturate(0.8); } to { opacity: 1; scale: 1; filter: none; } }
+.fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* butterflies: a slow path, a soft bob, quick wing beats */
+.fx-fly { position: absolute; left: 0; top: 0; width: 3.4cqw; animation: var(--path) var(--dur, 26s) ease-in-out var(--delay, 0s) infinite; will-change: transform; }
+.fx-bob { animation: fx-bob 1.7s ease-in-out infinite; }
+.fx-flap { display: block; width: 100%; height: auto; animation: fx-flap 0.2s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+@keyframes fx-bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-1.6cqh) rotate(8deg); } }
+@keyframes fx-flap { from { transform: scaleX(1); } to { transform: scaleX(0.28); } }
+@keyframes fly-a { 0% { transform: translate(-8cqw, 44cqh); } 22% { transform: translate(18cqw, 30cqh); } 45% { transform: translate(34cqw, 48cqh); } 70% { transform: translate(62cqw, 34cqh); } 100% { transform: translate(108cqw, 42cqh); } }
+@keyframes fly-b { 0% { transform: translate(106cqw, 58cqh); } 30% { transform: translate(78cqw, 40cqh); } 55% { transform: translate(52cqw, 56cqh); } 80% { transform: translate(24cqw, 38cqh); } 100% { transform: translate(-8cqw, 50cqh); } }
+@keyframes fly-c { 0% { transform: translate(30cqw, 104cqh); } 25% { transform: translate(40cqw, 70cqh); } 50% { transform: translate(28cqw, 52cqh); } 75% { transform: translate(46cqw, 30cqh); } 100% { transform: translate(58cqw, -8cqh); } }
+/* falling petals and leaves */
+.fx-petal { position: absolute; top: -6cqh; width: 1.7cqw; animation: fx-fall var(--dur, 16s) linear var(--delay, 0s) infinite; will-change: transform; }
+.fx-petal > img { display: block; width: 100%; height: auto; animation: fx-sway 2.6s ease-in-out infinite alternate; }
+@keyframes fx-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(-16cqw, 112cqh) rotate(620deg); opacity: 0; } }
+@keyframes fx-sway { from { transform: translateX(-1.2cqw) rotateY(0); } to { transform: translateX(1.2cqw) rotateY(70deg); } }
+/* sparkles that glint in the sun */
+.fx-glint { position: absolute; width: 1.5cqw; translate: -50% -50%; animation: fx-glint var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite; opacity: 0; }
+@keyframes fx-glint { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 60% { opacity: 0.9; transform: scale(0.85) rotate(60deg); } }
+.fx-sun { position: absolute; inset: 0; background: radial-gradient(60% 50% at var(--sx, 82%) -6%, rgb(255 244 200 / 0.55), transparent 70%); mix-blend-mode: soft-light; animation: fx-sun 7s ease-in-out infinite alternate; }
+@keyframes fx-sun { from { opacity: 0.55; } to { opacity: 1; } }
+/* growth burst: leaves, petals and sparkles fly out of the plant */
+.fx-burst { position: absolute; left: 50%; top: 55%; width: 0; height: 0; }
+.fx-burst > img { position: absolute; width: var(--s, 2.2cqw); height: auto; translate: -50% -50%; animation: fx-burst 1.3s cubic-bezier(.15,.8,.3,1) var(--delay, 0s) both; }
+@keyframes fx-burst { 0% { transform: translate(0, 0) scale(0.1) rotate(0); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.7) rotate(var(--r, 180deg)); opacity: 0; } }
+.fx-halo { position: absolute; left: 50%; top: 58%; width: 120%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 246 200 / 0.95), rgb(255 226 140 / 0.45) 45%, transparent 72%); animation: fx-halo 1.4s ease-out both; mix-blend-mode: screen; }
+@keyframes fx-halo { 0% { transform: scale(0.2); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+/* digging, watering, picking */
+.fx-crumb { position: absolute; width: var(--s, 1.6cqw); height: auto; translate: -50% -50%; animation: fx-crumb 0.9s cubic-bezier(.3,.6,.4,1) var(--delay, 0s) both; }
+@keyframes fx-crumb { 0% { transform: translate(0, 0) scale(0.4) rotate(0); opacity: 0; } 10% { opacity: 1; } 45% { transform: translate(calc(var(--dx) * 0.6), calc(-1 * var(--up, 9cqh))) scale(1) rotate(120deg); } 100% { transform: translate(var(--dx), 1cqh) scale(0.8) rotate(260deg); opacity: 0; } }
+.fx-ring { position: absolute; width: 9cqw; aspect-ratio: 3.2; translate: -50% -50%; border-radius: 50%; border: 0.35cqw solid rgb(190 232 255 / 0.9); box-shadow: 0 0 1cqw rgb(190 232 255 / 0.6); animation: fx-ring 1s ease-out var(--delay, 0s) both; }
+@keyframes fx-ring { 0% { transform: scale(0.2); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes to-basket-arc { 0% { transform: translate(0, 0) scale(1) rotate(0); } 45% { transform: translate(calc(var(--tx) * 0.45), calc(var(--ty) * 0.1 - 12cqh)) scale(1.15) rotate(-24deg); } 100% { transform: translate(var(--tx), var(--ty)) scale(0.45) rotate(10deg); opacity: 0.4; } }
+@keyframes basket-bounce { 0% { transform: scale(1); } 30% { transform: scale(1.1, 0.86); } 55% { transform: scale(0.95, 1.08); } 80% { transform: scale(1.02, 0.98); } 100% { transform: scale(1); } }
+.anim-basket { transform-origin: 50% 100%; animation: basket-bounce 0.6s ease-out both; }
+@keyframes jelly { 0% { transform: scale(1); } 20% { transform: scale(1.08, 0.9); } 40% { transform: scale(0.94, 1.07) rotate(-2deg); } 60% { transform: scale(1.03, 0.97) rotate(1.5deg); } 80% { transform: scale(0.99, 1.01); } 100% { transform: scale(1); } }
+.anim-jelly { transform-origin: 50% 100%; animation: jelly 0.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .scene-box { animation: none; }
+  .fx-layer, .fx-burst, .fx-halo, .fx-crumb, .fx-ring { display: none !important; }
+  .anim-basket, .anim-jelly { animation: none !important; }
+}

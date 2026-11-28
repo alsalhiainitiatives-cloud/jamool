@@ -13,15 +13,16 @@ import { markTended, useTended } from "@/lib/garden-tended";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/cn";
 import { useReward, type RewardResult } from "@/components/jamool/Reward";
+import { Ambience, Crumbs, GrowBurst } from "./Ambience";
 import { GardenMoment } from "./GardenMoment";
 import { At, BackArrow, Bubble, MahaPoseImg, PrimaryAction, SceneBox, SceneStage, SoftRound } from "./Scene";
 import { ActivitySheet, ChallengeActivity, SequenceActivity } from "./StageActivities";
 
 const toolImg: Record<Stage, string> = {
-  plant: "/assets/maha/items/trowel.webp",
-  water: "/assets/maha/items/can.webp",
-  nurture: "/assets/maha/items/gloves.webp",
-  harvest: "/assets/maha/items/basket.webp",
+  plant: "/assets/maha3d/items/trowel.webp",
+  water: "/assets/maha3d/items/can.webp",
+  nurture: "/assets/maha3d/items/gloves.webp",
+  harvest: "/assets/maha3d/items/basket.webp",
 };
 
 /**
@@ -40,6 +41,7 @@ export function ValueHome({ id }: { id: ValueId }) {
   const [celebrate, setCelebrate] = useState<RewardResult | null>(null);
   const [grewAt, setGrewAt] = useState<number | null>(null);
   const [harvestResult, setHarvestResult] = useState<RewardResult | null>(null);
+  const [poke, setPoke] = useState(0);
 
   const real = growthLevel(id, p.has);
   const pending: Stage | null = real > 0 && !tended[`${id}:${stages[real - 1]}`] ? stages[real - 1] : null;
@@ -49,7 +51,7 @@ export function ValueHome({ id }: { id: ValueId }) {
   const plant = plantOf[id];
 
   const guide = pending
-    ? { plant: "أحسنت! خذ المجرفة واغرس البذرة.", water: "البذرة عطشى، اسقِها بالمرشّة.", nurture: "نظّف الحوض من الأعشاب واليابس.", harvest: "النبتة أثمرت! اقطف الثمار إلى السلّة." }[pending]
+    ? { plant: "أحسنت! خذ المجرفة واغرس البذرة.", water: "البذرة عطشى، اسقِها بالمرشّة.", nurture: "نظّف الحوض من الأعشاب واليابس.", harvest: `حان القطاف! ضع ${plant.harvest} في السلّة.` }[pending]
     : next === "plant"
       ? `لنزرع بذرة ${v.name}! نبدأ بقصة قصيرة.`
       : next === "water"
@@ -58,7 +60,7 @@ export function ValueHome({ id }: { id: ValueId }) {
           ? "ساعد النبتة لتكبر: ماذا تفعل لو…؟"
           : next === "harvest"
             ? `نبتتك كبرت! جرّب ${v.name} في بيتك.`
-            : `${plant.name} أثمرت في حديقتك. أحسنت!`;
+            : `${plant.name} ${plant.kind === "flower" ? "أزهرت" : "أثمرت"} في حديقتك. أحسنت!`;
 
   const start = () => {
     if (!next) return;
@@ -75,20 +77,33 @@ export function ValueHome({ id }: { id: ValueId }) {
 
   const plantNode = (h: string, y = 88) => (
     <At x={52} y={y} h={h} className="z-[5]">
-      <Image key={shown} src={plantImage(id, shown)} alt={`${plant.name}: المرحلة ${shown} من ٤`} width={540} height={700} sizes="(orientation: portrait) 80vw, 40vw" priority className={cn("h-full w-auto drop-shadow-[0_14px_12px_rgb(60_40_10/0.22)]", grewAt === shown ? "anim-grow" : shown >= 3 && "anim-breeze")} />
+      {/* a tap gives the plant a happy jiggle and shakes off a few leaves */}
+      <button type="button" onClick={() => setPoke((n) => n + 1)} aria-label={`${plant.name}: المرحلة ${shown} من ٤`} className="relative block h-full outline-none" disabled={!!pending}>
+        <span key={`${shown}-${poke}`} className={cn("block h-full", poke > 0 && grewAt !== shown && "anim-jelly")}>
+          <Image src={plantImage(id, shown)} alt="" width={540} height={700} sizes="(orientation: portrait) 80vw, 40vw" priority className={cn("h-full w-auto drop-shadow-[0_14px_12px_rgb(60_40_10/0.22)]", grewAt === shown ? "anim-grow" : shown >= 3 && "anim-breeze")} />
+        </span>
+        {poke > 0 && shown >= 2 ? (
+          <span key={`l${poke}`} className="absolute inset-x-0 top-[20%] h-1/2">
+            <Crumbs src={plant.kind === "flower" ? "petal-rose" : "leaf"} n={4} spread={5} />
+          </span>
+        ) : null}
+        {grewAt === shown ? <GrowBurst key={`g${grewAt}`} /> : null}
+      </button>
     </At>
   );
 
   return (
     <SceneStage>
-      <SceneBox src="/assets/maha/scenes/close-bed.webp" kind="wide" priority>
+      <SceneBox src="/assets/maha3d/scenes/close-bed.webp" kind="wide" priority>
+        <Ambience butterflies={2} fall={plant.kind === "flower" ? "rose" : "blossom"} count={4} glints={[[22, 62], [78, 58], [40, 84], [66, 88]]} />
         {plantNode("64%")}
         {pending ? <GardenMoment stage={pending} harvestSrc={harvestImage(id)} onDone={finishMoment} /> : null}
         <At x={16} y={97} h="66%" className="only-wide pointer-events-none">
           {pending === "water" ? <MahaPoseImg pose="water" priority sizes="380px" /> : grewAt !== null || real === 4 ? <MahaPoseImg pose="cheer" priority sizes="380px" className="animate-[hint_1.6s_ease-in-out_infinite]" /> : <Character id="maha" decorative priority sizes="380px" className="!h-full !w-auto anim-breeze" />}
         </At>
       </SceneBox>
-      <SceneBox src="/assets/maha/scenes/close-bed.webp" kind="tall">
+      <SceneBox src="/assets/maha3d/scenes/close-bed.webp" kind="tall">
+        <Ambience butterflies={2} fall={plant.kind === "flower" ? "rose" : "blossom"} count={4} glints={[[20, 60], [80, 70]]} />
         {plantNode("44%", 74)}
         {pending ? <GardenMoment stage={pending} harvestSrc={harvestImage(id)} onDone={finishMoment} fit={{ base: 74, scale: 44 / 64 }} /> : null}
       </SceneBox>
@@ -175,14 +190,14 @@ export function ValueHome({ id }: { id: ValueId }) {
       ) : null}
 
       {celebrate ? (
-        <ActivitySheet title={`قطفت ثمار ${v.name}!`} onClose={() => setCelebrate(null)} color={v.color}>
+        <ActivitySheet title={`قطفت ${plant.harvest}!`} onClose={() => setCelebrate(null)} color={v.color}>
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="flex items-end gap-4">
               <span className="block h-44"><MahaPoseImg pose="cheer" sizes="200px" className="animate-[hint_1.4s_ease-in-out_infinite]" /></span>
               <Image src={harvestImage(id)} alt={plant.harvest} width={600} height={600} className="h-28 w-auto anim-grow" />
             </div>
             <p className="text-xl font-bold text-[#20302C]">
-              {plant.name} صارت نبتة ناضجة في حديقتك، وستبقى تذكّرك بقيمة {v.name}.
+              {plant.name} كبرت في حديقتك، وستبقى تذكّرك بقيمة {v.name}.
             </p>
             {celebrate.unlocked.length ? (
               <p className="rounded-full px-4 py-1.5 text-lg font-extrabold" style={{ background: v.light, color: v.deep }}>

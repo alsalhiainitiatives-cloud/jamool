@@ -5,6 +5,7 @@ import { gardenValues } from "@/data/maha";
 import { growthLevel } from "@/data/garden";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/cn";
+import { Ambience } from "./Ambience";
 import { At, BackArrow, Bubble, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 /**
@@ -25,15 +26,16 @@ export function MahaWorld() {
   return (
     <SceneStage>
       {/* wide screens */}
-      <SceneBox src="/assets/maha/scenes/world-wide.webp" kind="wide" priority>
-        <Hotspot href="/values" label="حديقة القيم" box={[76, 14, 23, 50]} />
-        <Hotspot href="/art/studio" label="مرسم مها" box={[0, 16, 29, 50]} />
-        <At x={86} y={63}>{garden}</At>
-        <At x={14} y={67}>{studio}</At>
-        <At x={50} y={95} h="58%">
+      <SceneBox src="/assets/maha3d/scenes/world-wide.webp" kind="wide" priority>
+        <Ambience butterflies={3} fall="rose" count={5} glints={[[46, 60], [62, 66], [34, 72]]} sun={60} />
+        <Hotspot href="/values" label="حديقة القيم" box={[70, 6, 30, 62]} />
+        <Hotspot href="/art/studio" label="مرسم مها" box={[0, 5, 32, 72]} />
+        <At x={83} y={80}>{garden}</At>
+        <At x={17} y={90}>{studio}</At>
+        <At x={52} y={97} h="58%">
           <MahaPoseImg pose="wave" priority sizes="420px" className="!h-full !w-auto drop-shadow-[0_18px_14px_rgb(70_50_20/0.25)] anim-breeze" />
         </At>
-        <At x={50} y={33} w="min(30rem, 34%)">
+        <At x={50} y={36} w="min(30rem, 34%)">
           <Bubble className="text-center">
             <span className="block text-2xl font-extrabold text-[#176D65] sm:text-3xl">مرحبًا بك في عالم مها!</span>
             هنا نرسم أحلامنا ونزرع أجمل القيم.
@@ -42,15 +44,16 @@ export function MahaWorld() {
       </SceneBox>
 
       {/* tall screens */}
-      <SceneBox src="/assets/maha/scenes/world-tall.webp" kind="tall" priority>
-        <Hotspot href="/values" label="حديقة القيم" box={[18, 1, 46, 22]} />
-        <Hotspot href="/art/studio" label="مرسم مها" box={[10, 66, 62, 32]} />
-        <At x={40} y={27}>{garden}</At>
-        <At x={40} y={76}>{studio}</At>
-        <At x={66} y={62} h="30%">
+      <SceneBox src="/assets/maha3d/scenes/world-tall.webp" kind="tall" priority>
+        <Ambience butterflies={2} fall="rose" count={4} glints={[[30, 40], [64, 46]]} />
+        <Hotspot href="/values" label="حديقة القيم" box={[28, 4, 44, 22]} />
+        <Hotspot href="/art/studio" label="مرسم مها" box={[0, 55, 90, 45]} />
+        <At x={50} y={31}>{garden}</At>
+        <At x={36} y={70}>{studio}</At>
+        <At x={76} y={88} h="28%">
           <MahaPoseImg pose="wave" priority sizes="260px" className="!h-full !w-auto drop-shadow-[0_14px_10px_rgb(70_50_20/0.25)] anim-breeze" />
         </At>
-        <At x={36} y={50} w="min(15rem, 52%)">
+        <At x={38} y={53} w="min(15rem, 52%)">
           <Bubble className="text-center text-base" tail="start">
             <span className="block text-xl font-extrabold text-[#176D65]">مرحبًا بك في عالم مها!</span>
             هنا نرسم أحلامنا ونزرع أجمل القيم.

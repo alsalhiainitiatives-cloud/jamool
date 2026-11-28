@@ -30,7 +30,7 @@ export function ColorGallery() {
   const list = drawings.filter((d) => only === "all" || d.value);
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha/scenes/studio-wide.webp)] bg-cover bg-center pb-16">
+    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha3d/scenes/studio-wide.webp)] bg-cover bg-center pb-16">
       <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
       <div className="relative mx-auto max-w-[96rem] px-4 pt-5 sm:px-8">
         <div className="flex items-center justify-between gap-4">

@@ -5,12 +5,13 @@ import Link from "next/link";
 import { drawingById } from "@/data/coloring";
 import { useGallery } from "@/lib/gallery";
 import { LineArt } from "./LineArt";
+import { Ambience } from "./Ambience";
 import { At, BackArrow, Bubble, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 const tools = [
-  { href: "/art/draw", label: "ارسم", hint: "ورقة بيضاء لخيالك", src: "/assets/maha/items/easel.webp", w: 315, h: 531 },
-  { href: "/art/color", label: "لوّن", hint: "رسومات جاهزة للتلوين", src: "/assets/maha/items/pencils.webp", w: 362, h: 336 },
-  { href: "/art/draw?magic=1", label: "العصا السحرية", hint: "حوّل رسمتك إلى لوحة", src: "/assets/maha/items/wand.webp", w: 203, h: 407 },
+  { href: "/art/draw", label: "ارسم", hint: "ورقة بيضاء لخيالك", src: "/assets/maha3d/items/easel.webp", w: 304, h: 520 },
+  { href: "/art/color", label: "لوّن", hint: "رسومات جاهزة للتلوين", src: "/assets/maha3d/items/pencils.webp", w: 507, h: 520 },
+  { href: "/art/draw?magic=1", label: "العصا السحرية", hint: "حوّل رسمتك إلى لوحة", src: "/assets/maha3d/items/wand.webp", w: 219, h: 520 },
 ];
 
 /**
@@ -33,23 +34,24 @@ export function StudioScene() {
 
   return (
     <SceneStage>
-      <SceneBox src="/assets/maha/scenes/studio-wide.webp" kind="wide" priority>
+      <SceneBox src="/assets/maha3d/scenes/studio-wide.webp" kind="wide" priority>
+        <Ambience butterflies={1} fall={null} glints={[[52, 72], [70, 78]]} sun={50} />
         {tools.map((t, k) => {
-          const [x, y, h] = [[22, 86, "44%"], [46, 90, "26%"], [87, 66, "30%"]][k] as [number, number, string];
+          const [x, y, h] = [[30, 82, "42%"], [50, 84, "23%"], [86, 63, "26%"]][k] as [number, number, string];
           return (
             <At key={t.href} x={x} y={y} h={h} className="z-10">
               <ToolLink t={t} />
             </At>
           );
         })}
-        <At x={66} y={99} h="62%" className="pointer-events-none">
+        <At x={64} y={100} h="64%" className="pointer-events-none">
           <MahaPoseImg pose="paint" priority sizes="400px" className="anim-breeze" />
         </At>
         {pinned ? <At x={46} y={44}>{pinned}</At> : null}
       </SceneBox>
 
       {/* tall screens: the same terrace, tools stacked on the floor */}
-      <SceneBox src="/assets/maha/scenes/studio-tall.webp" kind="tall" priority>
+      <SceneBox src="/assets/maha3d/scenes/studio-tall.webp" kind="tall" priority>
         <At x={50} y={50} h="24%" className="pointer-events-none">
           <MahaPoseImg pose="paint" sizes="240px" />
         </At>
