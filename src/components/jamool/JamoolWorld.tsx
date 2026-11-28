@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
@@ -18,7 +18,6 @@ const kindIcon: Record<LibraryItem["kind"], LibraryFilter> = { story: "story", v
 export function JamoolWorld() {
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<LibraryItem | null>(null);
 
   const shown = useMemo(() => {
     const q = query.trim();
@@ -87,7 +86,7 @@ export function JamoolWorld() {
           <ul key={filter + query} className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
             {shown.map((it, k) => (
               <li key={it.id} className="animate-rise" style={{ animationDelay: `${Math.min(k, 10) * 50}ms` }}>
-                <Card item={it} onOpen={() => setOpen(it)} />
+                <Card item={it} />
               </li>
             ))}
           </ul>
@@ -102,7 +101,6 @@ export function JamoolWorld() {
         )}
       </div>
 
-      {open ? <Player item={open} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }
@@ -127,7 +125,7 @@ function Thumb({ item, className }: { item: LibraryItem; className?: string }) {
   );
 }
 
-function Card({ item, onOpen }: { item: LibraryItem; onOpen: () => void }) {
+function Card({ item }: { item: LibraryItem }) {
   const body = (
     <>
       <div className="relative">
@@ -150,160 +148,9 @@ function Card({ item, onOpen }: { item: LibraryItem; onOpen: () => void }) {
     </>
   );
   const cls = "kid-tab group block overflow-hidden rounded-[1.25rem] bg-white text-right shadow-[0_6px_18px_-8px_rgb(60_40_10/0.25)] ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_30px_-12px_rgb(60_40_10/0.35)] w-full";
-  return item.href ? (
+  return (
     <Link href={item.href} className={cls}>
       {body}
     </Link>
-  ) : (
-    <button type="button" onClick={onOpen} className={cls}>
-      {body}
-    </button>
-  );
-}
-
-/* --------------------------------------------------------------- player */
-
-function Player({ item, onClose }: { item: LibraryItem; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[min(64rem,94vw)] overflow-visible bg-transparent p-0 backdrop:bg-[#2a1a06]/75 backdrop:backdrop-blur-sm"
-      aria-label={item.title}
-    >
-      <div className="relative animate-pop overflow-hidden rounded-[1.75rem] bg-white shadow-2xl">
-        <button type="button" onClick={onClose} aria-label="إغلاق" className="absolute left-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-lg transition-transform hover:scale-110">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-        {item.kind === "video" && item.video ? (
-          <video className="aspect-video w-full bg-black" controls autoPlay playsInline poster={item.video.poster}>
-            <source src={item.video.webm} type="video/webm" />
-            <source src={item.video.mp4} type="video/mp4" />
-          </video>
-        ) : null}
-        {item.kind === "audio" && item.pages ? <AudioTale item={item} /> : null}
-        {item.kind === "photos" && item.photos ? <Album photos={item.photos} /> : null}
-        <p className="px-6 py-4 text-xl font-bold text-ink">{item.title}</p>
-      </div>
-    </dialog>
-  );
-}
-
-function AudioTale({ item }: { item: LibraryItem }) {
-  const pages = item.pages!;
-  const [page, setPage] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
-
-  useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
-    const pick = () => setVoice(speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ar")) ?? null);
-    pick();
-    speechSynthesis.addEventListener("voiceschanged", pick);
-    return () => {
-      speechSynthesis.removeEventListener("voiceschanged", pick);
-      speechSynthesis.cancel();
-    };
-  }, []);
-
-  // Read the current page; when it ends, move on. Without a voice, turn pages on a timer.
-  useEffect(() => {
-    if (!playing) return;
-    const next = () => (page < pages.length - 1 ? setPage(page + 1) : setPlaying(false));
-    if (voice) {
-      const u = new SpeechSynthesisUtterance(pages[page]);
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.rate = 0.85;
-      u.onend = next;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-      return () => {
-        u.onend = null;
-        speechSynthesis.cancel();
-      };
-    }
-    const t = window.setTimeout(next, 4500);
-    return () => window.clearTimeout(t);
-  }, [playing, page, pages, voice]);
-
-  const bg = "from" in item.thumb ? `radial-gradient(110% 90% at 50% 10%, ${item.thumb.from} 0%, ${item.thumb.to} 100%)` : "#F5A63A";
-  return (
-    <div className="relative grid gap-6 p-6 pt-14 sm:grid-cols-[16rem_1fr] sm:items-center sm:p-10" style={{ background: bg }}>
-      <div className="relative mx-auto h-56 sm:h-72">
-        <Character id={item.hero} decorative sizes="300px" className={cn("!h-full !w-auto drop-shadow-[0_14px_16px_rgb(0_0_0/0.25)]", playing && "animate-[hover-float_2.4s_ease-in-out_infinite]")} />
-      </div>
-      <div className="rounded-[1.5rem] bg-white/90 p-6 shadow-lg backdrop-blur">
-        <p key={page} className="min-h-[7.5rem] animate-rise text-xl font-bold leading-loose text-ink sm:text-2xl">{pages[page]}</p>
-        <div className="mt-5 flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              if (!playing && page === pages.length - 1) setPage(0);
-              setPlaying(!playing);
-            }}
-            aria-label={playing ? "إيقاف" : "استمع"}
-            className="grid size-16 shrink-0 place-items-center rounded-full bg-[#F5A63A] text-white shadow-[0_6px_0_#B8650E] transition-transform active:translate-y-1"
-          >
-            {playing ? (
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5" /><rect x="14" y="5" width="4" height="14" rx="1.5" /></svg>
-            ) : (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17 4.5v15L5.5 12z" /></svg>
-            )}
-          </button>
-          <span aria-hidden className="flex h-10 items-end gap-1">
-            {[0, 1, 2, 3, 4, 5, 6].map((b) => (
-              <span key={b} className="w-1.5 origin-bottom rounded-full bg-[#F5A63A]" style={{ height: "100%", transform: "scaleY(0.3)", animation: playing ? `eq 0.9s ease-in-out ${b * 0.12}s infinite` : "none" }} />
-            ))}
-          </span>
-          <div className="ms-auto flex gap-1.5">
-            {pages.map((_, k) => (
-              <button key={k} type="button" aria-label={`الصفحة ${k + 1}`} onClick={() => setPage(k)} className={cn("h-2.5 rounded-full transition-all", k === page ? "w-7 bg-[#F5A63A]" : "w-2.5 bg-ink/20")} />
-            ))}
-          </div>
-        </div>
-        {!voice ? <p className="mt-3 text-sm text-ink/50">لا يتوفر صوت عربي في هذا الجهاز، فستتقلب الصفحات وحدها.</p> : null}
-      </div>
-    </div>
-  );
-}
-
-function Album({ photos }: { photos: { src: string; caption: string }[] }) {
-  const [k, setK] = useState(0);
-  const go = (d: number) => setK((x) => (x + d + photos.length) % photos.length);
-  return (
-    <div className="bg-[#1d1a2b]">
-      <div className="relative aspect-[16/10] w-full">
-        {photos.map((p, i) => (
-          <Image key={p.src} src={p.src} alt={p.caption} fill sizes="64rem" className={cn("object-contain transition-opacity duration-500", i === k ? "opacity-100" : "opacity-0")} />
-        ))}
-        <span className="absolute bottom-3 right-1/2 translate-x-1/2 rounded-full bg-black/60 px-4 py-1 text-lg font-bold text-white">{photos[k].caption}</span>
-        {photos.length > 1 ? (
-          <>
-            <button type="button" aria-label="السابقة" onClick={() => go(-1)} className="absolute right-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-lg transition-transform hover:scale-110">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-            </button>
-            <button type="button" aria-label="التالية" onClick={() => go(1)} className="absolute left-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-lg transition-transform hover:scale-110">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-            </button>
-          </>
-        ) : null}
-      </div>
-      <div className="flex justify-center gap-2 bg-white p-3">
-        {photos.map((p, i) => (
-          <button key={p.src} type="button" onClick={() => setK(i)} aria-label={p.caption} className={cn("relative h-14 w-20 overflow-hidden rounded-lg ring-2 transition-all", i === k ? "ring-[#F5A63A]" : "opacity-60 ring-transparent hover:opacity-100")}>
-            <Image src={p.src} alt="" fill sizes="80px" className="object-cover" />
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

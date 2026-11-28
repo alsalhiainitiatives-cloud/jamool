@@ -12,6 +12,11 @@ export type Badge = {
 
 export const badges: Badge[] = [
   { id: "reader", name: "قارئ الحكايات", hint: "أكمل قراءة قصة واحدة", section: "stories", prefix: "story:", count: 1 },
+  { id: "bookworm", name: "دودة الكتب", hint: "اقرأ ثلاث قصص", section: "stories", prefix: "story:", count: 3 },
+  { id: "rememberer", name: "ذاكرة ذهبية", hint: "العب «هيا نتذكّر» بعد قصة", section: "stories", prefix: "storygame:", count: 1 },
+  { id: "watcher", name: "مشاهد ذكي", hint: "شاهد فيديو حتى النهاية", section: "stories", prefix: "watch:", count: 1 },
+  { id: "listener", name: "أذن صاغية", hint: "استمع إلى حكاية كاملة", section: "stories", prefix: "listen:", count: 1 },
+  { id: "explorer", name: "مستكشف الصور", hint: "شاهد كل صور ألبوم", section: "stories", prefix: "photos:", count: 1 },
   { id: "letters", name: "صديق الحروف", hint: "أنهِ نشاطًا في الحروف أو الأرقام", section: "learn", prefix: "learn:", count: 1 },
   { id: "hafiz", name: "حافظ صغير", hint: "سمّع سورة من قصار السور من حفظك", section: "surahs", prefix: "hifz:", count: 1 },
   { id: "memory", name: "بطل الذاكرة", hint: "اربح جولة في لعبة الذاكرة", section: "games", prefix: "game:", count: 1 },

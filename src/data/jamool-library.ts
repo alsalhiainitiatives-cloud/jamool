@@ -28,8 +28,10 @@ export type LibraryItem = {
   hero: CharacterId;
   /** Thumbnail colours (top → bottom), or a picture. */
   thumb: { from: string; to: string } | { src: string };
-  /** Where a story opens; other kinds open in the player. */
-  href?: string;
+  /** Where the item opens. */
+  href: string;
+  /** The story an audio tale reads (for its game). */
+  story?: string;
   video?: { mp4: string; webm: string; poster: string };
   /** Pages read aloud for an audio story. */
   pages?: string[];
@@ -63,6 +65,8 @@ const audioItems: LibraryItem[] = stories.map((s) => ({
   badge: `${ar(s.minutes)} د`,
   hero: s.hero,
   thumb: palette[s.hero],
+  href: `/stories/listen/${s.slug}`,
+  story: s.slug,
   pages: s.pages,
 }));
 
@@ -74,6 +78,7 @@ const videoItems: LibraryItem[] = [
     badge: "٠:٢٠",
     hero: "jamool",
     thumb: { src: "/assets/video/hero-friends-poster.webp" },
+    href: "/stories/watch/video-friends",
     video: { mp4: "/assets/video/hero-friends.mp4", webm: "/assets/video/hero-friends.webm", poster: "/assets/video/hero-friends-poster.webp" },
   },
 ];
@@ -86,6 +91,7 @@ const photoItems: LibraryItem[] = [
     badge: "٤ صور",
     hero: "zizou",
     thumb: { src: "/assets/zizou-story/forest.webp" },
+    href: "/stories/photos/photos-magic-forest",
     photos: [
       { src: "/assets/zizou-story/forest.webp", caption: "الغابة السحرية" },
       { src: "/assets/zizou-story/dragons.webp", caption: "التنّين الصغير الودود" },
@@ -100,6 +106,7 @@ const photoItems: LibraryItem[] = [
     badge: "٢ صور",
     hero: "jamool",
     thumb: { src: "/assets/illustrations/friends-group.webp" },
+    href: "/stories/photos/photos-friends",
     photos: [
       { src: "/assets/illustrations/friends-group.webp", caption: "الأصدقاء معًا" },
       { src: "/assets/illustrations/friends-lineup.webp", caption: "جمّول وثعلوب وزيزو ونور ومها" },
@@ -123,3 +130,6 @@ export const library: LibraryItem[] = [
   audioItems[3],
   audioItems[4],
 ];
+
+export const itemById = (id: string) => library.find((it) => it.id === id);
+export const audioBySlug = (slug: string) => library.find((it) => it.kind === "audio" && it.story === slug);

@@ -402,3 +402,11 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 @keyframes kid-twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
 @keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .kid-tab svg * { animation: none !important; } }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(620px) rotate(540deg); opacity: 0.2; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes leafshade { 0% { opacity: 0; } 50% { opacity: 0.22; } 100% { opacity: 0; } }
+/* chunky progress slider for the kids' players */
+.kid-range { appearance: none; background: linear-gradient(90deg, #F5A63A var(--p, 0%), rgb(255 255 255 / 0.35) var(--p, 0%)); border-radius: 999px; }
+.kid-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid #F5A63A; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); }
+.kid-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #F5A63A; }
+@keyframes ripple { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.35); opacity: 0; } }
