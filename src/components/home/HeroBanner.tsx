@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import type { CharacterId } from "@/lib/brand-assets";
 import type { World } from "@/data/worlds";
@@ -70,85 +69,20 @@ export const bannerCopy: Record<CharacterId, Copy> = {
   },
 };
 
-const leaves: [number, number, number, number][] = Array.from({ length: 16 }, (_, k) => {
-  const t = k / 15;
-  const x = -10 + t * 360;
-  const y = 50 + Math.sin(t * Math.PI) * -10 + t * 40;
-  return [x, y, (k % 2 ? 40 : -50) + k * 6, 0.9 + (k % 3) * 0.25];
-});
 const flies: [number, number, number][] = [[30, 70, 0], [46, 60, 1.4], [56, 78, 2.6], [22, 50, 3.4], [64, 66, 4.2], [12, 82, 5.1], [52, 42, 0.8], [40, 84, 3.9]];
 
-const mix = (a: string, b: string, p: number) => `color-mix(in oklab, ${a} ${p}%, ${b})`;
-
 /**
- * A storybook banner for one hero: a painted vector landscape in the hero's
- * colours (sky glow, rolling hills, a glowing path to the hero's landmark,
- * foliage in the corners), the hero on a rock ledge with a halo and
+ * A storybook banner for one hero: a painted landscape of the hero's world
+ * drifting slowly behind, the hero on the rock ledge in the foreground with
  * glowing symbols, and on the reading side a short title block.
  */
 export function HeroBanner({ world, on, priority }: { world: World; on: boolean; priority?: boolean }) {
   const c = bannerCopy[world.hero];
-  const { color, deep, light, page } = world;
-  const sky = mix(color, "#1a1440", 55);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: `linear-gradient(180deg, ${mix(page, "#120c35", 70)} 0%, ${sky} 45%, ${mix(color, "#ffd9f2", 60)} 100%)` }}>
-      {/* ---------- landscape ---------- */}
-      <svg aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
-        <defs>
-          <radialGradient id={`glow-${world.hero}`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#FFF4C8" stopOpacity="0.95" />
-            <stop offset="0.35" stopColor={light} stopOpacity="0.55" />
-            <stop offset="1" stopColor={light} stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id={`path-${world.hero}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFE7A3" stopOpacity="0.2" />
-            <stop offset="1" stopColor="#FFE7A3" stopOpacity="0.9" />
-          </linearGradient>
-        </defs>
-
-        {/* stars and a shooting star */}
-        {Array.from({ length: 34 }, (_, i) => (
-          <circle key={i} cx={(i * 197) % 1600} cy={(i * 83) % 380} r={i % 5 === 0 ? 2.4 : 1.3} fill="#fff" opacity={0.35 + (i % 4) * 0.15} className="animate-twinkle" style={{ animationDelay: `${(i % 7) * 0.45}s` }} />
-        ))}
-        <path d="M860 230 C 980 190, 1080 160, 1180 120" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" fill="none" strokeLinecap="round" />
-
-        {/* halo behind the hero (left, reading side is right) */}
-        <circle cx="430" cy="430" r="380" fill={`url(#glow-${world.hero})`} className="origin-[430px_430px] animate-sun" />
-
-        {/* far hills */}
-        <path d="M0 640 C 180 560, 360 590, 520 610 S 900 540, 1080 580 S 1420 560, 1600 600 V900 H0z" fill={mix(color, "#ffffff", 55)} opacity="0.55" />
-        <g className="max-lg:hidden"><Landmark hero={world.hero} color={color} light={light} /></g>
-        {/* mid hills */}
-        <path d="M0 700 C 220 640, 420 660, 620 690 S 1000 640, 1200 680 S 1480 660, 1600 690 V900 H0z" fill={mix(color, page, 55)} />
-        {/* glowing path from the landmark down to the front */}
-        <path d="M790 612 C 770 650, 840 680, 790 720 S 660 800, 700 900 L 790 900 C 750 810, 870 770, 870 720 S 812 650, 806 612 z" fill={`url(#path-${world.hero})`} />
-        {/* near hills */}
-        <path d="M0 790 C 260 740, 520 760, 760 790 S 1240 760, 1600 790 V900 H0z" fill={mix(page, "#0d0a2b", 80)} />
-        {/* the ledge the hero stands on */}
-        <path d="M140 760 C 200 700, 470 690, 640 720 C 700 732, 720 760, 700 790 L 120 820 z" fill={mix(deep, "#0d0a2b", 60)} />
-        <path d="M170 742 C 250 712, 450 706, 610 726" stroke={mix(light, "#fff", 50)} strokeOpacity="0.35" strokeWidth="5" fill="none" strokeLinecap="round" />
-
-        {/* bushes along the near hill */}
-        <g fill={mix(color, "#0d0a2b", 40)}>
-          {[[40, 800, 60], [110, 790, 44], [1250, 778, 50], [1320, 770, 70], [1410, 782, 48], [1530, 770, 64]].map(([x, y, r]) => (
-            <circle key={x} cx={x} cy={y} r={r} />
-          ))}
-        </g>
-        {/* a leafy branch reaching in from the top corner */}
-        <g className="origin-top-left animate-[sway_9s_ease-in-out_infinite]">
-          <path d="M-20 40 C 120 70, 240 40, 360 90" stroke={mix(deep, "#0d0a2b", 40)} strokeWidth="12" fill="none" strokeLinecap="round" />
-          {leaves.map(([x, y, a, s], k) => (
-            <path key={k} d="M0 0 C 14 -16, 46 -16, 60 0 C 46 16, 14 16, 0 0z" transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} fill={k % 3 === 0 ? mix(light, color, 55) : k % 3 === 1 ? mix(color, "#0d0a2b", 60) : mix(light, color, 30)} />
-          ))}
-        </g>
-        {/* tall grass in the near corners */}
-        {[0, 1, 2, 3, 4, 5].map((k) => (
-          <path key={k} d={`M${1440 + k * 28} 900 C ${1430 + k * 30} ${820 - k * 14}, ${1470 + k * 26} ${780 - k * 10}, ${1480 + k * 24} ${740 - k * 12}`} stroke={mix(light, color, 40)} strokeWidth="10" strokeLinecap="round" fill="none" opacity="0.75" />
-        ))}
-        {[0, 1, 2, 3].map((k) => (
-          <path key={k} d={`M${30 + k * 34} 900 C ${40 + k * 30} 840, ${20 + k * 36} 800, ${50 + k * 30} ${770 - k * 14}`} stroke={mix(light, color, 30)} strokeWidth="9" strokeLinecap="round" fill="none" opacity="0.7" />
-        ))}
-      </svg>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: world.page }}>
+      {/* a clean field of the hero's colour with a warm light behind the hero */}
+      <span aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(55% 75% at 28% 58%, color-mix(in oklab, ${world.light} 55%, ${world.color}) 0%, ${world.color} 38%, ${world.page} 78%)` }} />
+      <span aria-hidden className={cn("absolute left-[28%] top-[58%] aspect-square w-[min(70vw,calc(var(--stage)*0.95))] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_244_210/0.55),transparent)] transition-all duration-[1600ms] ease-[var(--ease-soft)] max-lg:left-1/2 max-lg:top-[38%]", on ? "scale-100 opacity-100" : "scale-75 opacity-0")} />
 
       {/* fireflies rising through the scene */}
       {flies.map(([x, y, d], k) => (
@@ -173,7 +107,6 @@ export function HeroBanner({ world, on, priority }: { world: World; on: boolean;
 
       {/* ---------- the title block (reading side) ---------- */}
       <div className={cn("absolute isolate right-[7%] top-1/2 w-[min(40rem,44%)] -translate-y-[54%] text-right font-display transition-all delay-300 duration-[900ms] ease-[var(--ease-soft)] max-lg:inset-x-[6%] max-lg:bottom-[13%] max-lg:top-auto max-lg:w-auto max-lg:translate-y-0 max-lg:text-center", on ? "opacity-100" : "translate-x-8 opacity-0")}>
-        <span aria-hidden className="absolute -inset-x-16 -inset-y-12 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(15_10_50/0.35),transparent)]" />
         <p className="flex items-center gap-4 text-[clamp(0.95rem,1.4vw,1.25rem)] font-bold text-[#FFE7A3] max-lg:justify-center">
           {c.eyebrow}
           <span aria-hidden className="h-0.5 w-20 rounded-full bg-[#FFE7A3]/70 max-lg:hidden" />
@@ -213,72 +146,4 @@ function PlayIcon() {
       <path d="M17 4.5v15L5.5 12z" />
     </svg>
   );
-}
-
-/** The hero's place on the far hill: palms, mesas, observatory, castle or garden. */
-function Landmark({ hero, color, light }: { hero: CharacterId; color: string; light: string }): ReactNode {
-  const warm = "#FFE7A3";
-  const body = mix(light, "#ffffff", 45);
-  const shade = mix(color, "#ffffff", 30);
-  switch (hero) {
-    case "noor":
-      return (
-        <g transform="translate(700 500) scale(0.9)">
-          <path d="M0 80 V30 h20 V10 l10-14 10 14 V30 h30 V-8 c0-22 50-22 50 0 V30 h30 V10 l10-14 10 14 V30 h20 V80z" fill={body} />
-          <circle cx="95" cy="-30" r="22" fill={warm} />
-          <path d="M60 80 V52 a14 14 0 0 1 28 0 V80zM112 80 V52 a14 14 0 0 1 28 0 V80z" fill={warm} opacity="0.9" />
-          <path d="M-40 92 C 10 70, 180 70, 220 92" stroke={warm} strokeWidth="6" fill="none" opacity="0.5" />
-        </g>
-      );
-    case "jamool":
-      return (
-        <g transform="translate(660 455) scale(0.85)">
-          {[0, 70, 150].map((x, k) => (
-            <g key={x} transform={`translate(${x} ${k === 1 ? -20 : 0})`}>
-              <path d="M30 140 C 26 100, 34 60, 30 20" stroke={shade} strokeWidth="9" fill="none" strokeLinecap="round" />
-              {[-60, -20, 20, 60, 100].map((a) => (
-                <ellipse key={a} cx="30" cy="20" rx="42" ry="11" transform={`rotate(${a} 30 20) translate(30 0)`} fill={body} />
-              ))}
-            </g>
-          ))}
-          <ellipse cx="110" cy="148" rx="140" ry="18" fill={warm} opacity="0.55" />
-        </g>
-      );
-    case "thaloob":
-      return (
-        <g transform="translate(660 455) scale(0.85)" fill={body}>
-          <path d="M0 150 V60 c0-14 10-20 24-20 h50 c14 0 24 6 24 20 v90z" />
-          <path d="M120 150 V90 c0-50 110-50 110 0 v60 h-26 V100 c0-26-58-26-58 0 v50z" />
-          <path d="M250 150 V40 c0-10 8-16 18-16 h30 c10 0 18 6 18 16 V150z" opacity="0.85" />
-          <circle cx="175" cy="30" r="14" fill={warm} />
-        </g>
-      );
-    case "zizou":
-      return (
-        <g transform="translate(700 470) scale(0.9)">
-          <path d="M0 150 V90 c0-55 140-55 140 0 V150z" fill={body} />
-          <path d="M80 60 L150 10" stroke={body} strokeWidth="14" strokeLinecap="round" />
-          <circle cx="70" cy="110" r="12" fill={warm} />
-          <circle cx="210" cy="-10" r="26" fill={shade} />
-          <ellipse cx="210" cy="-10" rx="44" ry="10" fill="none" stroke={warm} strokeWidth="4" />
-          <circle cx="-30" cy="20" r="12" fill={warm} opacity="0.8" />
-        </g>
-      );
-    case "maha":
-      return (
-        <g transform="translate(630 440) scale(0.85)">
-          {["#F0563A", "#FFC43D", "#5DAA3A", "#2F7BEA", "#8D6BE8"].map((col, k) => (
-            <path key={col} d={`M${k * 16} 180 a ${170 - k * 16} ${170 - k * 16} 0 0 1 ${340 - k * 32} 0`} stroke={col} strokeWidth="14" fill="none" opacity="0.55" />
-          ))}
-          {[30, 120, 220, 300].map((x, k) => (
-            <g key={x} transform={`translate(${x} ${150 + (k % 2) * 8})`}>
-              <circle r="14" fill={["#F0563A", "#FFC43D", "#E85D9C", "#fff"][k]} />
-              <circle r="5" fill={warm} />
-            </g>
-          ))}
-        </g>
-      );
-    default:
-      return null;
-  }
 }

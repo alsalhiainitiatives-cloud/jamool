@@ -20,12 +20,12 @@
   --color-leaf: #5daa3a;
   --color-sky: #18a7c9;
 
-  --font-display: "Baloo Bhaijaan 2", "Tajawal", system-ui, sans-serif;
-  --font-sans: "Tajawal", system-ui, sans-serif;
+  --font-display: var(--font-thmanyah), "Tajawal", system-ui, sans-serif;
+  --font-sans: var(--font-thmanyah), "Tajawal", system-ui, sans-serif;
   --font-quran: "Amiri", "Traditional Arabic", serif;
   --font-mushaf: "Amiri Quran", "Amiri", "Traditional Arabic", serif;
-  /* Home page lettering: Thmanyah Sans when licensed/installed, else IBM Plex Sans Arabic. */
-  --font-home: "Thmanyah Sans", "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+  /* Thmanyah Sans everywhere (loaded with next/font in the root layout). */
+  --font-home: var(--font-thmanyah), "Tajawal", system-ui, sans-serif;
 
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;

@@ -7,7 +7,11 @@ import { Glyph } from "@/components/ui/Glyph";
 import { cn } from "@/lib/cn";
 
 const SIZE = 400; // internal canvas resolution (CSS-scaled)
-const FONT = '"Baloo Bhaijaan 2", "Tajawal", sans-serif';
+/** Canvas can't read CSS variables, so resolve the Thmanyah family name at draw time. */
+const font = () => {
+  const fam = typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--font-thmanyah").trim();
+  return `${fam ? fam + ", " : ""}"Tajawal", sans-serif`;
+};
 
 type Verdict = { stars: number; coverage: number; spill: number } | null;
 
@@ -16,7 +20,7 @@ function layout(ctx: CanvasRenderingContext2D, glyph: string) {
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.font = `800 300px ${FONT}`;
+  ctx.font = `800 300px ${font()}`;
   const m = ctx.measureText(glyph);
   const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
   const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
@@ -31,7 +35,7 @@ function layout(ctx: CanvasRenderingContext2D, glyph: string) {
 function paintGlyph(ctx: CanvasRenderingContext2D, glyph: string, mode: "guide" | "core" | "tolerance") {
   ctx.save();
   const { px, x, y } = layout(ctx, glyph);
-  ctx.font = `800 ${px}px ${FONT}`;
+  ctx.font = `800 ${px}px ${font()}`;
   if (mode === "guide") {
     ctx.fillStyle = "#EEEAFB";
     ctx.fillText(glyph, x, y);
@@ -100,7 +104,7 @@ export function TraceBoard({ glyph, color = "#5b4ae6", onPass }: { glyph: string
 
   useEffect(() => {
     let alive = true;
-    document.fonts.load(`800 100px ${FONT}`, glyph).finally(() => {
+    document.fonts.load(`800 100px ${font()}`, glyph).finally(() => {
       if (!alive) return;
       setReady(true);
       paintGuide();
