@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
-import { lookup, storyGames, type WordInfo } from "@/data/story-extras";
+import { lookup, storyGames, type GameRound, type WordInfo } from "@/data/story-extras";
 import type { Story } from "@/data/stories";
 import { worldByHero } from "@/data/worlds";
 import { cn } from "@/lib/cn";
@@ -77,7 +77,7 @@ type Turn = { dir: 1 | -1; p: number };
  * the book opens where they stopped. Every word can be tapped for its
  * meaning, the story can read itself aloud, and a game waits at the end.
  */
-export function StoryBook({ story }: { story: Story }) {
+export function StoryBook({ story, game: gameData = storyGames[story.slug], homeHref = "/stories" }: { story: Story; game?: { title: string; rounds: GameRound[] }; homeHref?: string }) {
   const world = worldByHero[story.hero];
   const wide = useWide();
   const voice = useArabicVoice();
@@ -159,14 +159,14 @@ export function StoryBook({ story }: { story: Story }) {
           type="button"
           onClick={() => setGame(true)}
           className="group flex flex-col items-center gap-[2cqw]"
-          aria-label={storyGames[story.slug]?.title ?? "هيا نلعب"}
+          aria-label={gameData?.title ?? "هيا نلعب"}
         >
           <span className="grid size-[30cqw] place-items-center rounded-full border-[1cqw] border-[#26213f] bg-[#FFD866] shadow-[0_1.6cqw_0_#26213f] transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:scale-105 group-active:translate-y-[1cqw]">
             <span className="animate-[wiggle_1.6s_ease-in-out_infinite]">
               <Icon name="game" size={96} />
             </span>
           </span>
-          <span className="text-[6cqw] font-extrabold text-[#2a1d0c]">{storyGames[story.slug]?.title ?? "هيا نلعب"}</span>
+          <span className="text-[6cqw] font-extrabold text-[#2a1d0c]">{gameData?.title ?? "هيا نلعب"}</span>
         </button>
         <button type="button" onClick={() => flipTo(0)} aria-label="من البداية" className="grid size-[13cqw] place-items-center rounded-full bg-[#F4EEE3] text-[#6b5536] transition-transform hover:scale-110">
           <Icon name="replay" size={30} />
@@ -333,7 +333,7 @@ export function StoryBook({ story }: { story: Story }) {
     <div ref={shell} className="relative flex min-h-[var(--stage)] flex-col overflow-hidden" style={{ background: `radial-gradient(70% 60% at 50% 40%, ${world.color} 0%, ${world.page} 60%, color-mix(in oklab, ${world.page} 70%, #120a02) 100%)` }}>
       {/* toolbar: icons only */}
       <div className="safe-x relative z-30 flex items-center justify-between gap-3 px-4 pt-4 sm:px-8">
-        <RoundBtn label="عالم جمّول" href="/stories">
+        <RoundBtn label="رجوع" href={homeHref}>
           <Icon name="home" />
         </RoundBtn>
         <div className={cn("flex items-center gap-2 transition-opacity sm:gap-3", opened ? "opacity-100" : "pointer-events-none opacity-0")}>
@@ -437,7 +437,7 @@ export function StoryBook({ story }: { story: Story }) {
       ) : null}
 
       {word ? <WordCard word={word} color={world.color} voice={voice} onClose={() => setWord(null)} /> : null}
-      {game ? <StoryGame story={story} voice={voice} onClose={() => setGame(false)} /> : null}
+      {game ? <StoryGame story={story} game={gameData} homeHref={homeHref} voice={voice} onClose={() => setGame(false)} /> : null}
     </div>
   );
 }

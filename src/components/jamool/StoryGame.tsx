@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { storyGames } from "@/data/story-extras";
+import { storyGames, type GameRound } from "@/data/story-extras";
 import type { Story } from "@/data/stories";
 import { worldByHero } from "@/data/worlds";
 import { cn } from "@/lib/cn";
@@ -15,8 +15,8 @@ import { say } from "./voice";
  * Never called a test: a wrong pick just wiggles and invites another try,
  * and each round answered first time earns a star.
  */
-export function StoryGame({ story, voice, onClose }: { story: Story; voice: SpeechSynthesisVoice | null; onClose: () => void }) {
-  const game = storyGames[story.slug];
+export function StoryGame({ story, voice, onClose, game: given, homeHref = "/stories" }: { story: Story; voice: SpeechSynthesisVoice | null; onClose: () => void; game?: { title: string; rounds: GameRound[] }; homeHref?: string }) {
+  const game = given ?? storyGames[story.slug];
   const world = worldByHero[story.hero];
   const reward = useReward();
   const [round, setRound] = useState(0);
@@ -95,7 +95,7 @@ export function StoryGame({ story, voice, onClose }: { story: Story; voice: Spee
                 <RoundBtn label="رجوع إلى الكتاب" onClick={onClose} big>
                   <Icon name="book" size={30} />
                 </RoundBtn>
-                <RoundBtn label="عالم جمّول" href="/stories" tone="brand" big>
+                <RoundBtn label="رجوع" href={homeHref} tone="brand" big>
                   <Icon name="home" size={30} />
                 </RoundBtn>
               </>

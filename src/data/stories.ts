@@ -1,7 +1,7 @@
 import type { CharacterId } from "@/lib/brand-assets";
 
 export type AgeBand = "3-5" | "6-8" | "9-12";
-export type StoryTopic = "friendship" | "honesty" | "curiosity" | "creativity";
+export type StoryTopic = "friendship" | "honesty" | "curiosity" | "creativity" | "values";
 
 export const ageBands: { value: AgeBand; label: string }[] = [
   { value: "3-5", label: "٣ – ٥ سنوات" },
@@ -14,6 +14,7 @@ export const storyTopics: { value: StoryTopic; label: string }[] = [
   { value: "honesty", label: "الصدق" },
   { value: "curiosity", label: "الفضول والاكتشاف" },
   { value: "creativity", label: "الإبداع" },
+  { value: "values", label: "القيم" },
 ];
 
 export type Story = {
