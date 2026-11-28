@@ -64,7 +64,7 @@ export const worlds: World[] = [
     hero: "thaloob",
     name: "ثعلوب",
     pill: "التحدّي",
-    href: "/games",
+    href: "/thaloob",
     color: "#F0563A",
     deep: "#A8301A",
     light: "#FFE0D6",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Chips } from "@/components/ui/Chips";
 import { Glyph } from "@/components/ui/Glyph";
-import { categoryLabel, gameCategories, games, type GameCategory } from "@/data/games";
+import { categoryLabel, gameCategories, gameHref, games, type GameCategory } from "@/data/games";
 import { cn } from "@/lib/cn";
 
 const shapes = ["rounded-[2.5rem_2.5rem_2.5rem_0.75rem]", "rounded-[2.5rem_0.75rem_2.5rem_2.5rem]", "rounded-[0.75rem_2.5rem_2.5rem_2.5rem]", "rounded-[2.5rem_2.5rem_0.75rem_2.5rem]"];
@@ -22,7 +22,7 @@ export function GameLibrary() {
           return (
             <li key={g.slug}>
               <Link
-                href={`/games/${g.slug}`}
+                href={gameHref(g)}
                 className={cn(
                   "group flex h-full flex-col gap-3 p-7 transition-transform duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1.5",
                   shapes[i % 4],

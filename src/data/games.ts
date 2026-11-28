@@ -16,11 +16,31 @@ export type Game = {
   status: "ready" | "planned";
   howTo: string[];
   skills: string[];
+  /** Cover art (3:4 crop of a painted scene). */
+  cover?: string;
+  /** A game with its own route (e.g. the treasure adventure). */
+  href?: string;
+  /** Shown as the featured adventure at the top of the games world. */
+  featured?: boolean;
 };
 
 export const games: Game[] = [
   {
+    slug: "treasure",
+    title: "ثعلوب وسر الكنز المفقود",
+    blurb: "خريطة غامضة وستة أماكن، في كل مكان لغز: أنماط وذاكرة ومتاهة وترتيب وظلال، ثم الكنز!",
+    category: "puzzle",
+    ages: "٦ – ١٠ سنوات",
+    status: "ready",
+    howTo: [],
+    skills: ["الأنماط", "الذاكرة", "التخطيط", "الترتيب", "الملاحظة"],
+    cover: "/assets/thaloob/game/map.webp",
+    href: "/games/treasure",
+    featured: true,
+  },
+  {
     slug: "memory",
+    cover: "/assets/scenes/thaloob.webp",
     title: "ذاكرة ثعلوب",
     blurb: "اقلب بطاقتين في كل مرة، وتذكّر أماكن الأصدقاء حتى تطابقها كلها.",
     category: "memory",
@@ -61,5 +81,6 @@ export const games: Game[] = [
   },
 ];
 
-export const gameBySlug = (slug: string) => games.find((g) => g.slug === slug);
+export const gameBySlug = (slug: string) => games.find((g) => g.slug === slug && !g.href);
+export const gameHref = (g: Game) => g.href ?? `/games/${g.slug}`;
 export const categoryLabel = (c: GameCategory) => gameCategories.find((x) => x.value === c)!.label;

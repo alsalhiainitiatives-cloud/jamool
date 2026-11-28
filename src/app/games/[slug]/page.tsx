@@ -10,7 +10,7 @@ import { categoryLabel, gameBySlug, games } from "@/data/games";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return games.map((g) => ({ slug: g.slug }));
+  return games.filter((g) => !g.href).map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
