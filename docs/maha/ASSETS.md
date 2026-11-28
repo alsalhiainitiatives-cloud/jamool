@@ -16,6 +16,10 @@ resolution from the Canva design "Blank asset export board" and processed with:
 | Studio | easel, pencils, palette, wand |
 | Scenes | world-wide, world-tall, garden-wide, garden-tall, close-bed, studio-wide |
 
-Still to commission (see `asset-manifest.json`): extra Maha poses (wave, water, cheer, paint),
-illustrated cards for the activities (they use emoji today), a tall studio scene, and painted
-colouring pages.
+| Activity pictures (63) | `public/assets/maha/acts/*.webp` – sliced from 3×3 sheets with `scripts/slice-maha-grid.py` |
+| Maha poses | `public/assets/maha/poses/maha-{wave,water,cheer,paint}.webp` – generated from the approved Maha image as reference |
+| Studio (tall) | `scenes/studio-tall.webp` |
+
+Still to commission: painted colouring pages (the colouring pages are vector line art today).
+Maha's extra poses were generated with the approved artwork as reference; have the illustrator
+check them against the character sheet before final release.

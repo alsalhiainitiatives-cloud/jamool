@@ -14,7 +14,7 @@ import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/cn";
 import { useReward, type RewardResult } from "@/components/jamool/Reward";
 import { GardenMoment } from "./GardenMoment";
-import { At, BackArrow, Bubble, PrimaryAction, SceneBox, SceneStage, SoftRound } from "./Scene";
+import { At, BackArrow, Bubble, MahaPoseImg, PrimaryAction, SceneBox, SceneStage, SoftRound } from "./Scene";
 import { ActivitySheet, ChallengeActivity, SequenceActivity } from "./StageActivities";
 
 const toolImg: Record<Stage, string> = {
@@ -85,7 +85,7 @@ export function ValueHome({ id }: { id: ValueId }) {
         {plantNode("64%")}
         {pending ? <GardenMoment stage={pending} harvestSrc={harvestImage(id)} onDone={finishMoment} /> : null}
         <At x={16} y={97} h="66%" className="only-wide pointer-events-none">
-          <Character id="maha" decorative priority sizes="380px" className="!h-full !w-auto anim-breeze" />
+          {pending === "water" ? <MahaPoseImg pose="water" priority sizes="380px" /> : grewAt !== null || real === 4 ? <MahaPoseImg pose="cheer" priority sizes="380px" className="animate-[hint_1.6s_ease-in-out_infinite]" /> : <Character id="maha" decorative priority sizes="380px" className="!h-full !w-auto anim-breeze" />}
         </At>
       </SceneBox>
       <SceneBox src="/assets/maha/scenes/close-bed.webp" kind="tall">
@@ -178,7 +178,7 @@ export function ValueHome({ id }: { id: ValueId }) {
         <ActivitySheet title={`قطفت ثمار ${v.name}!`} onClose={() => setCelebrate(null)} color={v.color}>
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="flex items-end gap-4">
-              <Character id="maha" decorative sizes="200px" className="!h-40 !w-auto animate-[hint_1.4s_ease-in-out_infinite]" />
+              <span className="block h-44"><MahaPoseImg pose="cheer" sizes="200px" className="animate-[hint_1.4s_ease-in-out_infinite]" /></span>
               <Image src={harvestImage(id)} alt={plant.harvest} width={600} height={600} className="h-28 w-auto anim-grow" />
             </div>
             <p className="text-xl font-bold text-[#20302C]">

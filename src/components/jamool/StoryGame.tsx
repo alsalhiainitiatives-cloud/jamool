@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Character } from "@/components/brand/Character";
 import { storyGames, type GameRound } from "@/data/story-extras";
@@ -133,7 +134,7 @@ export function StoryGame({ story, voice, onClose, game: given, homeHref = "/sto
                     )}
                   >
                     <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-[1.25rem] bg-[#FFF6E6] text-[clamp(3rem,10vw,6.5rem)] leading-none">
-                      {c.hero ? <Character id={c.hero} decorative sizes="200px" className="!h-[88%] !w-auto" /> : c.pic}
+                      {c.hero ? <Character id={c.hero} decorative sizes="200px" className="!h-[88%] !w-auto" /> : c.pic?.startsWith("/") ? <Image src={c.pic} alt="" width={360} height={360} sizes="220px" className="h-[86%] w-auto object-contain" /> : c.pic}
                     </span>
                     <span className="text-lg font-extrabold text-[#2a1d0c] sm:text-2xl">{c.label}</span>
                     {isRight ? (

@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Character } from "@/components/brand/Character";
 import { gardenValues } from "@/data/maha";
 import { growthLevel } from "@/data/garden";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/cn";
-import { At, BackArrow, Bubble, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
+import { At, BackArrow, Bubble, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 /**
  * Maha's world: one painted valley at morning. The garden gate (right) leads
@@ -32,7 +31,7 @@ export function MahaWorld() {
         <At x={86} y={63}>{garden}</At>
         <At x={14} y={67}>{studio}</At>
         <At x={50} y={95} h="58%">
-          <Character id="maha" decorative priority sizes="420px" className="!h-full !w-auto drop-shadow-[0_18px_14px_rgb(70_50_20/0.25)] anim-breeze" />
+          <MahaPoseImg pose="wave" priority sizes="420px" className="!h-full !w-auto drop-shadow-[0_18px_14px_rgb(70_50_20/0.25)] anim-breeze" />
         </At>
         <At x={50} y={33} w="min(30rem, 34%)">
           <Bubble className="text-center">
@@ -49,7 +48,7 @@ export function MahaWorld() {
         <At x={40} y={27}>{garden}</At>
         <At x={40} y={76}>{studio}</At>
         <At x={66} y={62} h="30%">
-          <Character id="maha" decorative priority sizes="260px" className="!h-full !w-auto drop-shadow-[0_14px_10px_rgb(70_50_20/0.25)] anim-breeze" />
+          <MahaPoseImg pose="wave" priority sizes="260px" className="!h-full !w-auto drop-shadow-[0_14px_10px_rgb(70_50_20/0.25)] anim-breeze" />
         </At>
         <At x={36} y={50} w="min(15rem, 52%)">
           <Bubble className="text-center text-base" tail="start">

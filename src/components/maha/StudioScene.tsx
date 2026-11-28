@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Character } from "@/components/brand/Character";
 import { drawingById } from "@/data/coloring";
 import { useGallery } from "@/lib/gallery";
 import { LineArt } from "./LineArt";
-import { At, BackArrow, Bubble, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
+import { At, BackArrow, Bubble, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 const tools = [
   { href: "/art/draw", label: "ارسم", hint: "ورقة بيضاء لخيالك", src: "/assets/maha/items/easel.webp", w: 315, h: 531 },
@@ -44,22 +43,23 @@ export function StudioScene() {
           );
         })}
         <At x={66} y={99} h="62%" className="pointer-events-none">
-          <Character id="maha" decorative priority sizes="400px" className="!h-full !w-auto anim-breeze" />
+          <MahaPoseImg pose="paint" priority sizes="400px" className="anim-breeze" />
         </At>
         {pinned ? <At x={46} y={44}>{pinned}</At> : null}
       </SceneBox>
 
       {/* tall screens: the same terrace, tools stacked on the floor */}
-      <SceneBox src="/assets/maha/scenes/studio-wide.webp" kind="tall" priority>
-        <div className="absolute inset-0 bg-[#FFF2D9]/35" />
+      <SceneBox src="/assets/maha/scenes/studio-tall.webp" kind="tall" priority>
+        <At x={50} y={50} h="24%" className="pointer-events-none">
+          <MahaPoseImg pose="paint" sizes="240px" />
+        </At>
       </SceneBox>
-      <div className="only-tall absolute inset-x-0 bottom-0 top-24 z-10 flex flex-col items-center justify-evenly gap-2 px-4 pb-6">
-        {pinned}
-        {tools.map((t) => (
-          <div key={t.href} className="h-[22%]">
-            <ToolLink t={t} row />
-          </div>
-        ))}
+      {/* tall screens: the tools stand on the terrace floor, works hang on the line */}
+      <div className="only-tall pointer-events-none absolute inset-x-0 top-[26%] z-10 flex justify-center">{pinned}</div>
+      <div className="only-tall absolute inset-x-[12%] bottom-[2%] top-[44%] z-10 grid grid-cols-2 grid-rows-2 place-items-center gap-y-16 pb-12">
+        <div className="h-full max-h-56"><ToolLink t={tools[2]} /></div>
+        <div className="h-full max-h-64"><ToolLink t={tools[0]} /></div>
+        <div className="col-span-2 h-full max-h-40"><ToolLink t={tools[1]} /></div>
       </div>
 
       <div className="absolute inset-x-4 top-4 z-30 flex items-start justify-between gap-3 sm:inset-x-6 sm:top-6">

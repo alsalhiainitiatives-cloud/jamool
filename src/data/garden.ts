@@ -48,12 +48,12 @@ export const harvestImage = (id: ValueId) => `/assets/maha/items/harvest-${plant
 
 /** "Water" activity: put the pictures in the right order. Wording is fully editable here. */
 export const sequences: Record<ValueId, { prompt: string; steps: { pic: string; label: string }[] }> = {
-  discipline: { prompt: "رتّب صباحك قبل المدرسة", steps: [{ pic: "⏰", label: "أستيقظ" }, { pic: "🪥", label: "أغسل أسناني" }, { pic: "🥣", label: "أفطر" }, { pic: "🎒", label: "أحمل حقيبتي" }] },
-  honesty: { prompt: "وجدت محفظة ضائعة، رتّب ما تفعله", steps: [{ pic: "👛", label: "أجد المحفظة" }, { pic: "✋", label: "لا آخذ منها شيئًا" }, { pic: "👮", label: "أسلّمها للحارس" }, { pic: "😊", label: "تعود لصاحبها" }] },
-  determination: { prompt: "رتّب خطوات تعلّم ركوب الدراجة", steps: [{ pic: "🚲", label: "أجرّب" }, { pic: "🤕", label: "أقع" }, { pic: "💪", label: "أقوم وأحاول" }, { pic: "🏁", label: "أنجح" }] },
-  tolerance: { prompt: "رتّب ما حدث بين الصديقين", steps: [{ pic: "😢", label: "خطأ بلا قصد" }, { pic: "🙏", label: "أعتذر" }, { pic: "🤝", label: "أسامح" }, { pic: "🎨", label: "نلعب معًا" }] },
-  cooperation: { prompt: "رتّب خطوات ترتيب الفصل معًا", steps: [{ pic: "📚", label: "نجمع الكتب" }, { pic: "🧹", label: "ننظّف" }, { pic: "🪑", label: "نرتّب الكراسي" }, { pic: "🌟", label: "فصلنا جميل" }] },
-  belonging: { prompt: "رتّب يومًا في حديقة الحيّ", steps: [{ pic: "🌳", label: "نذهب للحديقة" }, { pic: "🍬", label: "نأكل الحلوى" }, { pic: "🗑️", label: "نرمي الورق في السلّة" }, { pic: "💧", label: "نسقي الشجرة" }] },
+  discipline: { prompt: "رتّب صباحك قبل المدرسة", steps: [{ pic: "/assets/maha/acts/alarm.webp", label: "أستيقظ" }, { pic: "/assets/maha/acts/toothbrush.webp", label: "أغسل أسناني" }, { pic: "/assets/maha/acts/breakfast.webp", label: "أفطر" }, { pic: "/assets/maha/acts/schoolbag.webp", label: "أحمل حقيبتي" }] },
+  honesty: { prompt: "وجدت محفظة ضائعة، رتّب ما تفعله", steps: [{ pic: "/assets/maha/acts/wallet.webp", label: "أجد المحفظة" }, { pic: "/assets/maha/acts/handstop.webp", label: "لا آخذ منها شيئًا" }, { pic: "/assets/maha/acts/guardcap.webp", label: "أسلّمها للحارس" }, { pic: "/assets/maha/acts/handover.webp", label: "تعود لصاحبها" }] },
+  determination: { prompt: "رتّب خطوات تعلّم ركوب الدراجة", steps: [{ pic: "/assets/maha/acts/bike.webp", label: "أجرّب" }, { pic: "/assets/maha/acts/bandage.webp", label: "أقع" }, { pic: "/assets/maha/acts/flex.webp", label: "أقوم وأحاول" }, { pic: "/assets/maha/acts/finish.webp", label: "أنجح" }] },
+  tolerance: { prompt: "رتّب ما حدث بين الصديقين", steps: [{ pic: "/assets/maha/acts/spill.webp", label: "خطأ بلا قصد" }, { pic: "/assets/maha/acts/sorry.webp", label: "أعتذر" }, { pic: "/assets/maha/acts/handshake.webp", label: "أسامح" }, { pic: "/assets/maha/acts/palette2.webp", label: "نلعب معًا" }] },
+  cooperation: { prompt: "رتّب خطوات ترتيب الفصل معًا", steps: [{ pic: "/assets/maha/acts/books.webp", label: "نجمع الكتب" }, { pic: "/assets/maha/acts/broom.webp", label: "ننظّف" }, { pic: "/assets/maha/acts/chair.webp", label: "نرتّب الكراسي" }, { pic: "/assets/maha/acts/board.webp", label: "فصلنا جميل" }] },
+  belonging: { prompt: "رتّب يومًا في حديقة الحيّ", steps: [{ pic: "/assets/maha/acts/tree.webp", label: "نذهب للحديقة" }, { pic: "/assets/maha/acts/candy.webp", label: "نأكل الحلوى" }, { pic: "/assets/maha/acts/bin.webp", label: "نرمي الورق في السلّة" }, { pic: "/assets/maha/acts/wateringtree.webp", label: "نسقي الشجرة" }] },
 };
 
 /** Where each bed sits on the garden map: x = centre, y = bottom (% of the scene). */

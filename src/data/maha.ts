@@ -63,9 +63,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "حان وقت النوم وأنت تلعب. ماذا تفعل؟", choices: [{ label: "أكمل اللعب", pic: "🎮" }, { label: "أذهب للنوم", pic: "😴" }, { label: "أختبئ", pic: "🙈" }], answer: 1, cheer: "أحسنت! النوم في وقته يجعلك نشيطًا" },
-        { prompt: "رنّ جرس الحصة. أين تذهب؟", choices: [{ label: "إلى الفصل", pic: "🏫" }, { label: "إلى الملعب", pic: "⚽" }, { label: "إلى البيت", pic: "🏠" }], answer: 0, cheer: "رائع! الانضباط يبدأ بالحضور في الوقت" },
-        { prompt: "ماذا تفعل بعد اللعب بألعابك؟", choices: [{ label: "أتركها على الأرض", pic: "🧸" }, { label: "أعيدها إلى مكانها", pic: "📦" }, { label: "أرميها", pic: "🗑️" }], answer: 1, cheer: "ممتاز! كل شيء في مكانه" },
+        { prompt: "حان وقت النوم وأنت تلعب. ماذا تفعل؟", choices: [{ label: "أكمل اللعب", pic: "/assets/maha/acts/controller.webp" }, { label: "أذهب للنوم", pic: "/assets/maha/acts/bed.webp" }, { label: "أختبئ", pic: "/assets/maha/acts/curtain.webp" }], answer: 1, cheer: "أحسنت! النوم في وقته يجعلك نشيطًا" },
+        { prompt: "رنّ جرس الحصة. أين تذهب؟", choices: [{ label: "إلى الفصل", pic: "/assets/maha/acts/school.webp" }, { label: "إلى الملعب", pic: "/assets/maha/acts/football.webp" }, { label: "إلى البيت", pic: "/assets/maha/acts/house.webp" }], answer: 0, cheer: "رائع! الانضباط يبدأ بالحضور في الوقت" },
+        { prompt: "ماذا تفعل بعد اللعب بألعابك؟", choices: [{ label: "أتركها على الأرض", pic: "/assets/maha/acts/teddyfloor.webp" }, { label: "أعيدها إلى مكانها", pic: "/assets/maha/acts/toybox.webp" }, { label: "أرميها", pic: "/assets/maha/acts/bin.webp" }], answer: 1, cheer: "ممتاز! كل شيء في مكانه" },
       ],
     },
   },
@@ -97,9 +97,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "وجدت قلمًا جميلًا في الفصل. ماذا تفعل؟", choices: [{ label: "آخذه لي", pic: "🎒" }, { label: "أعطيه للمعلّم", pic: "👩‍🏫" }, { label: "أرميه", pic: "🗑️" }], answer: 1, cheer: "أحسنت! الأمين يعيد الأشياء لأصحابها" },
-        { prompt: "أعطاك البائع باقيًا أكثر من حقك. ماذا تفعل؟", choices: [{ label: "أعيد الزيادة", pic: "🪙" }, { label: "أسكت", pic: "🤐" }, { label: "أشتري حلوى", pic: "🍬" }], answer: 0, cheer: "رائع! هذه هي الأمانة" },
-        { prompt: "صديقك أعارك كتابًا. ماذا تفعل؟", choices: [{ label: "أحافظ عليه وأعيده", pic: "📘" }, { label: "أرسم فيه", pic: "✏️" }, { label: "أنساه", pic: "🤷" }], answer: 0, cheer: "ممتاز! حفظ الأمانة جميل" },
+        { prompt: "وجدت قلمًا جميلًا في الفصل. ماذا تفعل؟", choices: [{ label: "آخذه لي", pic: "/assets/maha/acts/pocket.webp" }, { label: "أعطيه للمعلّم", pic: "/assets/maha/acts/teacherdesk.webp" }, { label: "أرميه", pic: "/assets/maha/acts/bin.webp" }], answer: 1, cheer: "أحسنت! الأمين يعيد الأشياء لأصحابها" },
+        { prompt: "أعطاك البائع باقيًا أكثر من حقك. ماذا تفعل؟", choices: [{ label: "أعيد الزيادة", pic: "/assets/maha/acts/coins.webp" }, { label: "أسكت", pic: "/assets/maha/acts/lockedbubble.webp" }, { label: "أشتري حلوى", pic: "/assets/maha/acts/candy.webp" }], answer: 0, cheer: "رائع! هذه هي الأمانة" },
+        { prompt: "صديقك أعارك كتابًا. ماذا تفعل؟", choices: [{ label: "أحافظ عليه وأعيده", pic: "/assets/maha/acts/bluebook.webp" }, { label: "أرسم فيه", pic: "/assets/maha/acts/scribbles.webp" }, { label: "أنساه", pic: "/assets/maha/acts/question.webp" }], answer: 0, cheer: "ممتاز! حفظ الأمانة جميل" },
       ],
     },
   },
@@ -131,9 +131,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "لم تنجح في تركيب اللعبة. ماذا تفعل؟", choices: [{ label: "أتركها", pic: "🚫" }, { label: "أحاول مرة أخرى", pic: "🔁" }, { label: "أبكي", pic: "😭" }], answer: 1, cheer: "أحسنت! المحاولة طريق النجاح" },
-        { prompt: "الواجب صعب قليلًا. ماذا تفعل؟", choices: [{ label: "أفكّر وأسأل", pic: "💡" }, { label: "أنام", pic: "😴" }, { label: "أمزّق الورقة", pic: "📄" }], answer: 0, cheer: "رائع! صاحب العزيمة يفكر ويسأل" },
-        { prompt: "تتعلّم ركوب الدراجة ووقعت. ماذا تفعل؟", choices: [{ label: "لن أركبها أبدًا", pic: "😠" }, { label: "أقوم وأحاول", pic: "🚲" }, { label: "أرميها", pic: "🗑️" }], answer: 1, cheer: "ممتاز! تقوم وتكمل" },
+        { prompt: "لم تنجح في تركيب اللعبة. ماذا تفعل؟", choices: [{ label: "أتركها", pic: "/assets/maha/acts/puzzlemess.webp" }, { label: "أحاول مرة أخرى", pic: "/assets/maha/acts/puzzledone.webp" }, { label: "أبكي", pic: "/assets/maha/acts/raincloud.webp" }], answer: 1, cheer: "أحسنت! المحاولة طريق النجاح" },
+        { prompt: "الواجب صعب قليلًا. ماذا تفعل؟", choices: [{ label: "أفكّر وأسأل", pic: "/assets/maha/acts/bulb.webp" }, { label: "أنام", pic: "/assets/maha/acts/bed.webp" }, { label: "أمزّق الورقة", pic: "/assets/maha/acts/torn.webp" }], answer: 0, cheer: "رائع! صاحب العزيمة يفكر ويسأل" },
+        { prompt: "تتعلّم ركوب الدراجة ووقعت. ماذا تفعل؟", choices: [{ label: "لن أركبها أبدًا", pic: "/assets/maha/acts/storm.webp" }, { label: "أقوم وأحاول", pic: "/assets/maha/acts/bike.webp" }, { label: "أرميها", pic: "/assets/maha/acts/bin.webp" }], answer: 1, cheer: "ممتاز! تقوم وتكمل" },
       ],
     },
   },
@@ -165,9 +165,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "صديقك أخذ لعبتك ثم اعتذر. ماذا تفعل؟", choices: [{ label: "أسامحه", pic: "🤝" }, { label: "أغضب منه", pic: "😠" }, { label: "لا أكلّمه", pic: "🙅" }], answer: 0, cheer: "أحسنت! التسامح يقوّي الصداقة" },
-        { prompt: "أخوك داس على رسمتك دون قصد. ماذا تقول؟", choices: [{ label: "لا بأس", pic: "😊" }, { label: "سأفعل مثلك", pic: "😤" }, { label: "أصرخ", pic: "📢" }], answer: 0, cheer: "رائع! قلبك كبير" },
-        { prompt: "زميل جديد مختلف عنك. ماذا تفعل؟", choices: [{ label: "أضحك عليه", pic: "😆" }, { label: "أدعوه للّعب", pic: "⚽" }, { label: "أتجاهله", pic: "🙈" }], answer: 1, cheer: "ممتاز! نحترم من يختلف عنّا" },
+        { prompt: "صديقك أخذ لعبتك ثم اعتذر. ماذا تفعل؟", choices: [{ label: "أسامحه", pic: "/assets/maha/acts/handshake.webp" }, { label: "أغضب منه", pic: "/assets/maha/acts/storm.webp" }, { label: "لا أكلّمه", pic: "/assets/maha/acts/crossedarms.webp" }], answer: 0, cheer: "أحسنت! التسامح يقوّي الصداقة" },
+        { prompt: "أخوك داس على رسمتك دون قصد. ماذا تقول؟", choices: [{ label: "لا بأس", pic: "/assets/maha/acts/heart.webp" }, { label: "سأفعل مثلك", pic: "/assets/maha/acts/storm.webp" }, { label: "أصرخ", pic: "/assets/maha/acts/megaphone.webp" }], answer: 0, cheer: "رائع! قلبك كبير" },
+        { prompt: "زميل جديد مختلف عنك. ماذا تفعل؟", choices: [{ label: "أضحك عليه", pic: "/assets/maha/acts/laugh.webp" }, { label: "أدعوه للّعب", pic: "/assets/maha/acts/football.webp" }, { label: "أتجاهله", pic: "/assets/maha/acts/closedeye.webp" }], answer: 1, cheer: "ممتاز! نحترم من يختلف عنّا" },
       ],
     },
   },
@@ -199,9 +199,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "أمك تحمل أكياسًا ثقيلة. ماذا تفعل؟", choices: [{ label: "أساعدها", pic: "🛍️" }, { label: "أكمل لعبي", pic: "🎮" }, { label: "أنتظر", pic: "⏳" }], answer: 0, cheer: "أحسنت! المساعدة تفرح القلوب" },
-        { prompt: "فريقك يرتّب الفصل. ماذا تفعل؟", choices: [{ label: "أتفرّج", pic: "👀" }, { label: "أشارك معهم", pic: "🧹" }, { label: "أخرج", pic: "🚪" }], answer: 1, cheer: "رائع! كلنا نشارك" },
-        { prompt: "صديقك لا يفهم الدرس. ماذا تفعل؟", choices: [{ label: "أشرح له", pic: "📖" }, { label: "أضحك", pic: "😂" }, { label: "أتركه", pic: "🚶" }], answer: 0, cheer: "ممتاز! نتعلّم معًا" },
+        { prompt: "أمك تحمل أكياسًا ثقيلة. ماذا تفعل؟", choices: [{ label: "أساعدها", pic: "/assets/maha/acts/bags.webp" }, { label: "أكمل لعبي", pic: "/assets/maha/acts/controller.webp" }, { label: "أنتظر", pic: "/assets/maha/acts/hourglass.webp" }], answer: 0, cheer: "أحسنت! المساعدة تفرح القلوب" },
+        { prompt: "فريقك يرتّب الفصل. ماذا تفعل؟", choices: [{ label: "أتفرّج", pic: "/assets/maha/acts/binoculars.webp" }, { label: "أشارك معهم", pic: "/assets/maha/acts/broom.webp" }, { label: "أخرج", pic: "/assets/maha/acts/door.webp" }], answer: 1, cheer: "رائع! كلنا نشارك" },
+        { prompt: "صديقك لا يفهم الدرس. ماذا تفعل؟", choices: [{ label: "أشرح له", pic: "/assets/maha/acts/pointerbook.webp" }, { label: "أضحك", pic: "/assets/maha/acts/laugh.webp" }, { label: "أتركه", pic: "/assets/maha/acts/footprints.webp" }], answer: 0, cheer: "ممتاز! نتعلّم معًا" },
       ],
     },
   },
@@ -233,9 +233,9 @@ export const gardenValues: GardenValue[] = [
     game: {
       title: "ماذا تفعل؟",
       rounds: [
-        { prompt: "معك ورقة حلوى في الحديقة. أين تضعها؟", choices: [{ label: "في السلّة", pic: "🗑️" }, { label: "على العشب", pic: "🌱" }, { label: "في الشارع", pic: "🛣️" }], answer: 0, cheer: "أحسنت! نحافظ على وطننا نظيفًا" },
-        { prompt: "سمعت النشيد الوطني. ماذا تفعل؟", choices: [{ label: "أقف باحترام", pic: "🧍" }, { label: "أركض", pic: "🏃" }, { label: "أتكلّم", pic: "🗣️" }], answer: 0, cheer: "رائع! احترام النشيد حب للوطن" },
-        { prompt: "شجرة في الحيّ عطشى. ماذا تفعل؟", choices: [{ label: "أسقيها", pic: "💧" }, { label: "أقطع غصنها", pic: "✂️" }, { label: "لا شيء", pic: "🤷" }], answer: 0, cheer: "ممتاز! وطننا أخضر بأيدينا" },
+        { prompt: "معك ورقة حلوى في الحديقة. أين تضعها؟", choices: [{ label: "في السلّة", pic: "/assets/maha/acts/bin.webp" }, { label: "على العشب", pic: "/assets/maha/acts/grass.webp" }, { label: "في الشارع", pic: "/assets/maha/acts/street.webp" }], answer: 0, cheer: "أحسنت! نحافظ على وطننا نظيفًا" },
+        { prompt: "سمعت النشيد الوطني. ماذا تفعل؟", choices: [{ label: "أقف باحترام", pic: "/assets/maha/acts/flag.webp" }, { label: "أركض", pic: "/assets/maha/acts/shoes.webp" }, { label: "أتكلّم", pic: "/assets/maha/acts/speech.webp" }], answer: 0, cheer: "رائع! احترام النشيد حب للوطن" },
+        { prompt: "شجرة في الحيّ عطشى. ماذا تفعل؟", choices: [{ label: "أسقيها", pic: "/assets/maha/acts/wateringtree.webp" }, { label: "أقطع غصنها", pic: "/assets/maha/acts/scissors.webp" }, { label: "لا شيء", pic: "/assets/maha/acts/question.webp" }], answer: 0, cheer: "ممتاز! وطننا أخضر بأيدينا" },
       ],
     },
   },

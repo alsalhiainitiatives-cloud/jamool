@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Character } from "@/components/brand/Character";
 import { growthLevel, plantImage, plantOf, plots, stageInfo, stages } from "@/data/garden";
 import { gardenValues, type GardenValue } from "@/data/maha";
 import { useProgress } from "@/lib/progress";
 import { useTended } from "@/lib/garden-tended";
 import { cn } from "@/lib/cn";
-import { At, BackArrow, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
+import { At, BackArrow, MahaPoseImg, SceneBox, SceneStage, Sign, SoftRound } from "./Scene";
 
 /**
  * The Values Garden: one painted garden with six beds. Every bed shows its
@@ -57,13 +56,13 @@ export function ValuesGardenMap() {
       <SceneBox src="/assets/maha/scenes/garden-wide.webp" kind="wide" priority>
         {beds("wide")}
         <At x={93} y={101} h="34%" className="pointer-events-none">
-          <Character id="maha" decorative sizes="300px" className="!h-full !w-auto anim-breeze" />
+          <MahaPoseImg pose="wave" sizes="300px" className="anim-breeze" />
         </At>
       </SceneBox>
       <SceneBox src="/assets/maha/scenes/garden-tall.webp" kind="tall" priority>
         {beds("tall")}
         <At x={52} y={99} h="17%" className="pointer-events-none">
-          <Character id="maha" decorative sizes="200px" className="!h-full !w-auto" />
+          <MahaPoseImg pose="wave" sizes="200px" />
         </At>
       </SceneBox>
 

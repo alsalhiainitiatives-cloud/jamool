@@ -63,9 +63,7 @@ export function SequenceActivity({ v, onDone, onClose }: { v: GardenValue; onDon
             <li key={slot} className={cn("flex aspect-[4/5] flex-col items-center justify-center rounded-[1.2rem] border-2 border-dashed p-2 text-center transition-colors", k !== undefined ? "border-transparent" : "border-[#20302C]/15")} style={k !== undefined ? { background: v.light } : undefined}>
               {k !== undefined ? (
                 <span className="flex animate-[soft-in_0.35s_both] flex-col items-center gap-1">
-                  <span className="text-4xl sm:text-5xl" aria-hidden>
-                    {seq.steps[k].pic}
-                  </span>
+                  <Image src={seq.steps[k].pic} alt="" width={360} height={360} sizes="120px" className="h-16 w-auto object-contain sm:h-20" />
                   <span className="text-sm font-extrabold text-[#20302C] sm:text-base">{seq.steps[k].label}</span>
                 </span>
               ) : (
@@ -95,9 +93,7 @@ export function SequenceActivity({ v, onDone, onClose }: { v: GardenValue; onDon
                   onClick={() => pick(k)}
                   className={cn("flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-[1.2rem] bg-white p-2 shadow-[0_4px_0_rgb(32_48_44/0.12)] transition-transform duration-200 hover:-translate-y-1 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#176D65]/40", wobble === k && "animate-[shake_0.5s_ease-in-out]")}
                 >
-                  <span className="text-5xl" aria-hidden>
-                    {seq.steps[k].pic}
-                  </span>
+                  <Image src={seq.steps[k].pic} alt="" width={360} height={360} sizes="140px" className="h-20 w-auto object-contain sm:h-24" />
                   <span className="text-base font-extrabold text-[#20302C] sm:text-lg">{seq.steps[k].label}</span>
                 </button>
               ),
