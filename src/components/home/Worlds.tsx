@@ -207,65 +207,6 @@ export function ThaloobCards() {
 }
 
 /* ================================================================== */
-/* 3. Zizou: floating holographic screens over a glowing grid floor.    */
-/* ================================================================== */
-
-export function ZizouHolo() {
-  const w = worldByHero.zizou;
-  const [ref, seen] = useInView<HTMLDivElement>();
-  const spots = ["lg:translate-y-6", "lg:translate-y-6", "lg:-translate-y-4"];
-  return (
-    <Shell world={w}>
-      {/* perspective grid floor */}
-      <div aria-hidden className="absolute inset-x-[-20%] bottom-0 h-[55%] [transform:perspective(500px)_rotateX(62deg)] [transform-origin:bottom] opacity-40 [background-image:linear-gradient(rgb(255_255_255/0.35)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.35)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:linear-gradient(to_top,black,transparent)]" />
-      {Array.from({ length: 14 }, (_, i) => (
-        <span key={i} aria-hidden className="absolute size-1.5 rounded-full bg-cyan-200 animate-twinkle" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 70}%`, animationDelay: `${i * 0.3}s` }} />
-      ))}
-
-      <div ref={ref} className="container-page relative">
-        <Title world={w} seen={seen} />
-
-        <div className="relative mx-auto mt-12 grid max-w-6xl items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
-          {/* screens */}
-          {w.items.map((item, i) => (
-            <div key={item.title} className={cn("flex justify-center", i === 0 && "lg:col-start-3 lg:row-start-1", i === 1 && "lg:col-start-1 lg:row-start-1", i === 2 && "lg:col-start-2 lg:row-start-2", spots[i])}>
-              <div {...enter(seen, i, "translate-y-16 scale-75")}>
-                <div className="animate-[hover-float_5s_ease-in-out_infinite]" style={{ animationDelay: `${i * -1.6}s` }}>
-                  <Link href={item.href} aria-label={item.title} className="group relative block">
-                    <Burst />
-                    <Tilt className="rounded-[1.6rem]" max={16}>
-                      <div className="relative w-[16rem] overflow-hidden rounded-[1.6rem] border border-cyan-200/50 bg-[linear-gradient(160deg,rgb(130_220_255/0.22),rgb(80_120_255/0.12))] p-3 shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_0_40px_-6px_rgb(120_220_255/0.7)] backdrop-blur-md transition-shadow duration-500 group-hover:shadow-[0_0_0_2px_rgb(160_240_255/0.8),0_0_70px_0_rgb(120_220_255/0.9)] sm:w-[18rem]">
-                        <div className="relative aspect-[16/10] overflow-hidden rounded-[1.1rem]">
-                          <Art art={item.art} />
-                          {/* scan line */}
-                          <span aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-transparent via-cyan-100/40 to-transparent animate-[scan_3.2s_linear_infinite] motion-reduce:hidden" style={{ animationDelay: `${i * 0.9}s` }} />
-                        </div>
-                        <div className="mt-3 flex items-center justify-between gap-2 px-1">
-                          <p className="font-display text-lg font-bold text-cream">{item.title}</p>
-                          <span className="grid size-9 place-items-center rounded-full bg-cyan-300 text-navy shadow-[0_0_16px_rgb(120_220_255)] transition-transform duration-300 group-hover:rotate-[360deg] group-hover:scale-110">
-                            <Glyph name="sparkle" size={16} />
-                          </span>
-                        </div>
-                      </div>
-                    </Tilt>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Zizou hovering in the middle, rocket humming */}
-          <div className={cn("relative flex justify-center lg:col-start-2 lg:row-start-1", seen ? "opacity-100" : "opacity-0", "transition-opacity duration-1000")}>
-            <span aria-hidden className="absolute bottom-0 h-6 w-32 rounded-[50%] bg-cyan-300/40 blur-xl animate-pulse" />
-            <Character id="zizou" decorative sizes="260px" className="relative !h-56 !w-auto animate-[hover-float_3s_ease-in-out_infinite] lg:!h-[20rem]" />
-          </div>
-        </div>
-      </div>
-    </Shell>
-  );
-}
-
-/* ================================================================== */
 /* 4. Noor: her galaxies orbit around her. Pointing at the system slows */
 /*    it; pointing at a planet makes it glow and shows its name.        */
 /* ================================================================== */

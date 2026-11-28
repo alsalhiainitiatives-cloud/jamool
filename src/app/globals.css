@@ -346,3 +346,20 @@ html, body { transition: background-color 1s var(--ease-soft); }
 @media (prefers-reduced-motion: reduce) {
   .tilt { transform: none !important; }
 }
+
+/* ---- Reel: each home section is a card that sinks as the next covers it ---- */
+.reel-card {
+  transform-origin: 50% 0%;
+  transform: scale(calc(1 - var(--c, 0) * 0.08)) translateY(calc(var(--c, 0) * 2.5%));
+  border-radius: calc(var(--c, 0) * 2.75rem);
+  will-change: transform;
+}
+.reel-edge {
+  border-start-start-radius: 2.75rem;
+  border-start-end-radius: 2.75rem;
+  box-shadow: 0 -24px 50px -20px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.reel-edge > section { border-radius: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .reel-card { transform: none; border-radius: 0; }
+}
