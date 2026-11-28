@@ -9,7 +9,8 @@ const o = { stroke: INK, strokeWidth: 3.4, strokeLinecap: "round", strokeLinejoi
 export type IconName =
   | "home" | "next" | "prev" | "play" | "pause" | "speaker" | "mute" | "full" | "up" | "down" | "comment"
   | "star" | "close" | "replay" | "game" | "book" | "textUp" | "textDown" | "check" | "slides"
-  | "bookmark" | "turtle" | "camel" | "rabbit" | "coin";
+  | "bookmark" | "turtle" | "camel" | "rabbit" | "coin"
+  | "music" | "musicOff" | "gear" | "robot" | "friends" | "bolt" | "erase" | "trophy" | "brain" | "shield";
 
 /** Draws a shape twice: a dark offset shade, then the coloured shape with its outline. */
 function S({ d, fill, shade }: { d: string; fill: string; shade?: string }) {
@@ -208,6 +209,86 @@ export function Icon({ name, size = 36, className }: { name: IconName; size?: nu
           <path d="M29 48 h6 l-3 3z" fill="#FF9FB8" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
           <circle cx="19" cy="49" r="3" fill="#FFC9D6" />
           <circle cx="45" cy="49" r="3" fill="#FFC9D6" />
+        </svg>
+      );
+    case "music":
+    case "musicOff":
+      return (
+        <svg {...s}>
+          <S d="M22 14 L52 8 V42 a8 7 0 1 1 -6 -6.8 V20 L28 24 V48 a8 7 0 1 1 -6 -6.8z" fill={name === "music" ? "#8D6BE8" : "#B9B4CC"} />
+          <path d="M30 18 l18 -4" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".7" />
+          {name === "musicOff" ? (
+            <>
+              <path d="M8 8 L58 58" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+              <path d="M8 8 L58 58" stroke="#F0563A" strokeWidth="4" strokeLinecap="round" />
+            </>
+          ) : null}
+        </svg>
+      );
+    case "gear":
+      return (
+        <svg {...s}>
+          <S d="M27 4 h10 l2 8 a21 21 0 0 1 6 3.4 l8 -2.6 5 8.6 -6.2 5.6 a21 21 0 0 1 0 7 L58 39.6 l-5 8.6 -8 -2.6 a21 21 0 0 1 -6 3.4 l-2 8 H27 l-2 -8 a21 21 0 0 1 -6 -3.4 l-8 2.6 -5 -8.6 6.2 -5.6 a21 21 0 0 1 0 -7 L6 21.4 l5 -8.6 8 2.6 a21 21 0 0 1 6 -3.4z" fill="#7FD3FF" />
+          <circle cx="32" cy="31" r="9" fill="#fff" {...o} />
+        </svg>
+      );
+    case "robot":
+      return (
+        <svg {...s}>
+          <path d="M32 6 v8" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+          <circle cx="32" cy="6" r="4" fill="#F0563A" {...o} />
+          <S d="M14 16 h36 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 H14 a8 8 0 0 1 -8 -8 V24 a8 8 0 0 1 8 -8z" fill="#FFC43D" />
+          <rect x="14" y="25" width="36" height="14" rx="7" fill="#26213f" />
+          <circle cx="24" cy="32" r="4" fill="#7FE7E0" />
+          <circle cx="40" cy="32" r="4" fill="#7FE7E0" />
+          <path d="M24 46 h16" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "friends":
+      return (
+        <svg {...s}>
+          <S d="M4 56 a14 14 0 0 1 28 0z" fill="#2F7BEA" />
+          <S d="M32 56 a14 14 0 0 1 28 0z" fill="#F0563A" />
+          <S d="M18 18 a8 8 0 1 1 0 16 a8 8 0 1 1 0 -16z" fill="#FFD9B0" />
+          <S d="M46 18 a8 8 0 1 1 0 16 a8 8 0 1 1 0 -16z" fill="#FFD9B0" />
+          <path d="M15 27 h1 M21 27 h1 M43 27 h1 M49 27 h1" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+    case "bolt":
+      return (
+        <svg {...s}>
+          <S d="M36 4 L12 36 H29 L24 60 L52 24 H34z" fill="#FFC43D" />
+          <path d="M30 14 l-6 9" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+        </svg>
+      );
+    case "erase":
+      return (
+        <svg {...s}>
+          <S d="M22 12 H54 a5 5 0 0 1 5 5 V47 a5 5 0 0 1 -5 5 H22 L5 32z" fill="#F5A63A" />
+          <path d="M30 24 l16 16 M46 24 L30 40" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg {...s}>
+          <path d="M16 14 H8 a8 10 0 0 0 12 14 M48 14 h8 a8 10 0 0 1 -12 14" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+          <S d="M16 8 H48 V24 a16 16 0 0 1 -32 0z" fill="#FFC43D" />
+          <S d="M26 40 h12 v8 h8 a3 3 0 0 1 3 3 v6 H15 v-6 a3 3 0 0 1 3 -3 h8z" fill="#F5A63A" />
+          <path d="M24 14 v10" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+        </svg>
+      );
+    case "brain":
+      return (
+        <svg {...s}>
+          <S d="M24 8 a10 10 0 0 1 8 4 a10 10 0 0 1 18 4 a10 10 0 0 1 6 16 a10 10 0 0 1 -6 16 a10 10 0 0 1 -18 6 a10 10 0 0 1 -18 -6 a10 10 0 0 1 -6 -16 a10 10 0 0 1 6 -16 a10 10 0 0 1 10 -8z" fill="#FF9FB8" />
+          <path d="M32 12 V54 M20 24 c4 0 6 3 6 6 M44 24 c-4 0 -6 3 -6 6 M18 40 c5 0 8 -2 8 -6 M46 40 c-5 0 -8 -2 -8 -6" fill="none" {...o} />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg {...s}>
+          <S d="M32 4 L56 12 V30 C56 46 46 55 32 60 C18 55 8 46 8 30 V12z" fill="#5DAA3A" />
+          <path d="M22 31 l7 7 l14 -14" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "up":

@@ -40,7 +40,7 @@ export const games: Game[] = [
     status: "ready",
     howTo: [],
     skills: ["الحساب", "سرعة التفكير", "اللعب مع صديق"],
-    cover: "/assets/thaloob/mathtug/idle.webp",
+    cover: "/assets/thaloob/mathtug/ready.webp",
     href: "/games/math-tug",
     isNew: true,
   },

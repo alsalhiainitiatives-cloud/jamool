@@ -58,3 +58,14 @@ All art was generated with Canva, contains no text, and uses original characters
   - the winner's frame stays at the end.
 - **Sound:** real effects and music made with ElevenLabs (instrumental, no vocals), in `public/assets/thaloob/mathtug/audio/`. Effects and music have separate switches, and nothing plays until the player taps.
 - **Removed:** all the generated character sprites, the arena background and the mode composites.
+
+## v3 (premium redesign)
+
+- **Flow:** home (hero GIF, «العب الآن» uses the last setup, «مباراة جديدة» opens the wizard) → a 3-step setup (mode → teams → level) → full-screen match → results.
+- **Teams:** each team has a name (max 14 characters) and an emblem (`Emblems.tsx`: star, moon, bolt, crown, rocket, heart, drawn in the Jamool kid-icon style). In solo, the red side is always Thaloob, with three power levels. Settings are saved under `jamool.mathtug.v2`.
+- **Team cards (`TeamCard.tsx`):** a coloured header (emblem, name, score), a question band, an answer window, a 3×4 keypad, an erase key and the big «اسحب!» key. Band 1 and symbol/shape questions use answer tiles instead. Thaloob types its answer key by key. A wrong answer shows the right one for about a second.
+- **Keyboard:** in solo, the blue team can also use the physical keyboard (digits, `-`, `.`, `/`, `:`, Backspace, Enter; 1–4 for tiles).
+- **Language:** the header toggle (ع / EN, `src/lib/prefs.ts`) switches the game's texts and digits (Arabic-Indic or 123). Texts live in `i18n.ts`.
+- **Layout:** desktop and landscape tablets show blue | arena | red. Portrait phones show the arena above your card (the bot card is hidden). Portrait duo on tall tablets flips the red card 180° at the top; portrait duo on phones asks to rotate.
+- **Styles:** `mathtug.css` (all `mt-*` classes), imported by `MathTug.tsx`.
+- **Art:** only the three uploaded animations: `personss.gif` (pulling), `win_blue.gif` / `win_red.gif` (play once). `ready.webp`, `final-blue.webp` and `final-red.webp` are frames taken from them.
