@@ -20,12 +20,12 @@ export default function CompetitionsPage() {
     <SectionShell section="competitions">
       <PageHero section="competitions" />
       <PageBody>
-        <section>
+        <section id="culture" className="scroll-mt-28">
           <SectionHeading eyebrow="متاحة الآن" title="تحديات تدريبية" lead="العب في أي وقت، وأعد المحاولة كما تشاء. هذه التحديات للتدريب والمتعة فقط." />
           <ChallengeHub />
         </section>
 
-        <section className="mt-20">
+        <section id="creative" className="mt-20 scroll-mt-28">
           <SectionHeading eyebrow="المسابقات الرسمية" title="مسابقات الجمعية" />
           <EmptyState character="thaloob" title="لا توجد مسابقات معلنة حاليًا" action={<Button href="/parents" variant="navy">ركن أولياء الأمور</Button>}>
             حين تعلن الجمعية عن مسابقة جديدة ستظهر هنا بكل تفاصيلها.
