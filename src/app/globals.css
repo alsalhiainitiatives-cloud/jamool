@@ -329,3 +329,20 @@ html, body { transition: background-color 1s var(--ease-soft); }
   font-weight: 600;
 }
 .home-type :is(h1, h2, h3, .font-display) { font-family: var(--font-home); }
+
+/* ---- Home page motion ---- */
+.tilt { transition: transform 0.35s var(--ease-soft); will-change: transform; }
+.burst-dot { opacity: 0; transform: translate(-50%, -50%) scale(0.2); transition: transform 0.6s var(--ease-bounce), opacity 0.6s ease; }
+.group:hover .burst-dot, .group:focus-visible .burst-dot { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(90deg); }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes swing { 0% { transform: rotate(0); } 25% { transform: rotate(9deg); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+@keyframes drift-up { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-160px) rotate(40deg); opacity: 0; } }
+@keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes counter-orbit { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+@keyframes hover-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none !important; }
+}

@@ -178,10 +178,8 @@ function VideoPage() {
           <Sparkle size={size} />
         </span>
       ))}
-      <h1 className="cover-title relative z-10 px-4 text-center text-[clamp(2.2rem,6vw,5.4rem)] text-cream">
-        عالم صغير… <span className="text-saffron">لمغامرات كبيرة!</span>
-      </h1>
-      <HeroVideo className="-mt-2 w-[min(100vw,70rem,calc((var(--stage)-14rem)*1280/756))]" />
+      <h1 className="sr-only">جمّول: عالم صغير لمغامرات كبيرة</h1>
+      <HeroVideo className="w-[min(100vw,78rem,calc((var(--stage)-8rem)*1280/756))]" />
     </div>
   );
 }
@@ -192,16 +190,6 @@ function ScenePage({ world, title, on, priority }: { world: World; title: string
       <Image src={`/assets/scenes/${world.hero}.webp`} alt="" fill priority={priority} sizes="(min-width: 640px) 80rem, 90vw" className={cn("object-cover object-[30%_50%] transition-transform duration-[7000ms] ease-linear", on ? "scale-105" : "scale-100")} />
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-[45%] bg-linear-to-t from-black/45 to-transparent" />
 
-      {/* title, the way picture books set it */}
-      <div className={cn("absolute inset-x-0 top-[6%] px-[6%] text-center transition-all delay-300 duration-700", on ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0")}>
-        <p className="cover-kicker mx-auto w-fit text-[clamp(1rem,1.8vw,1.5rem)]" style={{ color: darkScene[world.hero] ? "#FFE7A3" : world.deep }}>
-          حكايات جمّول
-        </p>
-        <h2 className="cover-title text-[clamp(2.4rem,6.4vw,6.2rem)]" style={{ color: darkScene[world.hero] ? "#FFFFFF" : world.deep }}>
-          {title}
-        </h2>
-      </div>
-
       {/* the hero in the scene */}
       <div className={cn("absolute bottom-[7%] left-[4%] h-[58%] transition-all delay-150 duration-700 ease-[var(--ease-bounce)] sm:left-[8%] sm:h-[70%]", on ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0")}>
         <Character id={world.hero} decorative priority={priority} sizes="520px" className="!h-full !w-auto drop-shadow-[0_18px_18px_rgb(0_0_0/0.35)]" />
@@ -209,7 +197,6 @@ function ScenePage({ world, title, on, priority }: { world: World; title: string
 
       {/* a line and a door */}
       <div className={cn("absolute bottom-[14%] right-[7%] flex max-w-[min(28rem,50%)] flex-col items-end gap-3 text-end transition-all delay-500 duration-700 max-sm:inset-x-[6%] max-sm:max-w-none max-sm:items-center max-sm:text-center", on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
-        <p className="hidden rounded-2xl bg-white/90 px-4 py-2 text-base font-bold leading-relaxed text-navy shadow-soft sm:block sm:text-lg">{world.tagline}</p>
         <Link
           href={world.href}
           className="inline-flex min-h-14 items-center gap-3 rounded-full pe-6 ps-2 font-display text-lg font-bold text-white shadow-[0_5px_0_rgb(0_0_0/0.3)] transition-transform hover:-translate-y-0.5 active:translate-y-1"
