@@ -1,52 +1,222 @@
-/** Chunky, rounded icons for kids' controls. Buttons carry the words as labels for screen readers only. */
-const P = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/**
+ * Jamool's world control icons, drawn in the same kids' style as the
+ * filter icons: chunky shapes, a thick ink outline, a soft offset shade and
+ * bright fills. Buttons carry the words as labels for screen readers only.
+ */
+const INK = "#26213f";
+const o = { stroke: INK, strokeWidth: 3.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export type IconName =
   | "home" | "next" | "prev" | "play" | "pause" | "speaker" | "mute" | "full" | "up" | "down" | "comment"
-  | "star" | "close" | "replay" | "game" | "book" | "textUp" | "textDown" | "check" | "slides";
+  | "star" | "close" | "replay" | "game" | "book" | "textUp" | "textDown" | "check" | "slides"
+  | "bookmark" | "turtle" | "camel" | "rabbit" | "coin";
 
-export function Icon({ name, size = 26, className }: { name: IconName; size?: number; className?: string }) {
-  const s = { width: size, height: size, viewBox: "0 0 24 24", className, "aria-hidden": true } as const;
+/** Draws a shape twice: a dark offset shade, then the coloured shape with its outline. */
+function S({ d, fill, shade }: { d: string; fill: string; shade?: string }) {
+  return (
+    <>
+      <path d={d} fill={shade ?? "rgb(38 33 63 / 0.22)"} transform="translate(2.6 2.6)" />
+      <path d={d} fill={fill} {...o} />
+    </>
+  );
+}
+
+const ARROW_LEFT = "M8 32 L30 10 V22 H52 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 H30 V54 Z";
+const STAR = "M32 5 l7.8 15.8 17.4 2.5 -12.6 12.3 3 17.3 L32 44.7 16.4 52.9l3-17.3 L6.8 23.3l17.4-2.5z";
+
+export function Icon({ name, size = 36, className }: { name: IconName; size?: number; className?: string }) {
+  const s = { width: size, height: size, viewBox: "0 0 64 64", className, "aria-hidden": true, overflow: "visible" } as const;
   switch (name) {
     case "home":
-      return <svg {...s}><path {...P} d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5" /><path {...P} d="M10 20v-5h4v5" /></svg>;
-    case "next": // reading goes right-to-left, so "next" points left
-      return <svg {...s}><path {...P} strokeWidth={3.2} d="M15 5l-7 7 7 7" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M12 30 V54 a3 3 0 0 0 3 3 H49 a3 3 0 0 0 3 -3 V30" fill="#FFC43D" />
+          <S d="M5 32 L32 8 L59 32 a3 3 0 0 1 -4 4 L32 16 L9 36 a3 3 0 0 1 -4 -4z" fill="#F0563A" />
+          <path d="M26 57 V42 a6 6 0 0 1 12 0 V57" fill="#2F7BEA" {...o} />
+        </svg>
+      );
+    case "next":
+      return (
+        <svg {...s}>
+          <S d={ARROW_LEFT} fill="#F0563A" />
+          <path d="M44 27 h6" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+        </svg>
+      );
     case "prev":
-      return <svg {...s}><path {...P} strokeWidth={3.2} d="M9 5l7 7-7 7" /></svg>;
+      return (
+        <svg {...s}>
+          <g transform="scale(-1 1) translate(-64 0)">
+            <S d={ARROW_LEFT} fill="#7FD3FF" />
+          </g>
+        </svg>
+      );
     case "play":
-      return <svg {...s}><path fill="currentColor" d="M17.5 4.6v14.8a1 1 0 0 1-1.5.86L5.2 13.3a1.5 1.5 0 0 1 0-2.6L16 3.74a1 1 0 0 1 1.5.86z" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M50 9.5 v45 a4 4 0 0 1 -6 3.4 L10.5 35.4 a4 4 0 0 1 0 -6.8 L44 6.1 a4 4 0 0 1 6 3.4z" fill="#5DAA3A" />
+          <path d="M42 15 v8" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" opacity=".75" />
+        </svg>
+      );
     case "pause":
-      return <svg {...s}><rect x="6" y="4.5" width="4.2" height="15" rx="1.6" fill="currentColor" /><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6" fill="currentColor" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M14 10 h11 a3 3 0 0 1 3 3 v38 a3 3 0 0 1 -3 3 h-11 a3 3 0 0 1 -3 -3 v-38 a3 3 0 0 1 3 -3z" fill="#F5A63A" />
+          <S d="M39 10 h11 a3 3 0 0 1 3 3 v38 a3 3 0 0 1 -3 3 h-11 a3 3 0 0 1 -3 -3 v-38 a3 3 0 0 1 3 -3z" fill="#F5A63A" />
+        </svg>
+      );
     case "speaker":
-      return <svg {...s}><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path {...P} d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M6 24 h10 L32 10 V54 L16 40 H6 a2 2 0 0 1 -2 -2 V26 a2 2 0 0 1 2 -2z" fill="#2F7BEA" />
+          <path d="M41 24 a12 12 0 0 1 0 16 M48 16 a22 22 0 0 1 0 32" fill="none" {...o} />
+        </svg>
+      );
     case "mute":
-      return <svg {...s}><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path {...P} d="M16 9.5l5 5M21 9.5l-5 5" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M6 24 h10 L32 10 V54 L16 40 H6 a2 2 0 0 1 -2 -2 V26 a2 2 0 0 1 2 -2z" fill="#B9B4CC" />
+          <path d="M42 24 l16 16 M58 24 L42 40" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+          <path d="M42 24 l16 16 M58 24 L42 40" stroke="#F0563A" strokeWidth="3.4" strokeLinecap="round" />
+        </svg>
+      );
     case "full":
-      return <svg {...s}><path {...P} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
-    case "up":
-      return <svg {...s}><path fill="currentColor" d="M2.5 10.5h3.8v10H2.5zM8.3 20.5V10.4l4.1-6.6a1.8 1.8 0 0 1 3.3 1.2l-.8 4.5h5a2 2 0 0 1 2 2.4l-1.5 7a2 2 0 0 1-2 1.6z" /></svg>;
-    case "down":
-      return <svg {...s}><path fill="currentColor" d="M2.5 13.5h3.8v-10H2.5zM8.3 3.5v10.1l4.1 6.6a1.8 1.8 0 0 0 3.3-1.2l-.8-4.5h5a2 2 0 0 0 2-2.4l-1.5-7a2 2 0 0 0-2-1.6z" /></svg>;
-    case "comment":
-      return <svg {...s}><path fill="currentColor" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 4.1A.8.8 0 0 1 5 19.5V16h0a2.5 2.5 0 0 1-1-2z" /><circle cx="8.5" cy="9.5" r="1.3" fill="#fff" /><circle cx="12" cy="9.5" r="1.3" fill="#fff" /><circle cx="15.5" cy="9.5" r="1.3" fill="#fff" /></svg>;
-    case "star":
-      return <svg {...s}><path fill="currentColor" d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></svg>;
-    case "close":
-      return <svg {...s}><path {...P} strokeWidth={3} d="M6 6l12 12M18 6L6 18" /></svg>;
-    case "replay":
-      return <svg {...s}><path {...P} d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path {...P} d="M4 3.5V8h4.5" /></svg>;
-    case "game":
-      return <svg {...s}><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.9 4.2a2.4 2.4 0 0 1-4.2 1L15 16H9l-1.8 2.2a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7z" /><path stroke="#F5A63A" strokeWidth="2.2" strokeLinecap="round" d="M7.5 10v4M5.5 12h4" /><circle cx="15.5" cy="10.8" r="1.4" fill="#F0563A" /><circle cx="17.8" cy="13.3" r="1.4" fill="#2F7BEA" /></svg>;
-    case "book":
-      return <svg {...s}><path fill="currentColor" d="M12 6.2C9.8 4.6 6.6 4.2 3 4.8v13.6c3.6-.6 6.8-.2 9 1.4 2.2-1.6 5.4-2 9-1.4V4.8c-3.6-.6-6.8-.2-9 1.4z" /><path stroke="#fff" strokeWidth="1.6" d="M12 6.5v12.8" /></svg>;
+      return (
+        <svg {...s}>
+          {["M6 24 V10 a4 4 0 0 1 4 -4 H24", "M40 6 H54 a4 4 0 0 1 4 4 V24", "M58 40 V54 a4 4 0 0 1 -4 4 H40", "M24 58 H10 a4 4 0 0 1 -4 -4 V40"].map((d) => (
+            <g key={d}>
+              <path d={d} fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={d} fill="none" stroke="#8D6BE8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          ))}
+          <rect x="22" y="22" width="20" height="20" rx="4" fill="#D9CCFF" {...o} />
+        </svg>
+      );
     case "textUp":
-      return <svg {...s}><path {...P} d="M3 19L8.5 5 14 19M5 14h7" /><path {...P} d="M19 6v7M15.5 9.5h7" /></svg>;
     case "textDown":
-      return <svg {...s}><path {...P} d="M3 19L8.5 5 14 19M5 14h7" /><path {...P} d="M15.5 9.5h7" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M8 12 h34 a4 4 0 0 1 4 4 v32 a4 4 0 0 1 -4 4 H8 a4 4 0 0 1 -4 -4 V16 a4 4 0 0 1 4 -4z" fill="#fff" />
+          <text x="25" y="44" textAnchor="middle" fontSize={name === "textUp" ? 34 : 24} fontWeight="900" fill={INK} style={{ fontFamily: "var(--font-thmanyah), sans-serif" }}>
+            أ
+          </text>
+          <circle cx="50" cy="16" r="11" fill={name === "textUp" ? "#5DAA3A" : "#F0563A"} {...o} />
+          <path d={name === "textUp" ? "M45 16 h10 M50 11 v10" : "M45 16 h10"} stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "replay":
+      return (
+        <svg {...s}>
+          <path d="M50 22 A22 22 0 1 0 54 38" fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" />
+          <path d="M50 22 A22 22 0 1 0 54 38" fill="none" stroke="#1E9E96" strokeWidth="6.5" strokeLinecap="round" />
+          <S d="M58 8 L58 28 L38 26 Z" fill="#1E9E96" />
+        </svg>
+      );
+    case "game":
+      return (
+        <svg {...s}>
+          <S d="M16 16 h32 a14 14 0 0 1 13.6 17.3 l-3 12.5 a7 7 0 0 1 -12.2 2.7 L41 42 H23 l-5.4 6.5 a7 7 0 0 1 -12.2 -2.7 l-3 -12.5 A14 14 0 0 1 16 16z" fill="#8D6BE8" />
+          <path d="M18 24 v12 M12 30 h12" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
+          <circle cx="44" cy="26" r="4" fill="#FFC43D" stroke={INK} strokeWidth="2.4" />
+          <circle cx="51" cy="33" r="4" fill="#F0563A" stroke={INK} strokeWidth="2.4" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg {...s}>
+          <S d="M5 16 V54 C 17 50 27 52 32 57 C 37 52 47 50 59 54 V16" fill="#F5A63A" />
+          <path d="M32 14 C 26 9 16 8 9 10 V48 C 16 46 26 47 32 52 Z" fill="#FFF6E3" {...o} />
+          <path d="M32 14 C 38 9 48 8 55 10 V48 C 48 46 38 47 32 52 Z" fill="#FFF6E3" {...o} />
+          <path d="M14 21 c5 -1 9 -1 13 1 M14 29 c5 -1 9 -1 13 1 M37 22 c4 -2 8 -2 13 -1 M37 30 c4 -2 8 -2 13 -1" fill="none" stroke="#F5A63A" strokeWidth="2.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "close":
+      return (
+        <svg {...s}>
+          <path d="M14 14 L50 50 M50 14 L14 50" stroke={INK} strokeWidth="16" strokeLinecap="round" />
+          <path d="M14 14 L50 50 M50 14 L14 50" stroke="#F0563A" strokeWidth="8" strokeLinecap="round" />
+        </svg>
+      );
     case "check":
-      return <svg {...s}><path {...P} strokeWidth={3.4} d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+      return (
+        <svg {...s}>
+          <path d="M10 34 L25 49 L54 16" fill="none" stroke={INK} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M10 34 L25 49 L54 16" fill="none" stroke="#5DAA3A" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     case "slides":
-      return <svg {...s}><rect x="3" y="5" width="13" height="11" rx="2" fill="currentColor" /><path {...P} d="M19 8v10a2 2 0 0 1-2 2H7" /></svg>;
+      return (
+        <svg {...s}>
+          <S d="M18 6 h34 a4 4 0 0 1 4 4 v28 a4 4 0 0 1 -4 4 H18 a4 4 0 0 1 -4 -4 V10 a4 4 0 0 1 4 -4z" fill="#BFEDE3" />
+          <S d="M10 20 h34 a4 4 0 0 1 4 4 v28 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 V24 a4 4 0 0 1 4 -4z" fill="#1E9E96" />
+          <path d="M11 50 L22 37 L30 45 L35 40 L44 50" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="36" cy="30" r="4" fill="#FFC43D" stroke={INK} strokeWidth="2.4" />
+        </svg>
+      );
+    case "star":
+      return (
+        <svg {...s}>
+          <S d={STAR} fill="#FFC43D" shade="#C98A12" />
+          <path d="M22 22 l4 -1" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" opacity=".85" />
+        </svg>
+      );
+    case "bookmark":
+      return (
+        <svg {...s}>
+          <S d="M16 4 h32 a3 3 0 0 1 3 3 V58 a2 2 0 0 1 -3.2 1.6 L32 47 L16.2 59.6 A2 2 0 0 1 13 58 V7 a3 3 0 0 1 3 -3z" fill="#F0563A" />
+          <path d="M32 14 l2.7 5.4 6 .9 -4.4 4.2 1 6 -5.3 -2.8 -5.3 2.8 1 -6 -4.4 -4.2 6 -.9z" fill="#FFC43D" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        </svg>
+      );
+    case "coin":
+      return (
+        <svg {...s}>
+          <circle cx="34.6" cy="34.6" r="26" fill="#C98A12" />
+          <circle cx="32" cy="32" r="26" fill="#FFC43D" {...o} />
+          <circle cx="32" cy="32" r="18" fill="none" stroke="#E0A21E" strokeWidth="3" />
+          <path d={STAR} fill="#FFE7A3" transform="translate(18.4 18.6) scale(0.42)" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+        </svg>
+      );
+    case "turtle":
+      return (
+        <svg {...s}>
+          <circle cx="54" cy="36" r="7" fill="#9BD67A" {...o} />
+          <circle cx="56" cy="34" r="1.8" fill={INK} />
+          <path d="M14 46 v8 M24 48 v8 M40 48 v8 M50 46 v8" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+          <path d="M14 46 v8 M24 48 v8 M40 48 v8 M50 46 v8" stroke="#9BD67A" strokeWidth="4" strokeLinecap="round" />
+          <S d="M6 46 C 6 26 18 16 32 16 C 46 16 52 28 50 46 Z" fill="#5DAA3A" />
+          <path d="M16 44 L22 30 L32 26 L42 30 L46 44 M22 30 L32 36 L42 30 M32 36 V46" fill="none" stroke="#3a7a22" strokeWidth="2.6" strokeLinejoin="round" />
+        </svg>
+      );
+    case "camel":
+      return (
+        <svg {...s}>
+          <path d="M16 44 v12 M26 46 v10 M38 46 v10 M46 44 v12" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+          <path d="M16 44 v12 M26 46 v10 M38 46 v10 M46 44 v12" stroke="#F5A63A" strokeWidth="4" strokeLinecap="round" />
+          <S d="M8 40 C 8 30 14 22 22 22 C 26 22 27 14 33 14 C 39 14 40 22 44 26 C 47 22 49 16 54 16 C 59 16 61 22 58 26 L52 40 C 50 46 46 48 30 48 C 14 48 8 46 8 40z" fill="#F5A63A" />
+          <circle cx="55" cy="20" r="1.8" fill={INK} />
+          <path d="M20 30 c4 -2 8 -2 10 0" fill="none" stroke="#B8650E" strokeWidth="2.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "rabbit":
+      return (
+        <svg {...s}>
+          <S d="M22 30 C 18 18 16 4 22 4 C 28 4 30 18 30 28 Z" fill="#fff" />
+          <S d="M34 28 C 34 18 38 4 44 5 C 50 6 46 20 42 30 Z" fill="#fff" />
+          <path d="M23 26 C 21 18 21 10 23 9 M41 26 C 42 18 44 11 44 10" fill="none" stroke="#FF9FB8" strokeWidth="3.4" strokeLinecap="round" />
+          <S d="M10 46 C 10 34 20 26 32 26 C 44 26 54 34 54 46 C 54 54 46 59 32 59 C 18 59 10 54 10 46z" fill="#fff" />
+          <circle cx="25" cy="42" r="2.4" fill={INK} />
+          <circle cx="39" cy="42" r="2.4" fill={INK} />
+          <path d="M29 48 h6 l-3 3z" fill="#FF9FB8" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="19" cy="49" r="3" fill="#FFC9D6" />
+          <circle cx="45" cy="49" r="3" fill="#FFC9D6" />
+        </svg>
+      );
+    case "up":
+    case "down":
+    case "comment":
+      return (
+        <svg {...s}>
+          <S d="M10 10 h44 a6 6 0 0 1 6 6 v24 a6 6 0 0 1 -6 6 H30 l-12 10 v-10 h-8 a6 6 0 0 1 -6 -6 V16 a6 6 0 0 1 6 -6z" fill="#F5A63A" />
+        </svg>
+      );
   }
 }

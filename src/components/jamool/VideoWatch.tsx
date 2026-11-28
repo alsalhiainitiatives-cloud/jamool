@@ -83,7 +83,7 @@ export function VideoWatch({ item }: { item: LibraryItem }) {
 
       {!playing && !done ? (
         <button type="button" onClick={toggle} aria-label="تشغيل" className="absolute inset-0 grid place-items-center bg-black/15">
-          <span className="grid size-28 animate-pop place-items-center rounded-full bg-[#F5A63A] text-white shadow-[0_8px_0_#B8650E] transition-transform hover:scale-110 sm:size-36">
+          <span className="grid size-28 animate-pop place-items-center rounded-full border-[4px] border-[#26213f] bg-[#FFD866] shadow-[0_7px_0_#26213f] transition-transform hover:scale-110 sm:size-36">
             <Icon name="play" size={64} />
           </span>
         </button>
@@ -142,7 +142,7 @@ export function VideoWatch({ item }: { item: LibraryItem }) {
       </div>
       {done ? (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#2a1a06]/80 p-4 backdrop-blur-sm">
-          <div className="w-[min(36rem,100%)] animate-pop overflow-hidden rounded-[1.75rem] bg-white">
+          <div className="w-[min(36rem,100%)] pt-10">
             <Celebration
               hero={item.hero}
               result={done}

@@ -95,8 +95,8 @@ export function PhotoViewer({ item }: { item: LibraryItem }) {
             <button key={p.src} type="button" onClick={() => setK(i)} aria-label={p.caption} className={cn("relative h-16 w-24 shrink-0 overflow-hidden rounded-xl ring-4 transition-all duration-300 sm:h-20 sm:w-32", i === k ? "scale-110 ring-[#F5A63A]" : "opacity-60 ring-white/20 hover:opacity-100")}>
               <Image src={p.src} alt="" fill sizes="128px" className="object-cover" />
               {seen.has(i) ? (
-                <span className="absolute left-1 top-1 grid size-6 place-items-center rounded-full bg-[#5DAA3A] text-white">
-                  <Icon name="check" size={14} />
+                <span className="absolute left-1 top-1 grid size-7 place-items-center rounded-full bg-white">
+                  <Icon name="check" size={18} />
                 </span>
               ) : null}
             </button>
@@ -114,7 +114,7 @@ export function PhotoViewer({ item }: { item: LibraryItem }) {
       </div>
       {done ? (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-[min(36rem,100%)] animate-pop overflow-hidden rounded-[1.75rem] bg-white">
+          <div className="w-[min(36rem,100%)] pt-10">
             <Celebration
               hero={item.hero}
               result={done}

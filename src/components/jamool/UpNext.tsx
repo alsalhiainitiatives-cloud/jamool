@@ -62,12 +62,12 @@ export function UpNext({ current, dark }: { current: string; dark?: boolean }) {
         </span>
         <div className="flex gap-2">
           <button type="button" aria-label="السابق" onClick={() => step(-1)} className={arrow}>
-            <span className="max-lg:hidden"><Icon name="prev" size={22} className="-rotate-90" /></span>
-            <span className="lg:hidden"><Icon name="prev" size={22} /></span>
+            <span className="max-lg:hidden"><Icon name="prev" size={30} className="-rotate-90" /></span>
+            <span className="lg:hidden"><Icon name="prev" size={30} /></span>
           </button>
           <button type="button" aria-label="التالي" onClick={() => step(1)} className={arrow}>
-            <span className="max-lg:hidden"><Icon name="next" size={22} className="-rotate-90" /></span>
-            <span className="lg:hidden"><Icon name="next" size={22} /></span>
+            <span className="max-lg:hidden"><Icon name="next" size={30} className="-rotate-90" /></span>
+            <span className="lg:hidden"><Icon name="next" size={30} /></span>
           </button>
         </div>
       </div>

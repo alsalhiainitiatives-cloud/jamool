@@ -412,3 +412,9 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 @keyframes ripple { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.35); opacity: 0; } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes cheer { 0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); } 40% { transform: translateY(-14px) rotate(2deg) scale(1.03, 0.98); } 60% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes star-burst { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes spin-y { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes shine { 0% { left: -2.5rem; } 60%, 100% { left: 110%; } }
+@keyframes ribbon { 0% { transform: scaleY(0.2) rotate(6deg); } 60% { transform: scaleY(1.05) rotate(-3deg); } 100% { transform: scaleY(1) rotate(0); } }
+@keyframes peel { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.6); } 90% { transform: scale(1.2); } }

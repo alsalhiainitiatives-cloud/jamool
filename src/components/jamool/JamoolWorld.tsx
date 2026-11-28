@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
+import { inProgress, useReading } from "@/lib/reading";
+import { Icon } from "./icons";
 import { KidIcon } from "./KidIcons";
 import { VoiceMic } from "./VoiceMic";
 
@@ -128,6 +130,10 @@ function Thumb({ item, className }: { item: LibraryItem; className?: string }) {
 }
 
 function Card({ item }: { item: LibraryItem }) {
+  const marks = useReading();
+  const slug = item.kind === "story" ? item.href.split("/").pop()! : "";
+  const mark = slug ? marks[slug] : undefined;
+  const unfinished = inProgress(mark);
   const body = (
     <>
       <div className="relative">
@@ -140,9 +146,24 @@ function Card({ item }: { item: LibraryItem }) {
         </span>
         {item.kind === "video" || item.kind === "audio" ? (
           <span aria-hidden className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="grid size-16 place-items-center rounded-full bg-white/95 text-[#E0562A] shadow-xl">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17 4.5v15L5.5 12z" /></svg>
+            <span className="grid size-[4.5rem] place-items-center rounded-full border-[4px] border-[#26213f] bg-[#FFD866] shadow-[0_5px_0_#26213f]">
+              <Icon name="play" size={38} />
             </span>
+          </span>
+        ) : null}
+        {/* an unfinished story keeps its bookmark and shows how far the child got */}
+        {unfinished ? (
+          <>
+            <span aria-hidden className="absolute -top-1 left-5 w-9 drop-shadow-[0_3px_2px_rgb(0_0_0/0.3)]">
+              <svg viewBox="0 0 40 70"><path d="M4 0 H36 V62 L20 50 L4 62z" fill="#F0563A" stroke="#26213f" strokeWidth="3" strokeLinejoin="round" /><path d="M20 16 l3 6 6.5 1 -4.7 4.6 1.1 6.4 -5.9 -3 -5.9 3 1.1 -6.4 -4.7 -4.6 6.5 -1z" fill="#FFC43D" stroke="#26213f" strokeWidth="2" strokeLinejoin="round" /></svg>
+            </span>
+            <span className="absolute inset-x-0 bottom-0 h-2.5 bg-black/25">
+              <span className="absolute inset-y-0 right-0 bg-[#FFD866]" style={{ width: `${(mark!.page / mark!.total) * 100}%` }} />
+            </span>
+          </>
+        ) : mark?.done ? (
+          <span className="absolute bottom-2 right-2 grid size-10 place-items-center rounded-full border-[3px] border-[#26213f] bg-white">
+            <Icon name="check" size={24} />
           </span>
         ) : null}
       </div>

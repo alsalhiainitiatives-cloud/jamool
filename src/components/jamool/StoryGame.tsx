@@ -73,7 +73,7 @@ export function StoryGame({ story, voice, onClose }: { story: Story; voice: Spee
         {/* a path of stars, one per round */}
         <div className="flex items-center gap-2" aria-label={`الجولة ${round + 1} من ${game.rounds.length}`}>
           {game.rounds.map((_, k) => (
-            <span key={k} className={cn("transition-all duration-500", k < round || result ? "scale-110 text-[#FFC43D] drop-shadow-[0_3px_0_#C98A12]" : k === round ? "animate-pulse text-white" : "text-white/35")}>
+            <span key={k} className={cn("transition-all duration-500", k < round || result ? "scale-110" : k === round ? "animate-pulse opacity-70 grayscale" : "opacity-35 grayscale")}>
               <Icon name="star" size={36} />
             </span>
           ))}
@@ -82,7 +82,7 @@ export function StoryGame({ story, voice, onClose }: { story: Story; voice: Spee
       </div>
 
       {result ? (
-        <div className="mx-auto my-auto w-[min(40rem,94vw)] animate-pop overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+        <div className="mx-auto my-auto w-[min(36rem,94vw)] pb-8 pt-12">
           <Celebration
             hero={story.hero}
             result={result}
@@ -108,7 +108,7 @@ export function StoryGame({ story, voice, onClose }: { story: Story; voice: Spee
             <Character id={story.hero} decorative sizes="200px" className="!h-32 !w-auto animate-[bob_1.6s_ease-in-out_infinite] sm:!h-44" />
             <div className="relative mb-6 rounded-[1.5rem] bg-white px-6 py-4 shadow-xl">
               <p className="text-2xl font-extrabold leading-snug text-[#2a1d0c] sm:text-4xl">{r.prompt}</p>
-              <button type="button" aria-label="أعد السؤال" onClick={() => say(voice, r.prompt)} className={cn("absolute -left-4 -top-4 grid size-11 place-items-center rounded-full bg-[#F5A63A] text-white shadow-[0_3px_0_#B8650E]", !voice && "hidden")}>
+              <button type="button" aria-label="أعد السؤال" onClick={() => say(voice, r.prompt)} className={cn("absolute -left-4 -top-4 grid size-11 place-items-center rounded-full border-[3px] border-[#26213f] bg-[#FFD866] shadow-[0_3px_0_#26213f]", !voice && "hidden")}>
                 <Icon name="speaker" size={20} />
               </button>
               <span aria-hidden className="absolute -right-2 bottom-5 size-5 rotate-45 bg-white" />
@@ -137,8 +137,8 @@ export function StoryGame({ story, voice, onClose }: { story: Story; voice: Spee
                     </span>
                     <span className="text-lg font-extrabold text-[#2a1d0c] sm:text-2xl">{c.label}</span>
                     {isRight ? (
-                      <span className="absolute -top-4 grid size-12 animate-pop place-items-center rounded-full bg-[#5DAA3A] text-white shadow-lg">
-                        <Icon name="check" size={28} />
+                      <span className="absolute -top-5 grid size-14 animate-pop place-items-center rounded-full border-[3px] border-[#26213f] bg-white shadow-[0_4px_0_#26213f]">
+                        <Icon name="check" size={30} />
                       </span>
                     ) : null}
                   </button>
