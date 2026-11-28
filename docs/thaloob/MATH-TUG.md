@@ -49,3 +49,12 @@ All art was generated with Canva, contains no text, and uses original characters
 - Separate animation frames: stepping, losing balance and clapping for the losing team. These need a sprite sheet per pose.
 - Separate audio files for ambience, music and rope creak. The current sounds are generated in the browser.
 - More arenas: غابة الأبطال، قمم الجليد، تحدي المجرات.
+
+## v2 (simplified)
+- **Modes:** two only, against the computer and two teams on one device. Practice was removed.
+- **Visuals:** the scene uses only the three approved frames, `idle`, `win-blue` and `win-red` (`public/assets/thaloob/mathtug/`):
+  - the whole scene slides towards the team that is ahead;
+  - a correct answer shows the pulling team's frame for a moment;
+  - the winner's frame stays at the end.
+- **Sound:** real effects and music made with ElevenLabs (instrumental, no vocals), in `public/assets/thaloob/mathtug/audio/`. Effects and music have separate switches, and nothing plays until the player taps.
+- **Removed:** all the generated character sprites, the arena background and the mode composites.

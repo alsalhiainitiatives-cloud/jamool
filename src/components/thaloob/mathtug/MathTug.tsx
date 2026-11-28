@@ -7,22 +7,23 @@ import { Icon } from "@/components/jamool/icons";
 import { RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import { badges } from "@/data/badges";
 import { completeActivity } from "@/lib/progress";
-import { play } from "@/lib/game-sound";
+import { setLoops, sfx as playFx, warmUp, type Fx } from "./audio";
 import { cn } from "@/lib/cn";
 import { bands, makeGenerator, opInfo, type BandId, type Generator, type Op, type Question } from "@/lib/math-tug/questions";
 import { accuracy, aiProfiles, aiTurn, answer, configFor, nextRound, startMatch, tick, type AiLevel, type MatchState, type Side } from "@/lib/math-tug/match";
 import { ART, Arena, type Pose } from "./Arena";
 import { QuestionPanel, digits } from "./QuestionPanel";
 
-type Mode = "solo" | "duo" | "practice";
-type Settings = { mode: Mode; band: BandId; ops: Op[] | "all"; ai: AiLevel; arabic: boolean; bo3: boolean; sound: boolean; seenIntro: boolean };
-const DEFAULTS: Settings = { mode: "solo", band: 2, ops: "all", ai: "normal", arabic: true, bo3: false, sound: true, seenIntro: false };
+type Mode = "solo" | "duo";
+type Settings = { mode: Mode; band: BandId; ops: Op[] | "all"; ai: AiLevel; arabic: boolean; bo3: boolean; sound: boolean; music: boolean; seenIntro: boolean };
+const DEFAULTS: Settings = { mode: "solo", band: 2, ops: "all", ai: "normal", arabic: true, bo3: false, sound: true, music: true, seenIntro: false };
 const KEY = "jamool.mathtug.v1";
 
 function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    const v = raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    return v.mode === "solo" || v.mode === "duo" ? v : { ...v, mode: "solo" };
   } catch {
     return DEFAULTS;
   }
@@ -35,14 +36,12 @@ function saveSettings(s: Settings) {
   }
 }
 
-const MODES: { id: Mode; title: string; line: string; art: string }[] = [
-  { id: "solo", title: "تحدَّ ثعلوب", line: "أنت ضد ثعلوب الذكي", art: "mode-solo" },
-  { id: "duo", title: "تحدَّ صديقك", line: "لاعبان على جهاز واحد", art: "mode-duo" },
-  { id: "practice", title: "تدرّب والعب", line: "بلا وقت وبلا منافس", art: "mode-practice" },
+const MODES: { id: Mode; title: string; line: string; vs: [string, string] }[] = [
+  { id: "solo", title: "تحدَّ ثعلوب", line: "أنت الفريق الأزرق، وثعلوب يقود الأحمر", vs: ["أنت", "ثعلوب"] },
+  { id: "duo", title: "تحدَّ صديقك", line: "فريقان على جهاز واحد، لكل فريق أزراره", vs: ["الأزرق", "الأحمر"] },
 ];
 
 type Screen = "home" | "mode" | "band" | "ops" | "intro" | "count" | "play" | "result";
-const PRACTICE_GOAL = 10;
 
 /**
  * «شدّ الحبل»: home → mode → level → operations → intro → countdown →
@@ -62,7 +61,21 @@ export function MathTug() {
     saveSettings(next);
     return next;
   });
-  const sfx = useCallback((k: Parameters<typeof play>[0], p = 0) => play(k, s.sound, p), [s.sound]);
+  const sfx = useCallback((k: Fx) => playFx(k, s.sound), [s.sound]);
+  useEffect(() => {
+    const w = () => warmUp();
+    window.addEventListener("pointerdown", w, { once: true });
+    window.addEventListener("keydown", w, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", w);
+      window.removeEventListener("keydown", w);
+      void setLoops(false);
+    };
+  }, []);
+  const inMatch = screen === "count" || screen === "play" || screen === "result";
+  useEffect(() => {
+    void setLoops(inMatch && s.music);
+  }, [inMatch, s.music]);
 
   const go = (sc: Screen) => {
     sfx("tap");
@@ -81,13 +94,23 @@ export function MathTug() {
           <div className="mt-modes">
             {MODES.map((m) => (
               <button key={m.id} type="button" className={cn("mt-mode", s.mode === m.id && "is-on")} onClick={() => { set({ mode: m.id }); go("band"); }}>
-                <img src={`${ART}/${m.art}.webp`} alt="" />
+                <span className="mt-mode-art">
+                  <img src={`${ART}/idle.webp`} alt="" />
+                </span>
+                <span className="mt-mode-vs" aria-hidden>
+                  <b className="is-blue">{m.vs[0]}</b>
+                  <i>ضد</i>
+                  <b className="is-red">{m.vs[1]}</b>
+                  {m.id === "solo" ? <img src="/assets/characters/thaloob.webp" alt="" className="mt-mode-fox" /> : null}
+                </span>
                 <span className="mt-mode-title">{m.title}</span>
                 <span className="mt-mode-line">{m.line}</span>
+                <span className="mt-mode-go" aria-hidden>
+                  <Icon name="play" size={22} />
+                </span>
               </button>
             ))}
           </div>
-          <p className="mt-soon">قريبًا: التحدي الجماعي عبر الإنترنت وتحدي الفرق.</p>
         </Step>
       ) : null}
       {screen === "band" ? (
@@ -106,7 +129,7 @@ export function MathTug() {
       ) : null}
       {screen === "ops" ? <OpsStep s={s} set={set} back={() => go("band")} start={startMatchFlow} /> : null}
       {screen === "intro" || screen === "count" || screen === "play" || screen === "result" ? (
-        <Match key={`${s.mode}-${s.band}`} s={s} screen={screen} setScreen={setScreen} reduced={reduced} sfx={sfx} toggleSound={() => set({ sound: !s.sound })} />
+        <Match key={`${s.mode}-${s.band}`} s={s} screen={screen} setScreen={setScreen} reduced={reduced} sfx={sfx} toggleSound={() => set({ sound: !s.sound })} music={s.music} toggleMusic={() => set({ music: !s.music })} />
       ) : null}
     </div>
   );
@@ -116,7 +139,6 @@ function Home({ s, onQuick, onStart, sound, toggleSound }: { s: Settings; onQuic
   const band = bands.find((b) => b.id === s.band)!;
   return (
     <div className="mt-home">
-      <img src={`${ART}/arena.webp`} alt="" className="mt-home-bg" />
       <div className="mt-home-top">
         <RoundBtn label="عالم الألعاب" href="/games" tone="dark">
           <Icon name="home" size={28} />
@@ -128,9 +150,8 @@ function Home({ s, onQuick, onStart, sound, toggleSound }: { s: Settings; onQuic
       <div className="mt-home-card">
         <h1 className="mt-logo">شدّ الحبل</h1>
         <p className="mt-tag">قوة التفكير تصنع الانتصار</p>
-        <div className="mt-home-kids" aria-hidden>
-          <img src={`${ART}/blue-boy-pull.webp`} alt="" />
-          <img src={`${ART}/red-boy-pull.webp`} alt="" />
+        <div className="mt-home-scene" aria-hidden>
+          <img src={`${ART}/idle.webp`} alt="" />
         </div>
         <div className="mt-home-actions">
           <button type="button" className="mt-cta" onClick={onQuick} autoFocus>
@@ -152,7 +173,6 @@ function Home({ s, onQuick, onStart, sound, toggleSound }: { s: Settings; onQuic
 function Step({ title, back, children }: { title: string; back: () => void; children: React.ReactNode }) {
   return (
     <div className="mt-step">
-      <img src={`${ART}/arena.webp`} alt="" className="mt-home-bg is-dim" />
       <div className="mt-step-head">
         <RoundBtn label="رجوع" onClick={back} tone="dark">
           <Icon name="next" size={26} />
@@ -196,12 +216,12 @@ function OpsStep({ s, set, back, start }: { s: Settings; set: (p: Partial<Settin
             ))}
           </div>
         ) : null}
-        {s.mode !== "practice" ? (
+        {(
           <div className="mt-seg" role="group" aria-label="عدد الجولات">
             <button type="button" aria-pressed={!s.bo3} className={cn(!s.bo3 && "is-on")} onClick={() => set({ bo3: false })}>جولة واحدة</button>
             <button type="button" aria-pressed={s.bo3} className={cn(s.bo3 && "is-on")} onClick={() => set({ bo3: true })}>أفضل ٣ جولات</button>
           </div>
-        ) : null}
+        )}
         <div className="mt-seg" role="group" aria-label="شكل الأرقام">
           <button type="button" aria-pressed={s.arabic} className={cn(s.arabic && "is-on")} onClick={() => set({ arabic: true })}>١٢٣</button>
           <button type="button" aria-pressed={!s.arabic} className={cn(!s.arabic && "is-on")} onClick={() => set({ arabic: false })}>123</button>
@@ -219,8 +239,8 @@ function OpsStep({ s, set, back, start }: { s: Settings; set: (p: Partial<Settin
 
 type Seat = { q: Question; id: number };
 
-function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Settings; screen: Screen; setScreen: (x: Screen) => void; reduced: boolean; sfx: (k: Parameters<typeof play>[0], p?: number) => void; toggleSound: () => void }) {
-  const cfg = useMemo(() => (s.mode === "practice" ? { ...configFor(s.band), roundSeconds: null, roundsToWin: 1, pull: 1 / 6.5 + 0.0001, comboStep: 0, speedBonus: 0 } : configFor(s.band, s.bo3)), [s.mode, s.band, s.bo3]);
+function Match({ s, screen, setScreen, reduced, sfx, toggleSound, music, toggleMusic }: { s: Settings; screen: Screen; setScreen: (x: Screen) => void; reduced: boolean; sfx: (k: Fx) => void; toggleSound: () => void; music: boolean; toggleMusic: () => void }) {
+  const cfg = useMemo(() => configFor(s.band, s.bo3), [s.band, s.bo3]);
   const seed = useMemo(() => Math.floor(Math.random() * 1e9), []);
   const gens = useMemo<Record<Side, Generator>>(() => ({ blue: makeGenerator(s.band, s.ops, seed), red: makeGenerator(s.band, s.ops, seed + 7919) }), [s.band, s.ops, seed]);
   const [m, setM] = useState<MatchState>(() => startMatch(cfg));
@@ -252,12 +272,12 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
     if (screen !== "count") return;
     setCount(3);
     let n = 3;
-    sfx("tap", 0);
+    sfx("beep");
     const iv = window.setInterval(() => {
       n -= 1;
       setCount(n);
-      if (n > 0) sfx("tap", 0);
-      if (n === 0) sfx("open");
+      if (n > 0) sfx("beep");
+      if (n === 0) sfx("go");
       if (n < 0) {
         window.clearInterval(iv);
         setCount(null);
@@ -287,7 +307,10 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
         if (correct) st.ok += 1;
         setAnswered((a) => a + 1);
       }
-      if (correct) sfx("step", side === "blue" ? 4 : 0);
+      if (correct) {
+        sfx("rope");
+        if (after[side].streak === 3 || after[side].streak === 6) window.setTimeout(() => sfx("combo"), 250);
+      }
       setSeats((cur) => ({ ...cur, [side]: { q: gens[side].next(), id: cur[side].id + 1 } }));
     },
     [cfg, gens, s.mode, sfx],
@@ -306,10 +329,6 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
     return () => window.clearTimeout(t);
   }, [s.mode, s.ai, s.band, live, seats.red.id, roll, submit]);
 
-  /* practice ends after the goal number of questions or when the rope is won */
-  useEffect(() => {
-    if (s.mode === "practice" && answered >= PRACTICE_GOAL && m.phase === "play") setM((cur) => ({ ...cur, phase: "over", winner: cur.rope <= -0.5 ? "blue" : "draw" }));
-  }, [answered, s.mode, m.phase]);
 
   /* round / match end */
   useEffect(() => {
@@ -322,8 +341,7 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
       sfx("win");
       // rewards: each counts once in the shared progress store
       let res: RewardResult | null = null;
-      if (s.mode === "practice") res = reward("mathtug:practice", 2);
-      else if (m.winner === "blue" || (s.mode === "duo" && m.winner === "red")) res = reward("mathtug:win", 3);
+      if (m.winner === "blue" || (s.mode === "duo" && m.winner === "red")) res = reward("mathtug:win", 3);
       for (const [op, st] of Object.entries(opStats.current)) if (st.ok >= 5 && st.ok / st.all >= 0.8) completeActivity(`mathtug:op-${op}`, 1);
       setRewards(res);
       const t = window.setTimeout(() => setScreen("result"), 2400);
@@ -346,7 +364,7 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
       ? { blue: (m.roundWinner ?? m.winner) === "blue" ? "win" : "ready", red: (m.roundWinner ?? m.winner) === "red" ? "win" : "ready" }
       : screen === "intro" || screen === "count"
         ? { blue: "ready", red: "ready" }
-        : { blue: "pull", red: s.mode === "practice" ? "ready" : "pull" };
+        : { blue: "pull", red: "pull" };
 
   const blueLabel = s.mode === "duo" ? "اللاعب الأزرق" : "أنت";
   const redLabel = s.mode === "solo" ? aiProfiles[s.ai].label : s.mode === "duo" ? "اللاعب الأحمر" : "تدريب";
@@ -364,25 +382,28 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
           </span>
         </div>
         <div className="mt-hud-mid">
-          {s.mode !== "practice" && cfg.roundsToWin > 1 ? (
+          {cfg.roundsToWin > 1 ? (
             <span className="mt-rounds" aria-label={`الجولات: الأزرق ${m.blue.rounds} والأحمر ${m.red.rounds}`}>
               <bdi dir="ltr">{digits(`${m.blue.rounds} : ${m.red.rounds}`, s.arabic)}</bdi>
             </span>
           ) : null}
-          {m.phase === "sudden" ? <span className="mt-clock is-sudden">الإجابة الصحيحة التالية تفوز!</span> : m.left !== null ? <span className={cn("mt-clock", m.left <= 10 && "is-low")}>{digits(String(Math.ceil(m.left)), s.arabic)}</span> : s.mode === "practice" ? <span className="mt-clock">{digits(`${Math.min(answered, PRACTICE_GOAL)}/${PRACTICE_GOAL}`, s.arabic)}</span> : null}
+          {m.phase === "sudden" ? <span className="mt-clock is-sudden">الإجابة الصحيحة التالية تفوز!</span> : m.left !== null ? <span className={cn("mt-clock", m.left <= 10 && "is-low")}>{digits(String(Math.ceil(m.left)), s.arabic)}</span> : null}
           <div className="flex gap-2">
             <RoundBtn label="إيقاف مؤقت" onClick={() => setPaused(true)} tone="dark">
               <Icon name="pause" size={24} />
             </RoundBtn>
-            <RoundBtn label={s.sound ? "إيقاف الصوت" : "تشغيل الصوت"} onClick={toggleSound} tone="dark">
+            <RoundBtn label={s.sound ? "إيقاف المؤثرات" : "تشغيل المؤثرات"} onClick={toggleSound} tone="dark">
               <Icon name={s.sound ? "speaker" : "mute"} size={24} />
             </RoundBtn>
+            <button type="button" onClick={toggleMusic} aria-pressed={music} aria-label={music ? "إيقاف الموسيقى" : "تشغيل الموسيقى"} title={music ? "إيقاف الموسيقى" : "تشغيل الموسيقى"} className={cn("mt-music", !music && "is-off")}>
+              ♪
+            </button>
           </div>
         </div>
         <div className="mt-team is-red">
           <span>
             <b>{redLabel}</b>
-            {s.mode !== "practice" ? <small>{digits(String(m.red.correct), s.arabic)} صحيحة</small> : null}
+            <small>{digits(String(m.red.correct), s.arabic)} صحيحة</small>
           </span>
           <span className="mt-badge" aria-hidden>☾</span>
           {aiThinking && live ? <span className="mt-think" aria-label="ثعلوب يفكّر"><i /><i /><i /></span> : null}
@@ -400,7 +421,7 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
 
       {/* questions */}
       <div className={cn("mt-panels", s.mode === "duo" && "is-duo")}>
-        <QuestionPanel key={`b${seats.blue.id}`} side="blue" q={seats.blue.q} id={seats.blue.id} arabic={s.arabic} disabled={panelsOff} onAnswer={(ok, ms, id) => submit("blue", ok, ms, id)} keys={s.mode === "duo" ? ["1", "2", "3", "4"] : ["1", "2", "3", "4"]} showHint={s.mode === "practice"} teach={s.mode === "practice"} sound={(k) => sfx(k)} label={s.mode === "duo" ? <span className="mt-panel-tag is-blue">★ الأزرق</span> : null} />
+        <QuestionPanel key={`b${seats.blue.id}`} side="blue" q={seats.blue.q} id={seats.blue.id} arabic={s.arabic} disabled={panelsOff} onAnswer={(ok, ms, id) => submit("blue", ok, ms, id)} keys={s.mode === "duo" ? ["1", "2", "3", "4"] : ["1", "2", "3", "4"]} sound={(k) => sfx(k)} label={s.mode === "duo" ? <span className="mt-panel-tag is-blue">★ الأزرق</span> : null} />
         {s.mode === "duo" ? (
           <QuestionPanel key={`r${seats.red.id}`} side="red" q={seats.red.q} id={seats.red.id} arabic={s.arabic} disabled={panelsOff} onAnswer={(ok, ms, id) => submit("red", ok, ms, id)} keys={["7", "8", "9", "0"]} sound={(k) => sfx(k)} label={<span className="mt-panel-tag is-red">☾ الأحمر</span>} />
         ) : null}
@@ -426,7 +447,7 @@ function Match({ s, screen, setScreen, reduced, sfx, toggleSound }: { s: Setting
       ) : null}
       {m.phase === "over" && screen === "play" ? (
         <div className="mt-overlay is-clear">
-          <span className={cn("mt-banner", `is-${m.winner}`)}>{s.mode === "practice" ? "أحسنت يا بطل!" : m.winner === "blue" ? (s.mode === "solo" ? "فزت!" : "فاز الأزرق!") : m.winner === "red" ? (s.mode === "solo" ? "فاز ثعلوب هذه المرة!" : "فاز الأحمر!") : "تعادل رائع!"}</span>
+          <span className={cn("mt-banner", `is-${m.winner}`)}>{m.winner === "blue" ? (s.mode === "solo" ? "فزت!" : "فاز الأزرق!") : m.winner === "red" ? (s.mode === "solo" ? "فاز ثعلوب هذه المرة!" : "فاز الأحمر!") : "تعادل رائع!"}</span>
         </div>
       ) : null}
 
@@ -455,7 +476,7 @@ function Results({ s, m, answered, rewards, onReplay, onSettings }: { s: Setting
   const young = s.band <= 2;
   const youWon = s.mode === "solo" ? m.winner === "blue" : null;
   const title =
-    s.mode === "practice" ? "أحسنت يا بطل!" : s.mode === "duo" ? (m.winner === "draw" ? "تعادل رائع!" : `فاز ${m.winner === "blue" ? "الأزرق" : "الأحمر"}، وأحسن الاثنان!`) : youWon ? "أحسنت يا بطل!" : m.winner === "draw" ? "تعادل رائع!" : "رائع، لقد تطورت مهاراتك!";
+    s.mode === "duo" ? (m.winner === "draw" ? "تعادل رائع!" : `فاز ${m.winner === "blue" ? "الأزرق" : "الأحمر"}، وأحسن الاثنان!`) : youWon ? "أحسنت يا بطل!" : m.winner === "draw" ? "تعادل رائع!" : "رائع، لقد تطورت مهاراتك!";
   const stat = (label: string, v: string) => (
     <div className="mt-stat">
       <b>{digits(v, s.arabic)}</b>
@@ -466,8 +487,7 @@ function Results({ s, m, answered, rewards, onReplay, onSettings }: { s: Setting
     <div className="mt-overlay" role="dialog" aria-modal="true" aria-label="النتيجة">
       <div className="mt-sheet is-result">
         <div className="mt-result-kids" aria-hidden>
-          <img src={`${ART}/blue-girl-win.webp`} alt="" />
-          <img src={`${ART}/red-girl-win.webp`} alt="" />
+          <img src={`${ART}/${m.winner === "red" ? "win-red" : m.winner === "blue" ? "win-blue" : "idle"}.webp`} alt="" />
         </div>
         <h2>{title}</h2>
         {s.mode === "duo" ? (
@@ -480,7 +500,6 @@ function Results({ s, m, answered, rewards, onReplay, onSettings }: { s: Setting
             {stat("إجابات صحيحة", String(m.blue.correct))}
             {!young ? stat("الدقة", `${accuracy(m.blue)}%`) : null}
             {!young ? stat("أطول سلسلة", String(m.blue.best)) : null}
-            {s.mode === "practice" ? stat("سؤالًا", String(answered)) : null}
           </div>
         )}
         {rewards?.points ? <p className="mt-points">+{digits(String(rewards.points), s.arabic)} نقطة</p> : null}
