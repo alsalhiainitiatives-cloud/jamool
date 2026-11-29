@@ -67,7 +67,7 @@ export async function makeBookPdf(story: ZizouStory, media: SceneMedia[], layout
   doc.setTitle(story.title);
   doc.setCreator("Jamool · Zizou");
   doc.setLanguage("ar");
-  const platformFont = getComputedStyle(document.documentElement).getPropertyValue("--font-thmanyah").trim();
+  const platformFont = getComputedStyle(document.documentElement).getPropertyValue("--font-platform").trim();
   const font = [platformFont, '"Amiri"', "sans-serif"].filter(Boolean).join(", ");
   await Promise.allSettled([document.fonts.load(`700 64px ${font}`, "حكاية"), document.fonts.load(`400 48px ${font}`, "حكاية")]);
   const canvas = document.createElement("canvas");

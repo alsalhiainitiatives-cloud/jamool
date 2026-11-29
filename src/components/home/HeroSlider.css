@@ -1,6 +1,6 @@
 .jamool-home {
   --home-ink: #292568;
-  --font-home: var(--font-thmanyah);
+  --font-home: var(--font-platform);
 }
 html:has(.jamool-home) {
   scroll-padding-top: 4.5rem;

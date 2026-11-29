@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 const SIZE = 400; // internal canvas resolution (CSS-scaled)
 /** Canvas can't read CSS variables, so resolve the Thmanyah family name at draw time. */
 const font = () => {
-  const fam = typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--font-thmanyah").trim();
+  const fam = typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--font-platform").trim();
   return `${fam ? fam + ", " : ""}"Tajawal", sans-serif`;
 };
 

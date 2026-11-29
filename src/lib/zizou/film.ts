@@ -61,7 +61,7 @@ export async function renderFilm(story: ZizouStory, media: SceneMedia[], progres
     const markers = [introSeconds];
     for (const { voice } of scenes) markers.push(markers.at(-1)! + voice.duration + .55);
     const total = markers.at(-1)! + outroSeconds;
-    filmFont = getComputedStyle(document.documentElement).getPropertyValue("--font-thmanyah").trim() || "system-ui";
+    filmFont = getComputedStyle(document.documentElement).getPropertyValue("--font-platform").trim() || "system-ui";
     try {
       await document.fonts.load(`700 38px ${filmFont}`, "أبجد");
     } catch {

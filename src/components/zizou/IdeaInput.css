@@ -26,7 +26,9 @@
 .zz-idea-stickers button:nth-child(5) { --idea-tint: #ffdedc; --idea-trim: #dca0a5; }
 .zz-idea-stickers button:nth-child(6) { --idea-tint: #e6dfff; --idea-trim: #ad9ad6; }
 .zz-idea-plinth {
-  display: block;
+  display: grid;
+  place-items: center;
+  color: #4f397e;
   isolation: isolate;
   position: relative;
   width: 100%;
@@ -44,9 +46,7 @@
   border: 1px solid color-mix(in srgb, var(--idea-trim), transparent 52%);
   box-shadow: 0 4px 0 color-mix(in srgb, var(--idea-trim), transparent 32%);
 }
-.zz-idea-plinth img { object-fit: contain; padding: 4%; filter: drop-shadow(0 8px 6px #38244536); transition: transform .34s var(--ease-bounce); }
 .zz-idea-name { padding: .24rem .55rem; border-radius: .65rem; }
-.zz-idea-stickers button:is(:hover, [aria-pressed="true"]) img { transform: translateY(-9%) rotate(5deg) scale(1.05); }
 .zz-idea-stickers button[aria-pressed="true"] .zz-idea-name { background: var(--idea-tint); box-shadow: 0 0 0 2px var(--idea-trim); }
 
 .zz-idea-entry { position: relative; margin-inline: auto; width: min(100%, 50rem); }
@@ -86,7 +86,11 @@
 @media (max-width: 690px) {
   .zz-idea-stickers { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+.zz-idea-plinth .zz-svg { width: 58%; height: auto; transition: transform .25s var(--ease-bounce); }
+.zz-idea-stickers button:is(:hover, [aria-pressed="true"]) .zz-svg { transform: translateY(-5%) rotate(-6deg) scale(1.07); }
+.zz-idea-stickers button[aria-pressed="true"] .zz-idea-plinth { color: #392462; }
 @media (prefers-reduced-motion: reduce) {
-  .zz-idea-plinth img { transition: none; }
-  .zz-idea-stickers button:is(:hover, [aria-pressed="true"]) img { transform: none; }
+  .zz-idea-plinth .zz-svg { transition: none; }
+  .zz-idea-stickers button:is(:hover, [aria-pressed="true"]) .zz-svg { transform: none; }
 }

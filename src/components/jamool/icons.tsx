@@ -97,7 +97,7 @@ export function Icon({ name, size = 36, className }: { name: IconName; size?: nu
       return (
         <svg {...s}>
           <S d="M8 12 h34 a4 4 0 0 1 4 4 v32 a4 4 0 0 1 -4 4 H8 a4 4 0 0 1 -4 -4 V16 a4 4 0 0 1 4 -4z" fill="#fff" />
-          <text x="25" y="44" textAnchor="middle" fontSize={name === "textUp" ? 34 : 24} fontWeight="900" fill={INK} style={{ fontFamily: "var(--font-thmanyah), sans-serif" }}>
+          <text x="25" y="44" textAnchor="middle" fontSize={name === "textUp" ? 34 : 24} fontWeight="900" fill={INK} style={{ fontFamily: "var(--font-platform), sans-serif" }}>
             أ
           </text>
           <circle cx="50" cy="16" r="11" fill={name === "textUp" ? "#5DAA3A" : "#F0563A"} {...o} />

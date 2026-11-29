@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { animalSpecies, MAX_COMPANIONS, styles, voices, type CatalogItem, type SceneMedia, type StoryOptions, type ZizouMode, type ZizouStory } from "@/lib/zizou/types";
 import { StoryResult } from "./StoryResult";
 
@@ -388,7 +388,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
               </span>
               <span className="zz-path-label">
                 <span>{route.label}</span>
-                <span className="zz-path-arrow"><Glyph name="forward" size={20} /></span>
+                <span className="zz-path-arrow"><ZizouIcon name="forward" size={20} /></span>
               </span>
             </a>
           ))}
@@ -402,11 +402,11 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       <section id="workshop" ref={workshop} className="zz-workshop" aria-labelledby="zizou-workshop">
         <div className={status === "ready" ? undefined : "zz-flight-deck"}>
           <div className="zz-journey-nav">
-          <button className="zz-text-button" type="button" onClick={leaveJourney}><Glyph name="back" size={19} /> عالم زيزو</button>
+          <button className="zz-text-button" type="button" onClick={leaveJourney}><ZizouIcon name="back" size={19} /> عالم زيزو</button>
           <span>{currentRoute.label}</span>
           {status !== "ready" && (
             <button type="button" className="zz-sound" aria-label={silent ? "تفعيل الإرشاد الصوتي" : "كتم الإرشاد الصوتي"} onClick={() => toggleGuide(station.audio)}>
-              <Glyph name="volume" size={21} />
+              <ZizouIcon name="volume" size={21} />
               {silent && <span aria-hidden="true" />}
             </button>
           )}
@@ -415,7 +415,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
         </div>
         <header className={status === "ready" ? "zz-result-toolbar" : "zz-workshop-title"}>
           <h1 id="zizou-workshop" ref={heading} tabIndex={-1} className={status === "ready" ? "sr-only" : undefined}>{status === "ready" ? "الحكاية بين يديك" : station.title}</h1>
-          {status === "ready" && <button className="zz-btn zz-btn-light" type="button" onClick={() => chooseMode(options.mode, currentRoute.anchor)}><Glyph name="plus" /> ابدأ من جديد</button>}
+          {status === "ready" && <button className="zz-btn zz-btn-light" type="button" onClick={() => chooseMode(options.mode, currentRoute.anchor)}><ZizouIcon name="plus" /> ابدأ من جديد</button>}
         </header>
         {status === "ready" && story ? (
           <>
@@ -489,7 +489,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
                     })}
                     {options.supporting.length < MAX_COMPANIONS && (
                       <button className="zz-add-companion" type="button" onClick={() => update("supporting", [...options.supporting, { id: crypto.randomUUID(), name: "", role: "", gender: "girl" }])}>
-                        <span><Glyph name="plus" size={26} /></span> أضف شخصية
+                        <span><ZizouIcon name="plus" size={26} /></span> أضف شخصية
                       </button>
                     )}
                   </div>
@@ -511,7 +511,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
                     {enabled ? (
                       <label className="zz-consent"><input type="checkbox" checked={options.consent} onChange={(event) => update("consent", event.target.checked)} /><span>أنا ولي الأمر وأوافق على إرسال تفاصيل الحكاية والصور المختارة إلى OpenAI لإنشائها. <Link href="/privacy">الخصوصية</Link></span></label>
                     ) : (
-                      <div className="zz-note"><p>توليد القصص غير متاح حاليًا. جرّب عارض الحكايات مع قصة قصيرة جاهزة.</p><button type="button" className="zz-btn zz-btn-light" onClick={showDemo}><Glyph name="play" /> شاهد الحكاية</button></div>
+                      <div className="zz-note"><p>توليد القصص غير متاح حاليًا. جرّب عارض الحكايات مع قصة قصيرة جاهزة.</p><button type="button" className="zz-btn zz-btn-light" onClick={showDemo}><ZizouIcon name="play" /> شاهد الحكاية</button></div>
                     )}
                   </>
                 )}
@@ -521,7 +521,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
               ) : step === reviewStep && enabled && (
                 <div className="zz-form-footer">
                   <button className="zz-btn zz-btn-primary" type="submit" disabled={photoLoads.length > 0}>
-                    {options.mode === "film" ? "أنشئ مشاهد الفيلم" : "أنشئ حكايتي"} <Glyph name="sparkle" />
+                    {options.mode === "film" ? "أنشئ مشاهد الفيلم" : "أنشئ حكايتي"} <ZizouIcon name="sparkle" />
                   </button>
                 </div>
               )}

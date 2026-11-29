@@ -1,0 +1,5 @@
+.zz-svg { display: inline-block; flex: none; vertical-align: middle; }
+.zz-flight-medallion { color: var(--zz-ink-pad, #543979); }
+.zz-flight-medallion > .zz-svg { width: 57%; height: auto; filter: none; }
+
+.zz-id-kinds button > .zz-svg { width: clamp(25px, 5vw, 32px); height: auto; color: #563e7e; }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { animalSpecies, type AnimalSpecies, type CharacterKind } from "@/lib/zizou/types";
 import "./CastCard.css";
 
@@ -64,23 +64,23 @@ export function CastCard({ title, name, photo, busy, primary, nameLabel, kind, a
     <fieldset className="zz-id-card" data-primary={primary} data-kind={kind}>
       <legend className="sr-only">{title}</legend>
       <div className="zz-id-portrait-panel">
-        {onRemove && <button type="button" className="zz-id-remove" aria-label={`حذف ${title}`} onClick={onRemove}><Glyph name="close" size={17} /></button>}
+        {onRemove && <button type="button" className="zz-id-remove" aria-label={`حذف ${title}`} onClick={onRemove}><ZizouIcon name="close" size={17} /></button>}
         <label className="zz-id-portrait">
           {photo ? <Image unoptimized src={photo} width={180} height={180} alt={photoLabel} /> : <Avatar kind={kind} animal={animal} />}
-          <span className="zz-id-camera"><Glyph name={photo ? "refresh" : "plus"} size={17} /></span>
+          <span className="zz-id-camera"><ZizouIcon name={photo ? "refresh" : "plus"} size={17} /></span>
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={`اختر ${photoLabel}`} onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
             if (file) onPhoto(file);
           }} />
         </label>
-        {photo && <button type="button" className="zz-id-clear" aria-label={`حذف ${photoLabel}`} onClick={onClear}><Glyph name="trash" size={17} /></button>}
+        {photo && <button type="button" className="zz-id-clear" aria-label={`حذف ${photoLabel}`} onClick={onClear}><ZizouIcon name="trash" size={17} /></button>}
         <span className="sr-only" role="status">{busy ? "نجهّز الصورة…" : ""}</span>
       </div>
       <input className="zz-id-name" aria-label={nameLabel} autoComplete="off" maxLength={32} placeholder={primary ? "اسم البطل" : "اسم الشخصية"} value={name} onChange={(event) => onName(event.target.value)} />
       <div className="zz-id-kinds" role="group" aria-label="نوع الشخصية">
         {kinds.map(({ id, label }) => (
-          <button type="button" key={id} aria-label={label} title={label} aria-pressed={kind === id} onClick={() => onKind(id)}><Avatar kind={id} /></button>
+          <button type="button" key={id} aria-label={label} title={label} aria-pressed={kind === id} onClick={() => onKind(id)}><ZizouIcon name={id} size={33} /></button>
         ))}
       </div>
       {kind === "animal" && (

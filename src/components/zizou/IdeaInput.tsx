@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, type RefObject } from "react";
-import { KidReactIcon } from "@/components/jamool/KidReact";
+import { ZizouIcon } from "./ZizouIcon";
 import { useArabicRecognition } from "@/lib/speech-recognition";
 import { inspirations } from "./journey";
 import "./IdeaInput.css";
@@ -13,7 +12,7 @@ export function IdeaCards({ idea, onSelect }: { idea: string; onSelect: (idea: s
       {inspirations.map((item) => (
         <button key={item.art} type="button" aria-pressed={idea === item.idea} onClick={() => onSelect(item.idea)}>
           <span className="zz-idea-plinth">
-            <Image src={`/assets/zizou-journey/stickers/${item.art}.webp`} alt="" fill sizes="(max-width: 680px) 24vw, 135px" />
+            <ZizouIcon name={item.art} size={60} />
           </span>
           <span className="zz-idea-name">{item.label}</span>
         </button>
@@ -61,7 +60,7 @@ export function IdeaInput({ label, idea, onChange, onAppend, guide }: {
           aria-label={mic.listening ? "أوقف المايكروفون" : "ابدأ الإملاء"}
           onClick={toggle}
         >
-          <span aria-hidden="true"><KidReactIcon name="mic" on={mic.listening} /></span>
+          <span aria-hidden="true"><ZizouIcon name="mic" size={28} /></span>
         </button>
       )}
       <span className="sr-only" role="status">{mic.listening ? mic.interim || "أستمع إليك…" : ""}</span>

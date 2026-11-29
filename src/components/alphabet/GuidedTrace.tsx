@@ -206,7 +206,7 @@ export function GuidedTrace({ glyph, onDone }: { glyph: string; onDone?: () => v
               {!demo && startPt ? (
                 <g transform={`translate(${startPt.x} ${startPt.y})`}>
                   <circle r="22" fill="#3fa34d" className={cn(!tracing && "motion-safe:animate-pulse")} />
-                  <text y="8" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-thmanyah), sans-serif" }}>
+                  <text y="8" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-platform), sans-serif" }}>
                     {stroke + 1}
                   </text>
                 </g>

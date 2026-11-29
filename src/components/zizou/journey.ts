@@ -1,4 +1,4 @@
-import type { CartoonIconName } from "@/components/ui/CartoonIcon";
+import type { ZizouIconName } from "./ZizouIcon";
 import type { ZizouMode } from "@/lib/zizou/types";
 
 export const routes = [
@@ -13,7 +13,7 @@ export const stations = [
   { label: "الرسم", title: "كيف نرسم قصتك؟", icon: "art", audio: "style", guide: "اضغط على أساليب الرسم وشاهد الأرنب يتغيّر. اختر الأسلوب الذي تحبّه لقصتك." },
   { label: "الإعدادات", title: "صفحات الحكاية وصوتها", icon: "story", audio: "edition", guide: "اختر شكل الصفحات، ومن يروي الحكاية، ثم اختر عمر القارئ." },
   { label: "المراجعة", title: "حكايتك جاهزة للانطلاق!", icon: "storyFilm", audio: "review", guide: "لنراجع اختياراتك. إذا كان كل شيء كما تحب، اطلب من ولي أمرك الموافقة، ولنبدأ الحكاية." },
-] as const satisfies readonly { label: string; title: string; icon: CartoonIconName; audio: string; guide: string }[];
+] as const satisfies readonly { label: string; title: string; icon: ZizouIconName; audio: string; guide: string }[];
 
 export const filmEditionStation = { ...stations[3], title: "صوت فيلمك", audio: "film-edition", guide: "اختر من يروي الفيلم، ثم اختر عمر المشاهد." };
 
@@ -26,4 +26,4 @@ export const inspirations = [
   { label: "طبيعة", art: "nature", idea: "يجد طفل طائرًا صغيرًا ضلّ طريقه، فيتعلّم كيف يعيده إلى مكانٍ آمن." },
   { label: "صداقة", art: "friendship", idea: "ينتقل طفل إلى مدرسة جديدة، وتبدأ صداقته الأولى حين يشارك فكرةً في مشروع الصف." },
   { label: "فضاء", art: "space", idea: "يهبط طفل على كوكبٍ فقد ألوانه، ويساعد سكانه على إعادتها بطرقٍ مبتكرة." },
-] as const satisfies readonly { label: string; art: string; idea: string }[];
+] as const satisfies readonly { label: string; art: ZizouIconName; idea: string }[];

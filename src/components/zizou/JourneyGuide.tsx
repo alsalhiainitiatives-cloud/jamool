@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { CartoonIcon } from "@/components/ui/CartoonIcon";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import "./JourneyMap.css";
 import { libraryStation, stations } from "./journey";
 
@@ -43,9 +42,9 @@ export function JourneyMap({ step, adaptation, furthest, onSelect, disabled }: {
                 onClick={() => onSelect(index)}
               >
                 <span className="zz-flight-medallion">
-                  <CartoonIcon name={place.icon} />
-                  {index < step && <span className="zz-flight-check"><Glyph name="check" size={12} /></span>}
-                  {index === step + 1 && <span className="zz-flight-next"><Glyph name="forward" size={13} /></span>}
+                  <ZizouIcon name={place.icon} />
+                  {index < step && <span className="zz-flight-check"><ZizouIcon name="check" size={12} /></span>}
+                  {index === step + 1 && <span className="zz-flight-next"><ZizouIcon name="forward" size={13} /></span>}
                 </span>
                 <span className="zz-flight-name">{place.label}</span>
               </button>

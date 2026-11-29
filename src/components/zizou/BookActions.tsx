@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { arabicError, useSession } from "@/lib/creative/api";
 import { storyServiceUnavailable, submitStoryBook, type RequestKind, type StoryTicket } from "@/lib/zizou/books";
 import type { SceneMedia, ZizouStory } from "@/lib/zizou/types";
@@ -52,7 +52,7 @@ function DownloadBook({ story, media, layout, ready }: {
   return (
     <>
       <button className="zz-book-action zz-action-pdf" type="button" disabled={!ready || busy} onClick={download}>
-        <Glyph name="download" size={23} /> {busy ? "نجهّز الكتاب…" : "تحميل PDF"}
+        <ZizouIcon name="download" size={23} /> {busy ? "نجهّز الكتاب…" : "تحميل PDF"}
       </button>
       {error && <p className="zz-problem zz-action-note" role="alert">تعذّر تجهيز الملف. جرّب التنزيل مرة أخرى.</p>}
     </>
@@ -100,7 +100,7 @@ function RequestBook({ story, media, layout, ready, demo }: {
           setConsent(false);
           setMessage("");
         }}>
-          <Glyph name={item === "print" ? "print" : "upload"} size={23} />
+          <ZizouIcon name={item === "print" ? "print" : "upload"} size={23} />
           {tickets[item] ? `${actionText[item]} · ${statusText[tickets[item].state]}` : actionText[item]}
         </button>
       ))}

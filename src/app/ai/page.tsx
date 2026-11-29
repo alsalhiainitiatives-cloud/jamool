@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { ZizouWorkshop } from "@/components/zizou/ZizouWorkshop";
 import { generationEnabled } from "@/lib/zizou/generate";
 import "./zizou.css";
@@ -16,7 +16,7 @@ export default async function AiPage() {
   return (
     <div className="zz-page">
       <ZizouWorkshop enabled={generationEnabled()} />
-      <div className="zz-width zz-bottom"><Link href="/stories"><Glyph name="back" size={17} /> مكتبة جمّول للقصص</Link></div>
+      <div className="zz-width zz-bottom"><Link href="/stories"><ZizouIcon name="back" size={17} /> مكتبة جمّول للقصص</Link></div>
     </div>
   );
 }

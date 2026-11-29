@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { CartoonIcon } from "@/components/ui/CartoonIcon";
-import { Glyph } from "@/components/ui/Glyph";
+import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { audiences, styles, voices, type StoryOptions } from "@/lib/zizou/types";
 import "./LookPicker.css";
 
@@ -29,7 +28,7 @@ export function ArtPicker({ style, onChange }: { style: DrawingStyle; onChange: 
           <button type="button" key={id} aria-pressed={id === style} onClick={() => onChange(id)}>
             <Image src={portrait(id)} alt="" width={500} height={500} sizes="(max-width: 670px) 30vw, 168px" />
             <span>{label}</span>
-            {id === style && <span className="zz-look-check"><Glyph name="check" size={16} /></span>}
+            {id === style && <span className="zz-look-check"><ZizouIcon name="check" size={16} /></span>}
           </button>
         ))}
       </fieldset>
@@ -63,7 +62,7 @@ export function LookPicker({ options, change, layout, setLayout }: {
                   <span className="zz-layout-lines"><i /><i /><i /></span>
                 </span>
                 <span>{label}</span>
-                {id === layout && <span className="zz-look-check"><Glyph name="check" size={16} /></span>}
+                {id === layout && <span className="zz-look-check"><ZizouIcon name="check" size={16} /></span>}
               </button>
             ))}
           </div>
@@ -73,7 +72,7 @@ export function LookPicker({ options, change, layout, setLayout }: {
         <fieldset className="zz-edition-picks">
           <legend>الصوت</legend>
           <div>
-            {voices.map(({ id, label }) => <button type="button" key={id} aria-pressed={options.voice === id} onClick={() => change({ voice: id })}><CartoonIcon name="audio" size={39} />{label}</button>)}
+            {voices.map(({ id, label }) => <button type="button" key={id} aria-pressed={options.voice === id} onClick={() => change({ voice: id })}><ZizouIcon name="volume" size={39} />{label}</button>)}
           </div>
         </fieldset>
         <fieldset className="zz-edition-picks">
