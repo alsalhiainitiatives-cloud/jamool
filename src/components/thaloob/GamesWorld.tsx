@@ -5,14 +5,24 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/jamool/icons";
 import { RoundBtn } from "@/components/jamool/Reward";
-import { Glyph } from "@/components/ui/Glyph";
+import { CartoonPicker } from "@/components/ui/CartoonPicker";
+import type { CartoonIconName } from "@/components/ui/CartoonIcon";
 import { gameCategories, gameCategoryText, gameHref, games, type GameCategory } from "@/data/games";
 import { levels } from "@/data/treasure";
 import { useTreasure } from "@/lib/treasure-progress";
 import { cn } from "@/lib/cn";
-import { GameCategoryIcon } from "./GameCategoryIcon";
 
-const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories];
+const gameMotifs = {
+  all: { caption: "الكل", icon: "toybox" },
+  educational: { caption: "تعلّم", icon: "notebook" },
+  intelligence: { caption: "ذكاء", icon: "clever" },
+  multiplayer: { caption: "جماعية", icon: "teammates" },
+  interactive: { caption: "تفاعلية", icon: "joystick" },
+  puzzles: { caption: "ألغاز", icon: "puzzle" },
+} satisfies Record<GameCategory | "all", { caption: string; icon: CartoonIconName }>;
+
+const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories]
+  .map((filter) => ({ ...filter, ...gameMotifs[filter.value] }));
 
 /**
  * عالم الألعاب: the featured adventure first, then the playable library as
@@ -67,24 +77,8 @@ export function GamesWorld() {
 
         {/* playable library */}
         <section className="mt-10">
-          <div className="gw-filters">
-            <h2 id="gw-filter-heading" className="gw-filter-heading">تصفّح حسب النوع</h2>
-            <div role="group" aria-labelledby="gw-filter-heading" className="gw-cats">
-              {gameFilters.map((filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  data-category={filter.value}
-                  aria-pressed={cat === filter.value}
-                  onClick={() => setCat(filter.value)}
-                  className="gw-cat"
-                >
-                  <span className="gw-cat-icon"><GameCategoryIcon category={filter.value} /></span>
-                  <span className="gw-cat-label">{filter.label}</span>
-                  {cat === filter.value && <span className="gw-cat-check"><Glyph name="check" size={13} /></span>}
-                </button>
-              ))}
-            </div>
+          <div className="gw-filters" id="gw-filter-heading">
+            <CartoonPicker label="أنواع الألعاب" selected={cat} choices={gameFilters} onChange={setCat} />
           </div>
           <p role="status" className="sr-only">الألعاب المتاحة للعب {ready.length.toLocaleString("ar-SA")}. قيد الإعداد {soon.length.toLocaleString("ar-SA")}.</p>
           <ul key={cat} className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">

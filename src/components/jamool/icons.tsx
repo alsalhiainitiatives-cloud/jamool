@@ -26,7 +26,7 @@ const ARROW_LEFT = "M8 32 L30 10 V22 H52 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 H30 
 const STAR = "M32 5 l7.8 15.8 17.4 2.5 -12.6 12.3 3 17.3 L32 44.7 16.4 52.9l3-17.3 L6.8 23.3l17.4-2.5z";
 
 export function Icon({ name, size = 36, className }: { name: IconName; size?: number; className?: string }) {
-  const s = { width: size, height: size, viewBox: "0 0 64 64", className, "aria-hidden": true, overflow: "visible" } as const;
+  const s = { width: size, height: size, viewBox: "0 0 64 64", className: className ? `jamool-icon-art ${className}` : "jamool-icon-art", "aria-hidden": true, overflow: "visible" } as const;
   switch (name) {
     case "home":
       return (

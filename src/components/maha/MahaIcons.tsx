@@ -19,7 +19,7 @@ export type MahaIconName =
   | "garden" | "palette" | "crayon" | "brush" | "magic" | "lock" | "eraser" | "bucket" | "save" | "undo" | "sprout";
 
 export function MahaIcon({ name, size = 48, className }: { name: MahaIconName; size?: number; className?: string }) {
-  const s = { width: size, height: size, viewBox: "0 0 64 64", className, "aria-hidden": true, overflow: "visible" } as const;
+  const s = { width: size, height: size, viewBox: "0 0 64 64", className: className ? `jamool-icon-art ${className}` : "jamool-icon-art", "aria-hidden": true, overflow: "visible" } as const;
   switch (name) {
     case "discipline":
       return (

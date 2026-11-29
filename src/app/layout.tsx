@@ -3,10 +3,12 @@ import localFont from "next/font/local";
 import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri-quran/arabic-400.css";
 import "./globals.css";
+import "@/components/ui/cartoon-icons.css";
 import "@/components/animation/puppet.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ToastProvider } from "@/components/ui/Toast";
+import { IconFeedback } from "@/components/ui/IconFeedback";
 
 const thmanyah = localFont({
   src: [
@@ -37,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           انتقل إلى المحتوى
         </a>
         <ToastProvider>
+          <IconFeedback />
           <SiteHeader />
           <main id="main">{children}</main>
           <SiteFooter />

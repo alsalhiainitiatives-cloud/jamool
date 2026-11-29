@@ -26,8 +26,8 @@ const paths = {
 
 export type GlyphName = keyof typeof paths | "star" | "sparkle";
 
-export function Glyph({ name, size = 22, ...rest }: { name: GlyphName; size?: number } & SVGProps<SVGSVGElement>) {
-  const common = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true, ...rest } as const;
+export function Glyph({ name, size = 22, className, ...rest }: { name: GlyphName; size?: number } & SVGProps<SVGSVGElement>) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true, className: className ? `jamool-icon-art ${className}` : "jamool-icon-art", ...rest } as const;
   if (name === "star") {
     return (
       <svg {...common} fill="currentColor">

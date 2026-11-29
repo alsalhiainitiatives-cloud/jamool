@@ -4,14 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
+import { CartoonPicker } from "@/components/ui/CartoonPicker";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
 import { inProgress, useReading } from "@/lib/reading";
 import { Icon } from "./icons";
-import { KidIcon } from "./KidIcons";
+import { KidIcon, libraryIcons } from "./KidIcons";
 import { VoiceMic } from "./VoiceMic";
 
 const kindIcon: Record<LibraryItem["kind"], LibraryFilter> = { story: "story", video: "video", audio: "audio", photos: "photos" };
+
+const libraryCaptions = { all: "المختارة", story: "قصص", video: "فيديو", audio: "صوت", photos: "صور" } as const;
+const libraryFilters = filters.map(({ id, label }) => ({
+  value: id,
+  label,
+  caption: libraryCaptions[id],
+  icon: libraryIcons[id],
+}));
 
 /**
  * Jamool's world: stories, videos, read-aloud tales and pictures in one
@@ -57,32 +66,9 @@ export function JamoolWorld() {
         <span className="hidden size-20 shrink-0 sm:block" aria-hidden />
       </div>
 
-      {/* drawn filter icons */}
-      <nav aria-label="أقسام عالم جمّول" className="container-page mt-6 sm:mt-8">
-        <ul className="flex items-start justify-center gap-3 sm:gap-10">
-          {filters.map((f) => {
-            const on = f.id === filter;
-            return (
-              <li key={f.id}>
-                <button
-                  type="button"
-                  data-on={on}
-                  aria-pressed={on}
-                  aria-label={f.label}
-                  title={f.label}
-                  onClick={() => setFilter(f.id)}
-                  className="kid-tab group flex w-[3.9rem] flex-col items-center outline-none sm:w-28"
-                >
-                  <span className={cn("block size-[3.6rem] transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:-translate-y-1 group-active:scale-90 sm:size-24", on && "scale-110")}>
-                    <KidIcon id={f.id} on={on} />
-                  </span>
-                  <span className={cn("mt-2 whitespace-nowrap text-sm font-bold transition-all duration-300 sm:text-xl", on ? "text-[#E0562A] opacity-100" : "translate-y-1 text-ink/50 opacity-0 group-hover:translate-y-0 group-hover:opacity-100")}>{f.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <div className="container-page mt-6 sm:mt-8">
+        <CartoonPicker label="أقسام عالم جمّول" selected={filter} choices={libraryFilters} onChange={setFilter} />
+      </div>
 
       {/* the shelf */}
       <div className="container-page mt-8 sm:mt-10">

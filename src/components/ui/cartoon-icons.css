@@ -1,0 +1,7 @@
+.jamool-icon-art {
+  transform-origin: center;
+}
+:is(button:not(:disabled), a[href]):active .jamool-icon-art { scale: .92; }
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a):active .jamool-icon-art { scale: none; }
+}

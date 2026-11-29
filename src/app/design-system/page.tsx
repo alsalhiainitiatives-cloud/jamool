@@ -5,6 +5,7 @@ import { SectionIcon } from "@/components/brand/SectionIcon";
 import { SimpleHero } from "@/components/layout/SimpleHero";
 import { PageBody, SectionHeading } from "@/components/layout/Shell";
 import { Button } from "@/components/ui/Button";
+import { CartoonIcon, type CartoonIconName } from "@/components/ui/CartoonIcon";
 import { EmptyState, ErrorState, LoadingState, Note } from "@/components/ui/States";
 import { characters } from "@/data/characters";
 import { sections } from "@/data/sections";
@@ -34,6 +35,13 @@ const type = [
   { label: "نص أساسي · base", cls: "text-base", sample: "نص القراءة الأساسي بخط «تجوّل» وارتفاع سطر مريح." },
   { label: "نص قرآني · Amiri", cls: "font-quran text-3xl leading-[2.2]", sample: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" },
 ];
+
+const iconSamples = [
+  ["toybox", "الألعاب"], ["notebook", "التعلّم"], ["clever", "الذكاء"],
+  ["teammates", "اللعب الجماعي"], ["joystick", "التفاعل"], ["puzzle", "الألغاز"],
+  ["library", "المكتبة"], ["story", "القراءة"], ["video", "الفيديو"], ["audio", "الصوت"], ["photos", "الصور"],
+  ["art", "الفن"], ["robot", "زيزو"], ["sprout", "القيم"], ["trophy", "المسابقات"],
+] satisfies [CartoonIconName, string][];
 
 function Block({ title, eyebrow, children }: { title: string; eyebrow: string; children: React.ReactNode }) {
   return (
@@ -78,6 +86,20 @@ export default function DesignSystemPage() {
             ))}
           </ul>
         </Block>
+
+        <section id="cartoon-icons" className="mt-16">
+          <SectionHeading title="أيقونات جمّول الكرتونية" lead="اضغط على أي أيقونة لتجربة حركتها." />
+          <ul className="grid grid-cols-3 gap-2 rounded-xl bg-paper p-3 sm:grid-cols-5 lg:grid-cols-8">
+            {iconSamples.map(([name, label]) => (
+              <li key={name}>
+                <button type="button" className="grid min-h-24 w-full justify-items-center rounded-lg px-1 py-2 text-center font-bold text-navy hover:bg-cream">
+                  <CartoonIcon name={name} size={52} />
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Block eyebrow="02" title="الخطوط">
           <ul className="grid gap-4">
