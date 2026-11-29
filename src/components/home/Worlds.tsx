@@ -348,93 +348,42 @@ export function ThaloobCards() {
 }
 
 /* ================================================================== */
-/* 4. Noor: her galaxies orbit around her. Pointing at the system slows */
-/*    it; pointing at a planet makes it glow and shows its name.        */
+/* 4. Noor leads children along two parallel rows of galaxies.          */
 /* ================================================================== */
 
 export function NoorOrbit() {
   const w = worldByHero.noor;
-  const [ref, seen] = useInView<HTMLDivElement>();
-  const n = w.items.length;
-  return (
-    <Shell world={w}>
-      {Array.from({ length: 22 }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className="absolute text-[#6141ad]/35 animate-twinkle"
-          style={{
-            left: `${(i * 41) % 100}%`,
-            top: `${(i * 29) % 100}%`,
-            animationDelay: `${(i % 7) * 0.5}s`,
-          }}
-        >
-          <Sparkle size={6 + (i % 4) * 3} />
-        </span>
-      ))}
-      <div ref={ref} className="container-page relative">
-        <Title world={w} seen={seen} />
 
-        <div
-          className={cn(
-            "group/orbit relative mx-auto mb-8 mt-10 aspect-square w-[min(92vw,38rem,calc(var(--stage)-11rem))] transition-all duration-[1200ms] ease-[var(--ease-soft)]",
-            seen ? "scale-100 opacity-100" : "scale-75 opacity-0",
-          )}
-        >
-          {/* rings */}
-          <span
-            aria-hidden
-            className="absolute inset-[6%] rounded-full border-2 border-dashed border-[#6141ad]/30"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-[22%] rounded-full border border-[#6141ad]/20"
-          />
-          {/* Noor */}
-          <div className="absolute inset-[17%] flex items-end justify-center">
-            <span
-              aria-hidden
-              className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(255_231_163/0.45),transparent_65%)] animate-sun"
-            />
+  return (
+    <Shell world={w} className="noor-home">
+      <div className="container-page">
+        <h2 id="noor-galaxies" className="text-center text-[clamp(2rem,4.6vw,3.6rem)] font-bold leading-tight text-navy-deep">
+          {w.title}
+        </h2>
+
+        <div className="noor-home-layout">
+          <div className="noor-home-guide">
             <Character
               id="noor"
               decorative
-              sizes="300px"
-              className="relative !h-full !w-auto animate-float"
+              sizes="(min-width: 900px) 270px, (min-width: 640px) 185px, 24vw"
+              className="noor-home-character"
             />
           </div>
-          {/* the orbiting galaxies */}
-          <div className="absolute inset-0 animate-[orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] motion-reduce:animate-none">
-            {w.items.map((item, i) => {
-              const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-              return (
-                <div
-                  key={item.title}
-                  className="absolute w-[24%] -translate-x-1/2 -translate-y-1/2"
-                  style={{
-                    left: `${50 + 44 * Math.cos(a)}%`,
-                    top: `${50 + 44 * Math.sin(a)}%`,
-                  }}
-                >
-                  <div className="animate-[counter-orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] motion-reduce:animate-none">
-                    <Link
-                      href={item.href}
-                      aria-label={item.title}
-                      className="group relative block"
-                    >
-                      <Burst />
-                      <span className="block transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-125 group-hover:rotate-12">
-                        <Art art={item.art} className="w-full" />
-                      </span>
-                      <span className="absolute left-1/2 top-[92%] w-max -translate-x-1/2 rounded-full bg-white px-3 py-1 font-display text-sm font-bold text-navy shadow-soft transition-transform duration-300 group-hover:scale-110 sm:text-base">
-                        {item.title}
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+
+          <ul className="noor-home-lanes" aria-label="مجرّات نور">
+            {w.items.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="noor-home-stop">
+                  <span className="noor-home-planet">
+                    <Sparkle className="noor-home-star" size={15} />
+                    <Art art={item.art} className="w-full" />
+                  </span>
+                  <span className="noor-home-label">{item.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </Shell>

@@ -294,3 +294,88 @@
 @media (prefers-reduced-motion: reduce) {
   .jamool-shelf-book, .jamool-shelf-hinge, .jamool-thaloob-card, .jamool-thaloob-card img { transition: none; }
 }
+
+/* Noor's guide stays beside the two routes, with a fixed stop for each world. */
+.noor-home-layout {
+  display: grid;
+  grid-template-columns: clamp(4.1rem, 23vw, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.3rem, 2.6vw, 2.8rem);
+  max-width: 62rem;
+  margin: clamp(1.25rem, 4vw, 2.5rem) auto 0;
+}
+.noor-home-guide {
+  position: relative;
+  isolation: isolate;
+}
+.noor-home-guide::before {
+  position: absolute;
+  z-index: -1;
+  inset: -8%;
+  background: radial-gradient(ellipse, #ffdb8366, transparent 68%);
+  content: "";
+}
+.noor-home-character { width: 100%; height: auto; }
+
+.noor-home-lanes {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.6rem, 2.2vw, 1.25rem) clamp(.25rem, 3vw, 2rem);
+}
+.noor-home-lanes::before,
+.noor-home-lanes::after {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  height: 31%;
+  border: 1px dashed #9278c989;
+  border-radius: 48%;
+  background: radial-gradient(ellipse, #eae0fa99, transparent 71%);
+  content: "";
+}
+.noor-home-lanes::before { top: 6%; }
+.noor-home-lanes::after { top: 57%; }
+
+.noor-home-stop {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  height: 100%;
+  min-width: 0;
+  padding: .1rem .16rem .3rem;
+  border-radius: 1.25rem;
+  text-align: center;
+}
+.noor-home-planet {
+  position: relative;
+  display: block;
+  width: min(100%, clamp(5rem, 18vw, 10rem));
+  transition: transform 260ms var(--ease-bounce);
+}
+.noor-home-star {
+  position: absolute;
+  inset: 14% 11% auto auto;
+  color: #774da9;
+  pointer-events: none;
+}
+.noor-home-stop:is(:hover, :focus-visible) .noor-home-planet { transform: translateY(-4px) scale(1.07); }
+.noor-home-stop:is(:hover, :focus-visible) .noor-home-label { color: #57369b; background: #f3e9ff; }
+.noor-home-stop:focus-visible { outline-color: #6641a9; }
+.noor-home-label {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: .35rem clamp(.38rem, 1.6vw, .9rem);
+  border: 1px solid #d7c5e9;
+  border-radius: .9rem;
+  background: #fbf6ff;
+  color: var(--color-navy-deep);
+  font-size: clamp(.83rem, 2vw, 1.19rem);
+  font-weight: 800;
+  line-height: 1.28;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noor-home-stop:is(:hover, :focus-visible) .noor-home-planet { transform: none; }
+}

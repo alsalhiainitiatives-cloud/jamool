@@ -69,6 +69,31 @@ const drawings = {
     <path d="m24 18-5-8m18 8 5-8" fill="none" />
     <Star x={53} y={11} />
   </>,
+  heroStory: <>
+    <path d="M12 24q11-5 20 2 9-7 20-2l3 24q-13-3-23 4-10-7-23-4Z" fill="#ea9d66" />
+    <path d="M13 20q12-4 19 3 7-7 19-3l2 23q-13-2-21 5-8-7-21-5Z" fill={cream} />
+    <path d="M32 25v22m6-10 8-2m-8 6 6-2" fill="none" />
+    <path d="M18 11l7 4 4-8 5 7 8-5-3 14H21Z" fill="#ffcf66" />
+    <circle cx="21" cy="33" r="3.7" fill="#f79da8" />
+    <Star x={51} y={11} fill="#f6b7bf" />
+  </>,
+  imagination: <>
+    <path d="M12 31q7-4 17 1l4 19q-8-5-20-3Z" fill="#9ed8e9" />
+    <path d="M29 32q9-7 21-3l-1 18q-9-3-16 4Z" fill="#b2e4d6" />
+    <path d="M17 37q5-1 9 1m-9 4q5-1 10 1m10-4 7-2" fill="none" />
+    <path d="M32 8l3.4 9.3 10 2.2-8 6.2 1 10.3-8.4-5.7-9.5 4 2.9-9.8-6.7-7.7 10.3-.3Z" fill="#ffce69" />
+    <path d="m27 22 1 .5m5-1 1 .5m-7 4q3 3 6 0" strokeWidth="1.6" />
+    <Star x={48} y={10} fill="#adccfa" />
+    <Star x={11} y={16} fill="#f5acb7" />
+  </>,
+  storyFilm: <>
+    <path d="M11 26h42v21q0 5-5 5H15q-4 0-4-5Z" fill="#b8a4ef" />
+    <path d="m11 26-3-9L47 7l5 9Z" fill="#ffb3be" />
+    <path d="m15 15 8 8m5-11 8 7m5-11 8 8" stroke="#fff2d9" strokeWidth="3" />
+    <path d="m14 32 36 0M8 17l39-10 5 9-41 10Z" fill="none" />
+    <path d="m27 35 12 6-12 6Z" fill="#fff2d9" />
+    <Star x={55} y={9} />
+  </>,
   audio: <>
     <path d="M11 36c0-16 9-24 21-24s22 8 22 24" strokeWidth="8" fill="none" />
     <path d="M11 36c0-16 9-24 21-24s22 8 22 24" stroke="#8bcdf2" strokeWidth="4" fill="none" />
