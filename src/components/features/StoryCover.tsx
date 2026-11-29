@@ -7,6 +7,14 @@ import { cn } from "@/lib/cn";
 
 /** Book-cover composition built from brand colours and the story's hero. */
 export function StoryCover({ story, className, priority }: { story: Story; className?: string; priority?: boolean }) {
+  const painting = story.cover.image;
+  if (painting) {
+    return (
+      <div className={cn("relative overflow-hidden", className)}>
+        <Image {...painting} fill preload={priority} sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
+      </div>
+    );
+  }
   if (story.cover.scene === "oasis") {
     const img = illustrations.oasisScene;
     return (

@@ -97,12 +97,13 @@ html:has(.jamool-home) body { transition: none; }
 .jamool-cover-copy h2 {
   margin: .55rem 0 .83rem;
   color: var(--home-ink);
-  font-size: clamp(3.15rem, 5.7vw, 6.3rem);
+  font-size: clamp(2.55rem, 4.95vw, 5.6rem);
   font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -.035em;
+  line-height: 1.25;
+  letter-spacing: normal;
 }
-.jamool-cover-copy h2 span { display: block; color: var(--cover-ink); }
+.jamool-cover-copy h2 span { display: block; }
+.jamool-cover-copy h2 span + span { margin-block-start: .045em; color: var(--cover-ink); }
 .jamool-cover-description { max-width: 27ch; margin: 0 0 1.3rem; color: #51456a; font-size: clamp(1.02rem, 1.65vw, 1.35rem); line-height: 1.55; }
 
 .jamool-hero-action {
@@ -140,7 +141,7 @@ html:has(.jamool-home) body { transition: none; }
   font-size: clamp(2rem, 4.55vw, 4.85rem);
   font-weight: 900;
   line-height: 1.14;
-  letter-spacing: -.029em;
+  letter-spacing: normal;
 }
 .jamool-opening-motion {
   flex: none;
@@ -162,6 +163,7 @@ html:has(.jamool-home) body { transition: none; }
 .jamool-hero-worlds button {
   display: grid;
   justify-items: center;
+  min-width: 40px;
   gap: .3rem;
   color: var(--home-ink);
   font-size: clamp(.76rem, 1.5vw, 1.03rem);
@@ -171,7 +173,7 @@ html:has(.jamool-home) body { transition: none; }
 .jamool-hero-avatar {
   display: block;
   position: relative;
-  width: clamp(45px, 6vw, 78px);
+  width: clamp(42px, 5.25vw, 69px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid #fffcf0;
@@ -323,7 +325,7 @@ html:has(.jamool-home) body { transition: none; }
   .jamool-opening-portrait { width: min(100%, 32rem); height: clamp(13rem, 61vw, 24rem); }
   .jamool-hero-navigation { margin-top: .7rem; }
   .jamool-hero-worlds { gap: clamp(.2rem, 1.35vw, .65rem); }
-  .jamool-hero-avatar { width: clamp(35px, 10.2vw, 61px); }
+  .jamool-hero-avatar { width: clamp(33px, 9.4vw, 55px); }
   .jamool-hero-avatar-label { font-size: clamp(.625rem, 2.45vw, .78rem); }
   .jamool-hero-play { height: 15px; width: 15px; }
   .jamool-hero-play svg { height: 10px; width: 10px; }

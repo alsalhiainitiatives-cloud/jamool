@@ -54,7 +54,7 @@ const storyItems: LibraryItem[] = stories.map((s) => ({
   title: s.title,
   badge: `${ar(s.minutes)} د`,
   hero: s.hero,
-  thumb: palette[s.hero],
+  thumb: s.cover.image ? { src: s.cover.image.src } : palette[s.hero],
   href: `/stories/${s.slug}`,
 }));
 
@@ -64,7 +64,7 @@ const audioItems: LibraryItem[] = stories.map((s) => ({
   title: s.title,
   badge: `${ar(s.minutes)} د`,
   hero: s.hero,
-  thumb: palette[s.hero],
+  thumb: s.cover.image ? { src: s.cover.image.src } : palette[s.hero],
   href: `/stories/listen/${s.slug}`,
   story: s.slug,
   pages: s.pages,
@@ -129,6 +129,8 @@ export const library: LibraryItem[] = [
   storyItems[4],
   audioItems[3],
   audioItems[4],
+  ...storyItems.slice(5),
+  ...audioItems.slice(5),
 ];
 
 export const itemById = (id: string) => library.find((it) => it.id === id);

@@ -6,31 +6,31 @@ import { Glyph } from "@/components/ui/Glyph";
 import type { World } from "@/data/worlds";
 import { illustrations, type CharacterId } from "@/lib/brand-assets";
 
-const stories: Record<CharacterId, { headline: string; accent: string; description: string; action: string }> = {
+const worldIntros: Record<CharacterId, { headline: string; accent: string; description: string; action: string }> = {
   jamool: {
-    headline: "افتح كتابًا،", accent: "تبدأ المغامرة",
-    description: "اقرأ مع جمّول، أو استمع إلى حكاية تأخذك بعيدًا بخيالك.",
-    action: "افتح مكتبة الحكايات",
+    headline: "حكاياتٌ تقرؤها", accent: "وعوالم تكتشفها",
+    description: "تصفّح القصص المصوّرة، واستمع إلى حكاية، وشاهد لحظات من عالم جمّول.",
+    action: "تصفّح عالم جمّول",
   },
   thaloob: {
-    headline: "لغزٌ وراء لغز،", accent: "أين الكنز؟",
-    description: "اتبع الخريطة مع ثعلوب، واختبر ذكاءك في الألعاب والتحديات.",
-    action: "ابدأ التحدّي",
+    headline: "العب وفكّر", accent: "وتحدَّ نفسك",
+    description: "اكتشف الألعاب والألغاز، وجرّب التحديات الثقافية، وتصفّح مسابقات الجمعية في عالم ثعلوب.",
+    action: "استكشف عالم ثعلوب",
   },
   zizou: {
-    headline: "تخيّل حكايةً،", accent: "وكن بطلها",
-    description: "ابتكر مع زيزو حكاية بصوت راوٍ ورسوم تختارها، أو حوّلها إلى فيلم.",
+    headline: "من فكرة صغيرة", accent: "إلى حكاية كاملة",
+    description: "ابتكر قصة مصوّرة، أو كن بطل حكاية من المكتبة، أو حوّل خيالك إلى فيلم.",
     action: "ادخل استوديو زيزو",
   },
   noor: {
-    headline: "مع نور،", accent: "لكل حرفٍ مدار",
-    description: "ردّد الآيات واكتشف الحروف والأعداد في رحلة بين المجرّات.",
-    action: "اكتشف مجرّات نور",
+    headline: "استمع وتعلّم", accent: "مع نور",
+    description: "استمع إلى قصار السور وردّدها، وتعرّف على الحروف والأعداد خطوة بخطوة.",
+    action: "اكتشف عالم نور",
   },
   maha: {
-    headline: "ريشةٌ في يدك،", accent: "وعالم من الألوان",
-    description: "ارسم ولوّن مع مها، وازرع القيم في حديقتها.",
-    action: "ارسم مع مها",
+    headline: "ارسم ولوّن", accent: "وازرع القيم",
+    description: "جرّب الرسم والتلوين في مرسم مها، واكتشف القيم وأنشطتها في حديقتها.",
+    action: "استكشف عالم مها",
   },
 };
 
@@ -44,7 +44,7 @@ export function HeroAction({ href, children }: { href: string; children: string 
 }
 
 export function HeroBanner({ world }: { world: World }) {
-  const story = stories[world.hero];
+  const story = worldIntros[world.hero];
   return (
     <article
       id="home-hero-cover"
@@ -64,7 +64,7 @@ export function HeroBanner({ world }: { world: World }) {
       </div>
       <div className="jamool-cover-copy">
         <p className="jamool-cover-world"><Glyph name="sparkle" size={14} /> عالم {world.name}</p>
-        <h2 id="home-hero-title">{story.headline} <span>{story.accent}</span></h2>
+        <h2 id="home-hero-title"><span>{story.headline}</span> <span>{story.accent}</span></h2>
         <p className="jamool-cover-description">{story.description}</p>
         <HeroAction href={world.href}>{story.action}</HeroAction>
       </div>

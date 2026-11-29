@@ -1,16 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import { Sparkle } from "@/components/brand/Decor";
+import { Icon } from "@/components/jamool/icons";
 import { Planet } from "@/components/surahs/Planet";
 import { Glyph } from "@/components/ui/Glyph";
+import { games } from "@/data/games";
 import { noorGalaxyById } from "@/data/noor";
+import { pictureStories } from "@/data/stories";
 import { worldByHero, type World, type WorldItem } from "@/data/worlds";
+import { sectionIcons } from "@/lib/brand-assets";
 import { cn } from "@/lib/cn";
-import { Burst, Tilt, enter, useInView } from "./fx";
+import { Burst, enter, useInView } from "./fx";
 import { SceneTile } from "./SceneTile";
+import "./Worlds.css";
 
 /* ================================================================== */
 /* Shared bits                                                         */
@@ -49,146 +55,111 @@ function Shell({ world, children, className }: { world: World; children: ReactNo
   );
 }
 
-/* ================================================================== */
-/* 1. Jamool: a bookshelf. Books lean on the shelf; pointing at one     */
-/*    pulls it out, turns it to face you and lets its pages flutter.    */
-/* ================================================================== */
+type ShelfEntry = {
+  title: string;
+  href: string;
+  excerpt: string;
+  color: string;
+  photo?: string;
+};
+
+const shelf: ShelfEntry[] = [
+  ...pictureStories.map((story) => ({
+    title: story.title,
+    href: `/stories/${story.slug}`,
+    excerpt: story.summary,
+    color: story.cover.sky,
+    photo: story.cover.image.src,
+  })),
+  {
+    title: "عالم جمّول",
+    href: worldByHero.jamool.href,
+    excerpt: "تصفّح مكتبة القصص، والحكايات المسموعة، والفيديو والصور.",
+    color: "#40327b",
+  },
+];
 
 export function JamoolShelf() {
-  const w = worldByHero.jamool;
+  const world = worldByHero.jamool;
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
-    <Shell world={w}>
-      {/* pages drifting up like a story escaping the shelf */}
-      {[12, 28, 46, 64, 82].map((x, i) => (
-        <span key={x} aria-hidden className="absolute bottom-10 h-7 w-5 rounded-sm bg-[#FFF6E6] shadow-sm motion-reduce:hidden" style={{ left: `${x}%`, animation: `drift-up ${9 + i}s linear ${i * 1.7}s infinite` }} />
-      ))}
+    <Shell world={world}>
       <div ref={ref} className="container-page relative">
-        <Title world={w} seen={seen} />
-
-        <div className="relative mx-auto mt-14 grid max-w-6xl items-end gap-6 lg:grid-cols-[1fr_23rem]">
-          {/* the shelf */}
-          <div className="relative">
-            <ul className="relative z-10 flex items-end justify-center gap-2 overflow-x-auto px-4 pb-0 pt-16 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
-              {w.items.map((item, i) => (
-                <li key={item.title} className={cn(enter(seen, i, "-translate-y-40 rotate-6").className, "shrink-0")} style={enter(seen, i).style}>
-                  <Link href={item.href} aria-label={item.title} className="group relative block outline-none" style={{ perspective: "900px" }}>
-                    <Burst />
-                    <div
-                      className="relative h-[13.5rem] w-[9.5rem] origin-bottom transition-transform duration-500 ease-[var(--ease-bounce)] [transform-style:preserve-3d] [transform:var(--b)] group-hover:[transform:translateY(-1.5rem)_scale(1.06)] group-focus-visible:[transform:translateY(-1.5rem)_scale(1.06)] sm:h-[16rem] sm:w-[11rem]"
-                      style={{ ["--b" as string]: `rotateY(-24deg) rotateZ(${i % 2 ? 2 : -2}deg)` }}
-                    >
-                      {/* page block on the left, spine on the right */}
-                      <span aria-hidden className="absolute inset-y-[3%] -left-2 w-3 rounded-l-sm bg-[repeating-linear-gradient(90deg,#FFF6E6_0_2px,#E3D3B4_2px_3px)]" />
-                      <div className="relative size-full overflow-hidden rounded-[0.6rem_1rem_1rem_0.6rem] shadow-[0_18px_28px_-12px_rgb(0_0_0/0.6)] ring-1 ring-black/10">
-                        <Art art={item.art} />
-                        <span aria-hidden className="absolute inset-y-0 right-0 w-[9%] bg-[linear-gradient(90deg,rgb(0_0_0/0.25),rgb(255_255_255/0.25),rgb(0_0_0/0.3))]" />
-                        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,rgb(255_255_255/0.35)_0%,transparent_35%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                      </div>
-                      {/* a page lifting as the book opens */}
-                      <span aria-hidden className="absolute inset-y-[4%] left-0 w-[92%] origin-left rounded-r-md bg-[#FFF8EC] opacity-0 shadow-md transition-all duration-700 [transform:rotateY(0deg)] group-hover:opacity-100 group-hover:[transform:rotateY(-55deg)]" />
-                    </div>
-                    {/* title ribbon on hover */}
-                    <span className="absolute -top-12 left-1/2 w-max max-w-[12rem] -translate-x-1/2 translate-y-2 scale-90 rounded-full bg-white px-4 py-1.5 text-center font-display text-sm font-bold text-navy opacity-0 shadow-soft transition-all duration-300 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100">
-                      {item.title}
+        <Title world={world} seen={seen} />
+        <div className="jamool-books-layout">
+          <ul className="jamool-books" aria-label="كتب مختارة من عالم جمّول">
+            {shelf.map((entry) => (
+              <li key={entry.href}>
+                <Link href={entry.href} aria-label={entry.title} className="jamool-shelf-book" style={{ "--book-color": entry.color } as CSSProperties}>
+                  <span className="jamool-shelf-preview" aria-hidden="true">
+                    <span className="jamool-shelf-preview-caption">{entry.photo ? "عن الحكاية" : "مكتبة جمّول"}</span>
+                    <strong>{entry.title}</strong>
+                    <span className="jamool-shelf-excerpt">{entry.excerpt}</span>
+                    <span className="jamool-shelf-cta">{entry.photo ? "اقرأ القصة" : "ادخل العالم"} <Glyph name="forward" size={15} /></span>
+                  </span>
+                  <span className="jamool-shelf-hinge" aria-hidden="true">
+                    <span className="jamool-shelf-front">
+                      {entry.photo ? (
+                        <Image src={entry.photo} fill alt="" sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 190px" />
+                      ) : (
+                        <span className="jamool-shelf-emblem"><Icon name="book" size={56} /></span>
+                      )}
+                      <strong>{entry.title}</strong>
                     </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {/* the wooden shelf */}
-            <div aria-hidden className="relative -mt-1 h-6 rounded-md bg-[linear-gradient(#B8804A,#8A5A2B)] shadow-[0_14px_22px_-10px_rgb(0_0_0/0.6)]">
-              <span className="absolute inset-x-0 top-0 h-1.5 rounded-t-md bg-[#D59C60]" />
-              <span className="absolute -bottom-10 left-[8%] h-10 w-3 rounded-b bg-[#7A4C22]" />
-              <span className="absolute -bottom-10 right-[8%] h-10 w-3 rounded-b bg-[#7A4C22]" />
-            </div>
-          </div>
-
-          {/* Jamool leaning on the shelf, waving */}
-          <div className={cn("relative hidden justify-center transition-all duration-1000 ease-[var(--ease-bounce)] lg:flex", seen ? "translate-x-0 opacity-100" : "translate-x-20 opacity-0")}>
-            <span aria-hidden className="absolute bottom-0 h-8 w-40 rounded-[50%] bg-black/25 blur-md" />
-            <Character id="jamool" decorative sizes="260px" className="relative !h-[28rem] !w-auto origin-bottom animate-[sway_4s_ease-in-out_infinite]" />
-          </div>
+                    <span className="jamool-shelf-endpaper"><Glyph name="sparkle" size={20} /></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Character id="jamool" decorative sizes="210px" className="jamool-books-guide" />
         </div>
       </div>
     </Shell>
   );
 }
 
-/* ================================================================== */
-/* 2. Thaloob: a fanned hand of game cards. Each card lifts out of the  */
-/*    hand, straightens and tilts toward your pointer.                  */
-/* ================================================================== */
-
-const suit = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="size-5">
-    <path d="M10 4h4v3a2 2 0 1 0 0 4v-1h4v4h-3a2 2 0 1 0-4 0v3H7v-4H4v-4h3a2 2 0 1 1 3 0z" />
-  </svg>
-);
+const thaloobCards = [
+  { title: "مكتبة الألعاب", href: "/games", description: "ألعاب تعليمية وألغاز وتحديات مع الأصدقاء.", image: "/assets/thaloob/icons/all.webp", tone: "#e5dbfa", illustration: true },
+  { title: "التحديات الثقافية", href: "/competitions#culture", description: "اختبر معلوماتك عن وطننا وطبيعته.", image: "/assets/scenes/jamool.webp", tone: "#daece5" },
+  { title: "مسابقات الجمعية", href: "/competitions#creative", description: "تابع المسابقات الرسمية وإعلانات المشاركة.", image: sectionIcons.competitions.src, tone: "#ffe8ba", illustration: true },
+  ...games.filter((game) => game.slug === "treasure" || game.slug === "math-tug").map((game) => ({
+    title: game.slug === "treasure" ? "سر الكنز المفقود" : game.title,
+    href: game.href!,
+    description: game.slug === "treasure" ? "اتبع الخريطة وحُلّ ألغاز الواحة." : "اسحب الحبل بإجاباتك الحسابية.",
+    image: game.cover!,
+    tone: game.slug === "treasure" ? "#ffdec4" : "#dbe9ff",
+    illustration: false,
+  })),
+];
 
 export function ThaloobCards() {
-  const w = worldByHero.thaloob;
+  const world = worldByHero.thaloob;
   const [ref, seen] = useInView<HTMLDivElement>();
-  const n = w.items.length;
   return (
-    <Shell world={w}>
-      {/* confetti of puzzle pieces */}
-      {[[6, 18, 18], [92, 26, -24], [14, 78, 30], [86, 72, -12], [50, 8, 8]].map(([x, y, r], i) => (
-        <span key={i} aria-hidden className="absolute text-[#b6351c]/15 animate-[hover-float_6s_ease-in-out_infinite]" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, animationDelay: `${i * 0.8}s` }}>
-          <svg viewBox="0 0 24 24" fill="currentColor" className="size-14">
-            <path d="M10 4h4v3a2 2 0 1 0 0 4v-1h4v4h-3a2 2 0 1 0-4 0v3H7v-4H4v-4h3a2 2 0 1 1 3 0z" />
-          </svg>
-        </span>
-      ))}
+    <Shell world={world}>
       <div ref={ref} className="container-page relative">
-        <Title world={w} seen={seen} />
-
-        <div className="relative mx-auto mt-10 flex max-w-6xl flex-col items-center lg:flex-row-reverse lg:items-end lg:justify-center lg:gap-4">
-          {/* Thaloob, arms crossed, sizing you up */}
-          <div className={cn("relative z-0 -mb-6 transition-all duration-1000 ease-[var(--ease-bounce)] lg:mb-0", seen ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0")}>
-            <Character id="thaloob" decorative sizes="240px" className="!h-56 !w-auto lg:!h-[27rem]" />
-          </div>
-
-          {/* the hand of cards */}
-          <ul className="relative flex h-[15rem] w-full max-w-4xl items-end justify-center [--fan:2.6rem] sm:h-[23rem] sm:[--fan:7.5rem] lg:[--fan:9.5rem]">
-            {w.items.map((item, i) => {
-              const mid = (n - 1) / 2;
-              const rot = (i - mid) * 7;
-              const lift = Math.abs(i - mid) ** 2 * 9;
-              return (
-                <li
-                  key={item.title}
-                  className="absolute bottom-0 origin-[50%_120%] transition-[transform,opacity] duration-[900ms] ease-[var(--ease-bounce)] hover:z-20 focus-within:z-20"
-                  style={{
-                    transform: seen ? `translateX(calc(${(mid - i)} * var(--fan))) rotate(${-rot}deg) translateY(${lift}px)` : "translateX(0) rotate(0) translateY(60%)",
-                    opacity: seen ? 1 : 0,
-                    transitionDelay: `${i * 90}ms`,
-                  }}
-                >
-                  <Link href={item.href} aria-label={item.title} className="group block">
-                    <div className="transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:-translate-y-16 group-hover:scale-110 group-focus-visible:-translate-y-16" style={{ ["--r" as string]: `${rot}deg` }}>
-                      <Tilt className="rounded-[1.4rem]" max={18}>
-                        <Burst />
-                        <div className="relative w-[7.5rem] overflow-hidden rounded-[1.4rem] bg-white p-1.5 sm:p-2 shadow-[0_20px_34px_-14px_rgb(0_0_0/0.65)] ring-1 ring-black/5 sm:w-[12rem]">
-                          <div className="relative aspect-[3/4] overflow-hidden rounded-[1rem]">
-                            <Art art={item.art} />
-                            <span aria-hidden className="absolute start-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-[#F0563A]">
-                              {suit}
-                            </span>
-                            <span aria-hidden className="absolute bottom-2 end-2 grid size-8 rotate-180 place-items-center rounded-full bg-white/90 text-[#F0563A]">
-                              {suit}
-                            </span>
-                          </div>
-                          <p className="truncate px-1 pt-2 text-center font-display text-base font-bold text-navy sm:text-lg">{item.title}</p>
-                        </div>
-                      </Tilt>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+        <Title world={world} seen={seen} />
+        <div className="jamool-thaloob-layout">
+          <ul className="jamool-thaloob-cards" aria-label="الألعاب والتحديات والمسابقات">
+            {thaloobCards.map((card) => (
+              <li key={card.href}>
+                <Link href={card.href} className="jamool-thaloob-card" style={{ "--card-tone": card.tone } as CSSProperties}>
+                  <div className="jamool-thaloob-card-art" data-illustration={card.illustration ? "true" : undefined}>
+                    <Image src={card.image} alt="" fill sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 190px" />
+                  </div>
+                  <div className="jamool-thaloob-card-copy">
+                    <strong>{card.title}</strong>
+                    <p>{card.description}</p>
+                    <Glyph name="forward" size={17} />
+                  </div>
+                </Link>
+              </li>
+            ))}
           </ul>
+          <Character id="thaloob" decorative sizes="210px" className="jamool-thaloob-guide" />
         </div>
+        <Link href={world.href} className="jamool-thaloob-all">استكشف عالم ثعلوب <Glyph name="forward" size={18} /></Link>
       </div>
     </Shell>
   );

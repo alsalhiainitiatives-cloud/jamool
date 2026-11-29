@@ -1,3 +1,4 @@
+import { StoryCover } from "@/components/features/StoryCover";
 import { Character } from "@/components/brand/Character";
 import type { Story } from "@/data/stories";
 import type { CharacterId } from "@/lib/brand-assets";
@@ -71,6 +72,8 @@ function bubbleFor(story: Story, text: string): { who: CharacterId; line: string
 }
 
 export function StoryScene({ story, text, index, className }: { story: Story; text: string; index: number; className?: string }) {
+  if (story.cover.image) return <StoryCover story={story} className={cn("size-full", className)} />;
+
   const sky = skyFor(story, text);
   const cast = whoIsOnPage(story, text);
   const bubble = bubbleFor(story, text);

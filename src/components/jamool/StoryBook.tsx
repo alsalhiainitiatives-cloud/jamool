@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
+import { StoryCover } from "@/components/features/StoryCover";
 import { lookup, storyGames, type GameRound, type WordInfo } from "@/data/story-extras";
 import type { Story } from "@/data/stories";
 import { worldByHero } from "@/data/worlds";
@@ -114,9 +116,13 @@ export function StoryBook({ story, game: gameData = storyGames[story.slug], home
         </span>
         <h1 className="text-[9cqw] font-extrabold leading-tight text-[#2a1d0c]">{story.title}</h1>
         <span aria-hidden className="h-[0.6cqw] w-[24cqw] rounded-full" style={{ background: world.color }} />
-        <div className="h-[46cqh]">
-          <Character id={story.hero} decorative sizes="360px" className="!h-full !w-auto" />
-        </div>
+        {story.cover.image ? (
+          <StoryCover story={story} className="h-[46cqh] w-full rounded-[3cqw]" />
+        ) : (
+          <div className="h-[46cqh]">
+            <Character id={story.hero} decorative sizes="360px" className="!h-full !w-auto" />
+          </div>
+        )}
       </div>
     </Paper>
   );
@@ -138,9 +144,13 @@ export function StoryBook({ story, game: gameData = storyGames[story.slug], home
     <div className="@container relative size-full overflow-hidden" style={{ background: `radial-gradient(90% 80% at 50% 45%, ${world.light} 0%, ${world.color} 100%)` }}>
       <div className="flex h-full flex-col items-center justify-center gap-[3cqw] p-[8cqw] text-center">
         <p className="text-[12cqw] font-extrabold text-white [text-shadow:0_1cqw_0_rgb(0_0_0/0.15)]">النهاية</p>
-        <div className="h-[42cqh]">
-          <Character id={story.hero} decorative sizes="360px" className="!h-full !w-auto animate-[bob_1.6s_ease-in-out_infinite]" />
-        </div>
+        {story.cover.image ? (
+          <StoryCover story={story} className="h-[42cqh] w-full rounded-[3cqw]" />
+        ) : (
+          <div className="h-[42cqh]">
+            <Character id={story.hero} decorative sizes="360px" className="!h-full !w-auto animate-[bob_1.6s_ease-in-out_infinite]" />
+          </div>
+        )}
         <p className="rounded-[3cqw] bg-white/90 px-[5cqw] py-[3cqw] text-[4.6cqw] font-extrabold leading-relaxed text-[#2a1d0c]">💛 {story.lesson}</p>
       </div>
     </div>
@@ -155,19 +165,19 @@ export function StoryBook({ story, game: gameData = storyGames[story.slug], home
             </span>
           </p>
         ) : null}
-        <button
+        {gameData && <button
           type="button"
           onClick={() => setGame(true)}
           className="group flex flex-col items-center gap-[2cqw]"
-          aria-label={gameData?.title ?? "هيا نلعب"}
+          aria-label={gameData.title}
         >
           <span className="grid size-[30cqw] place-items-center rounded-full border-[1cqw] border-[#26213f] bg-[#FFD866] shadow-[0_1.6cqw_0_#26213f] transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:scale-105 group-active:translate-y-[1cqw]">
             <span className="animate-[wiggle_1.6s_ease-in-out_infinite]">
               <Icon name="game" size={96} />
             </span>
           </span>
-          <span className="text-[6cqw] font-extrabold text-[#2a1d0c]">{gameData?.title ?? "هيا نلعب"}</span>
-        </button>
+          <span className="text-[6cqw] font-extrabold text-[#2a1d0c]">{gameData.title}</span>
+        </button>}
         <button type="button" onClick={() => flipTo(0)} aria-label="من البداية" className="grid size-[13cqw] place-items-center rounded-full bg-[#F4EEE3] text-[#6b5536] transition-transform hover:scale-110">
           <Icon name="replay" size={30} />
         </button>
@@ -614,12 +624,16 @@ function ClosedBook({ story, resume, onOpen }: { story: Story; resume: number | 
       <button type="button" onClick={() => onOpen(resume ?? 0)} aria-label={resume ? "أكمل القصة" : "افتح الكتاب"} className="group relative aspect-[3/4] w-[min(78vw,calc((var(--stage)-11rem)*0.75),30rem)] animate-pop [perspective:1600px]">
         <span aria-hidden className="absolute inset-y-[1.5%] -left-[2.5%] w-[6%] rounded-l-md bg-[repeating-linear-gradient(90deg,#efe6d4_0_2px,#d8ccb3_2px_3px)]" />
         <span className="absolute inset-0 origin-right overflow-hidden rounded-[0.6rem_1.4rem_1.4rem_0.6rem] shadow-[0_40px_60px_-20px_rgb(0_0_0/0.7)] transition-transform duration-500 group-hover:[transform:rotateY(-16deg)]" style={{ background: `radial-gradient(100% 80% at 50% 30%, ${world.light} 0%, ${world.color} 55%, ${world.deep} 100%)` }}>
+          {story.cover.image && <Image {...story.cover.image} fill preload sizes="(max-width: 600px) 78vw, 480px" className="object-cover" />}
+          {story.cover.image && <span aria-hidden className="absolute inset-0 bg-linear-to-b from-black/70 via-transparent to-transparent" />}
           <span aria-hidden className="absolute inset-y-0 right-0 w-[7%] bg-[linear-gradient(90deg,rgb(0_0_0/0.25),rgb(255_255_255/0.15),rgb(0_0_0/0.2))]" />
           <span aria-hidden className="absolute inset-[5%] rounded-[1rem] ring-2 ring-[#FFE7A3]/70" />
           <span className="absolute inset-x-[18%] top-[8%] text-center text-[clamp(1.6rem,4.4vw,2.6rem)] font-extrabold leading-tight text-white [text-shadow:0_3px_0_rgb(0_0_0/0.2)]">{story.title}</span>
-          <span className="absolute inset-x-0 bottom-[8%] top-[38%] flex justify-center">
-            <Character id={story.hero} decorative priority sizes="420px" className="!h-full !w-auto drop-shadow-[0_14px_14px_rgb(0_0_0/0.3)]" />
-          </span>
+          {!story.cover.image && (
+            <span className="absolute inset-x-0 bottom-[8%] top-[38%] flex justify-center">
+              <Character id={story.hero} decorative priority sizes="420px" className="!h-full !w-auto drop-shadow-[0_14px_14px_rgb(0_0_0/0.3)]" />
+            </span>
+          )}
         </span>
         {/* the bookmark sticking out where the child stopped */}
         {resume ? (
