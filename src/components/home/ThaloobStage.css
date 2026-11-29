@@ -1,6 +1,12 @@
 /* Thaloob's corner on the home page: his toy train standing on a piece of
    track, floating on the page like Jamool's shelf and Maha's photos.
    Every unit (engine and carriages) is the door to its own world. */
+.th-layout { display: grid; align-items: end; width: min(100%, 81rem); margin-inline: auto; }
+.th-guide { display: none; }
+@media (min-width: 1070px) {
+  .th-layout { grid-template-columns: minmax(0, 1fr) minmax(10rem, 17%); gap: clamp(0.5rem, 2vw, 1.8rem); }
+  .th-guide { display: block; width: 100%; height: auto; max-height: 23rem; object-fit: contain; object-position: bottom; margin-bottom: 4.6rem; filter: drop-shadow(0 14px 12px rgb(52 33 78 / 0.18)); }
+}
 .th-scroll { position: relative; margin-top: clamp(0.5rem, 2vw, 1.5rem); direction: ltr; }
 .th-yard {
   --H: 14.6cqw;

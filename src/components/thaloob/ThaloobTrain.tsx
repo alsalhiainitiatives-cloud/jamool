@@ -46,7 +46,7 @@ const cars: Car[] = [
   },
   {
     id: "culture",
-    title: "المسابقات الثقافية والوطنية",
+    title: "المسابقات الثقافية",
     phrase: "تحدَّ معرفتك",
     href: "/competitions#culture",
     img: "/assets/thaloob/train/car-culture.webp",

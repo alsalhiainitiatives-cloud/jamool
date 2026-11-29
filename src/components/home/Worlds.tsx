@@ -238,7 +238,7 @@ const thaloobTrain = [
     engine: false,
   },
   {
-    title: "المسابقات الثقافية والوطنية",
+    title: "المسابقات الثقافية",
     caption: "العربة الثالثة",
     excerpt: "تحدَّ معرفتك بوطنك وثقافتك.",
     href: "/competitions#culture",
@@ -265,74 +265,82 @@ export function ThaloobCards() {
         className={cn("container-page relative", seen && "th-seen")}
       >
         <Title world={world} seen={seen} />
-        <div className="th-scroll">
-          <div className="th-yard">
-            <ul className="th-train" aria-label="قطار ثعلوب: محطات عالمه">
-              {thaloobTrain.map((u, k) => (
-                <li
-                  key={u.href}
-                  className={cn("th-unit", u.engine && "is-engine")}
-                  style={
-                    {
-                      "--tone": u.tone,
-                      "--k": k,
-                      "--ar": u.w / u.h,
-                    } as CSSProperties
-                  }
-                >
-                  <Link
-                    href={u.href}
-                    className="th-link"
-                    aria-label={`${u.title}: ${u.excerpt}`}
+        <div className="th-layout">
+          <div className="th-scroll">
+            <div className="th-yard">
+              <ul className="th-train" aria-label="قطار ثعلوب: محطات عالمه">
+                {thaloobTrain.map((u, k) => (
+                  <li
+                    key={u.href}
+                    className={cn("th-unit", u.engine && "is-engine")}
+                    style={
+                      {
+                        "--tone": u.tone,
+                        "--k": k,
+                        "--ar": u.w / u.h,
+                      } as CSSProperties
+                    }
                   >
-                    <span className="th-preview" aria-hidden="true" dir="rtl">
-                      <span className="th-preview-caption">{u.caption}</span>
-                      <strong>{u.title}</strong>
-                      <span className="th-preview-excerpt">{u.excerpt}</span>
-                      <span className="th-preview-cta">
-                        ادخل العالم <Glyph name="forward" size={15} />
-                      </span>
-                    </span>
-                    <span className="th-body">
-                      {u.engine ? (
-                        <span className="th-cab" aria-hidden="true">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- the approved character art */}
-                          <img
-                            src="/assets/characters/thaloob.webp"
-                            alt=""
-                            className="th-driver"
-                            loading="lazy"
-                          />
+                    <Link
+                      href={u.href}
+                      className="th-link"
+                      aria-label={`${u.title}: ${u.excerpt}`}
+                    >
+                      <span className="th-preview" aria-hidden="true" dir="rtl">
+                        <span className="th-preview-caption">{u.caption}</span>
+                        <strong>{u.title}</strong>
+                        <span className="th-preview-excerpt">{u.excerpt}</span>
+                        <span className="th-preview-cta">
+                          ادخل العالم <Glyph name="forward" size={15} />
                         </span>
-                      ) : null}
-                      {/* eslint-disable-next-line @next/next/no-img-element -- train art at fixed proportions */}
-                      <img
-                        src={u.img}
-                        alt=""
-                        className="th-img"
-                        loading="lazy"
-                        draggable={false}
-                      />
-                    </span>
-                    <span className="th-label" dir="rtl">
-                      <strong>{u.title}</strong>
-                      <span className="th-chip">
-                        <Glyph name="forward" size={14} />
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {/* eslint-disable-next-line @next/next/no-img-element -- the track the train stands on */}
-            <img
-              src="/assets/thaloob/train/track.webp"
-              alt=""
-              className="th-rails"
-              loading="lazy"
-              aria-hidden="true"
-            />
+                      <span className="th-body">
+                        {u.engine ? (
+                          <span className="th-cab" aria-hidden="true">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- the approved character art */}
+                            <img
+                              src="/assets/characters/thaloob.webp"
+                              alt=""
+                              className="th-driver"
+                              loading="lazy"
+                            />
+                          </span>
+                        ) : null}
+                        {/* eslint-disable-next-line @next/next/no-img-element -- train art at fixed proportions */}
+                        <img
+                          src={u.img}
+                          alt=""
+                          className="th-img"
+                          loading="lazy"
+                          draggable={false}
+                        />
+                      </span>
+                      <span className="th-label" dir="rtl">
+                        <strong>{u.title}</strong>
+                        <span className="th-chip">
+                          <Glyph name="forward" size={14} />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the track the train stands on */}
+              <img
+                src="/assets/thaloob/train/track.webp"
+                alt=""
+                className="th-rails"
+                loading="lazy"
+                aria-hidden="true"
+              />
+            </div>
           </div>
+          <Character
+            id="thaloob"
+            decorative
+            sizes="240px"
+            className="th-guide"
+          />
         </div>
       </div>
     </Shell>
