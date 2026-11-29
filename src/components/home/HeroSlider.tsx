@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import Image from "next/image";
+import { Character } from "@/components/brand/Character";
 import { Glyph } from "@/components/ui/Glyph";
 import { worlds } from "@/data/worlds";
-import { HeroBanner } from "./HeroBanner";
+import { illustrations } from "@/lib/brand-assets";
+import { FriendsPortrait, HeroAction, HeroBanner } from "./HeroBanner";
+import { HeroVideo } from "./HeroVideo";
 import "./HeroSlider.css";
 
+const slides = [
+  { kind: "motion", label: "افتتاحية الأصدقاء" },
+  { kind: "friends", label: "صورة الأصدقاء" },
+  ...worlds.map((world) => ({ kind: "world" as const, label: world.name, world })),
+] as const;
 const duration = 8_000;
-const count = worlds.length;
 
 export function HeroSlider() {
   const [index, setIndex] = useState(0);
@@ -16,13 +24,12 @@ export function HeroSlider() {
   const [onScreen, setOnScreen] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [filmOpen, setFilmOpen] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
   const section = useRef<HTMLElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const gesture = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
-  const world = worlds[index];
-  const playing = rotation && onScreen && tabVisible && !hovered && !filmOpen && !reducedMotion;
+  const slide = slides[index];
+  const rotating = rotation && onScreen && tabVisible && !hovered && !reducedMotion;
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,14 +52,14 @@ export function HeroSlider() {
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % count), duration);
+    if (!rotating) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % slides.length), duration);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [rotating]);
 
   function select(next: number) {
     setRotation(false);
-    setIndex((next + count) % count);
+    setIndex((next + slides.length) % slides.length);
   }
 
   function completeGesture(event: PointerEvent<HTMLElement>) {
@@ -60,10 +67,9 @@ export function HeroSlider() {
     gesture.current = null;
     if (!start || event.pointerType !== "touch") return;
     const dx = event.clientX - start.x;
-    if (Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.4) {
-      dragged.current = true;
-      select(index + (dx > 0 ? 1 : -1));
-    }
+    if (Math.abs(dx) < 54 || Math.abs(dx) <= Math.abs(event.clientY - start.y) * 1.4) return;
+    dragged.current = true;
+    select(index + (dx > 0 ? 1 : -1));
   }
 
   return (
@@ -103,57 +109,71 @@ export function HeroSlider() {
             dragged.current = false;
           }}
         >
-          <HeroBanner key={world.hero} world={world} />
+          {slide.kind === "world" ? (
+            <HeroBanner key={slide.label} world={slide.world} />
+          ) : (
+            <article id="home-hero-cover" className="jamool-opening" key={slide.kind} aria-labelledby="home-hero-title">
+              <h2 id="home-hero-title">{slide.kind === "motion" ? "عالمٌ صغير، ومغامراتٌ كبيرة" : "معًا تبدأ المغامرة"}</h2>
+              {slide.kind === "motion" ? (
+                <HeroVideo cream paused={motionPaused || !onScreen || !tabVisible} className="jamool-opening-motion" />
+              ) : (
+                <FriendsPortrait />
+              )}
+              <HeroAction href="/#sections">اختر عالمك</HeroAction>
+            </article>
+          )}
         </div>
         <div className="jamool-hero-navigation">
-          <nav aria-label="اختر عالمًا" className="jamool-hero-worlds">
-            {worlds.map((item, i) => (
+          <button className="jamool-hero-control" aria-label="الشريحة السابقة" type="button" onClick={() => select(index - 1)}>
+            <Glyph name="back" size={21} />
+          </button>
+          <nav aria-label="شرائح الهيرو" className="jamool-hero-worlds">
+            {slides.map((item, i) => (
               <button
-                key={item.hero}
+                key={item.label}
                 type="button"
+                aria-label={item.label}
                 aria-current={i === index ? "true" : undefined}
                 aria-controls="home-hero-cover"
                 onClick={() => select(i)}
-                style={{ "--tab-pastel": item.light } as CSSProperties}
+                style={{ "--tab-pastel": item.kind === "world" ? item.world.light : "#fff0bf" } as CSSProperties}
               >
-                {item.name}
+                <span className={`jamool-hero-avatar jamool-hero-avatar--${item.kind === "world" ? item.world.hero : item.kind}`}>
+                  {item.kind === "world" ? (
+                    <Character id={item.world.hero} decorative sizes="95px" />
+                  ) : (
+                    <>
+                      <Image {...illustrations.friendsGroup} alt="" sizes="95px" />
+                      {item.kind === "motion" && <span className="jamool-hero-play"><Glyph name="play" size={13} /></span>}
+                    </>
+                  )}
+                </span>
+                <span className="jamool-hero-avatar-label">{item.kind === "motion" ? "الافتتاحية" : item.kind === "friends" ? "الأصدقاء" : item.label}</span>
               </button>
             ))}
           </nav>
-          <div className="jamool-hero-controls">
-            <button className="jamool-hero-film" type="button" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
-              <Glyph name="play" size={17} /> فيديو الأصدقاء
+          <button className="jamool-hero-control" aria-label="الشريحة التالية" type="button" onClick={() => select(index + 1)}>
+            <Glyph name="forward" size={21} />
+          </button>
+        </div>
+        {!reducedMotion && (
+          <div className="jamool-hero-options">
+            {slide.kind === "motion" && (
+              <button className="jamool-hero-control" type="button" aria-label={motionPaused ? "تشغيل حركة الأصدقاء" : "إيقاف حركة الأصدقاء"} onClick={() => setMotionPaused((current) => !current)}>
+                <Glyph name={motionPaused ? "play" : "stop"} size={17} />
+              </button>
+            )}
+            <button
+              className="jamool-hero-control jamool-hero-rotate"
+              aria-label={rotation ? "إيقاف تبديل الأغلفة تلقائيًا" : "تبديل الأغلفة تلقائيًا"}
+              type="button"
+              onClick={() => setRotation((current) => !current)}
+            >
+              <Glyph name={rotation ? "stop" : "refresh"} size={17} />
             </button>
-            <div className="jamool-hero-arrows">
-              {!reducedMotion && (
-                <button
-                  className="jamool-hero-rotate"
-                  aria-label={rotation ? "إيقاف تبديل الأغلفة تلقائيًا" : "تبديل الأغلفة تلقائيًا"}
-                  title={rotation ? "إيقاف التبديل التلقائي" : "تشغيل التبديل التلقائي"}
-                  type="button"
-                  onClick={() => setRotation((current) => !current)}
-                >
-                  <Glyph name={rotation ? "stop" : "play"} size={16} />
-                </button>
-              )}
-              <button aria-label="الغلاف السابق" type="button" onClick={() => select(index - 1)}><Glyph name="back" size={20} /></button>
-              <button aria-label="الغلاف التالي" type="button" onClick={() => select(index + 1)}><Glyph name="forward" size={20} /></button>
-            </div>
           </div>
-        </div>
-      </div>
-      <dialog ref={dialog} className="jamool-hero-dialog" aria-labelledby="home-hero-film-title" onClose={() => setFilmOpen(false)} onKeyDown={(event) => event.stopPropagation()}>
-        <div className="jamool-hero-dialog-top">
-          <h2 id="home-hero-film-title">جمّول وأصدقاؤه</h2>
-          <button type="button" autoFocus aria-label="إغلاق الفيديو" onClick={() => dialog.current?.close()}><Glyph name="close" /></button>
-        </div>
-        {filmOpen && (
-          <video controls autoPlay playsInline poster="/assets/video/hero-friends-poster.webp" aria-label="جمّول يلوّح مع أصدقائه">
-            <source src="/assets/video/hero-friends.webm" type="video/webm" />
-            <source src="/assets/video/hero-friends.mp4" type="video/mp4" />
-          </video>
         )}
-      </dialog>
+      </div>
     </section>
   );
 }
