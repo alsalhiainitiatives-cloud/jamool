@@ -38,7 +38,7 @@ const cars: Car[] = [
     id: "creative",
     title: "المسابقات الإبداعية",
     phrase: "أطلق موهبتك",
-    href: "/competitions#creative",
+    href: "/competitions/creative",
     img: "/assets/thaloob/train/car-creative.webp",
     w: 738,
     h: 516,

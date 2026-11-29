@@ -15,6 +15,7 @@ export function PageHero({
   guide,
   greeting,
   back,
+  eyebrow,
   children,
 }: {
   section: SectionId;
@@ -23,6 +24,7 @@ export function PageHero({
   guide?: CharacterId;
   greeting?: string;
   back?: { href: string; label: string };
+  eyebrow?: string;
   children?: ReactNode;
 }) {
   const s = sectionById[section];
@@ -44,7 +46,7 @@ export function PageHero({
           <div className="flex items-center gap-4">
             <SectionIcon id={section} size={84} priority className="hidden sm:inline-block" />
             <div>
-              <p className="eyebrow">{s.tagline}</p>
+              <p className="eyebrow">{eyebrow ?? s.tagline}</p>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl">{title ?? s.name}</h1>
             </div>
           </div>

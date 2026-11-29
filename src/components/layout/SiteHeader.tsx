@@ -71,7 +71,7 @@ export function SiteHeader() {
             <span className={cn("rounded-full px-2.5 py-1 transition-colors", lang === "en" ? "bg-navy text-cream" : "text-ink/60")}>EN</span>
           </button>
           <span className="hidden sm:inline-flex">
-            <Button href="/parents" variant="primary" size="sm">دخول</Button>
+            <Button href="/account" variant="primary" size="sm">دخول</Button>
           </span>
           <button
             type="button"
@@ -106,7 +106,7 @@ export function SiteHeader() {
               </li>
             ))}
             <li className="sm:hidden">
-              <Button href="/parents" className="w-full" size="lg">
+              <Button href="/account" className="w-full" size="lg">
                 دخول
               </Button>
             </li>

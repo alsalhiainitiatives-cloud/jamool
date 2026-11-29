@@ -4,16 +4,9 @@ import { BadgeMedal } from "@/components/features/BadgeMedal";
 import { PageHero } from "@/components/layout/PageHero";
 import { PageBody, SectionHeading, SectionShell } from "@/components/layout/Shell";
 import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/States";
 import { badges } from "@/data/badges";
 
 export const metadata: Metadata = { title: "المسابقات" };
-
-const steps = [
-  { title: "إعلان المسابقة", text: "تُنشر هنا تفاصيل كل مسابقة: موضوعها، وموعدها، والفئة العمرية." },
-  { title: "موافقة ولي الأمر", text: "لا يشارك الطفل في أي مسابقة رسمية إلا بعد موافقة ولي أمره." },
-  { title: "المشاركة والتكريم", text: "يجيب الطفل عن الأسئلة، وتُعلن النتائج بطريقة تحفظ خصوصية الجميع." },
-];
 
 export default function CompetitionsPage() {
   return (
@@ -26,19 +19,10 @@ export default function CompetitionsPage() {
         </section>
 
         <section id="creative" className="mt-20 scroll-mt-28">
-          <SectionHeading eyebrow="المسابقات الرسمية" title="مسابقات الجمعية" />
-          <EmptyState character="thaloob" title="لا توجد مسابقات معلنة حاليًا" action={<Button href="/parents" variant="navy">ركن أولياء الأمور</Button>}>
-            حين تعلن الجمعية عن مسابقة جديدة ستظهر هنا بكل تفاصيلها.
-          </EmptyState>
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {steps.map((s, i) => (
-              <li key={s.title} className="rounded-lg bg-white p-6 ring-2 ring-navy/6">
-                <span className="grid size-11 place-items-center rounded-full bg-accent font-display text-xl font-extrabold text-ink">{i + 1}</span>
-                <h3 className="mt-3 text-xl">{s.title}</h3>
-                <p className="mt-1 text-ink-soft">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+          <SectionHeading eyebrow="المسابقات الرسمية" title="المسابقات الإبداعية" lead="مسابقات الرسم والقصة والتصوير والفيديو: شارك بعمل طفلك، وصوّت لأجمل الأعمال." />
+          <Button href="/competitions/creative" size="lg">
+            ادخل المسابقات الإبداعية
+          </Button>
         </section>
 
         <section className="mt-20">
