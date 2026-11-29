@@ -16,6 +16,8 @@ import { cn } from "@/lib/cn";
 import { Burst, enter, useInView } from "./fx";
 import { SceneTile } from "./SceneTile";
 import "./Worlds.css";
+import "./ThaloobStage.css";
+import { Icon } from "@/components/jamool/icons";
 
 /* ================================================================== */
 /* Shared bits                                                         */
@@ -127,46 +129,107 @@ export function JamoolShelf() {
   );
 }
 
-const thaloobCards = [
-  { title: "مكتبة الألعاب", href: "/games", image: "/assets/thaloob/icons/all.webp", tone: "#d1bef9", illustration: true },
-  { title: "التحديات الثقافية", href: "/competitions#culture", image: "/assets/scenes/jamool.webp", tone: "#ade3d4" },
-  { title: "مسابقات الجمعية", href: "/competitions#creative", image: sectionIcons.competitions.src, tone: "#ffdc86", illustration: true },
-  ...games.filter((game) => game.slug === "treasure" || game.slug === "math-tug").map((game) => ({
-    title: game.slug === "treasure" ? "سر الكنز المفقود" : game.title,
-    href: game.href!,
-    image: game.cover!,
-    tone: game.slug === "treasure" ? "#ffbaa0" : "#abcaf5",
-    illustration: false,
-  })),
+const thaloobCars = [
+  { title: "عالم الألعاب", href: "/games", img: "/assets/thaloob/train/car-games.webp", w: 756, h: 492 },
+  { title: "المسابقات الإبداعية", href: "/competitions#creative", img: "/assets/thaloob/train/car-creative.webp", w: 738, h: 516 },
+  { title: "المسابقات الثقافية والوطنية", href: "/competitions#culture", img: "/assets/thaloob/train/car-culture.webp", w: 736, h: 525 },
 ];
 
+const thaloobPicks = [
+  { title: "سر الكنز المفقود", tag: "مغامرة وألغاز", href: "/games/treasure", image: "/assets/thaloob/game/bg-gate.webp", hover: null, tone: "#F0563A", fit: "cover" },
+  { title: "شدّ الحبل", tag: "تحدي الحساب", href: "/games/math-tug", image: "/assets/thaloob/mathtug/ready.webp", hover: "/assets/thaloob/mathtug/personss.gif", tone: "#2F7BEA", fit: "contain" },
+  { title: "مكتبة الألعاب", tag: "كل الألعاب", href: "/games", image: "/assets/thaloob/icons/all.webp", hover: null, tone: "#8D6BE8", fit: "icon" },
+];
+
+/**
+ * Thaloob's corner of the home page: a small window onto his world (the
+ * toy train rolling past the station sign, Thaloob waving) that leads into
+ * /thaloob, with his favourite games as chunky toy cards below it.
+ */
 export function ThaloobCards() {
   const world = worldByHero.thaloob;
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
     <Shell world={world}>
-      <div ref={ref} className="container-page relative">
+      <div ref={ref} className={cn("container-page relative", seen && "th-seen")}>
         <Title world={world} seen={seen} />
-        <div className="jamool-thaloob-layout">
-          <ul className="jamool-thaloob-cards" aria-label="الألعاب والتحديات والمسابقات">
-            {thaloobCards.map((card) => (
-              <li key={card.href}>
-                <Link href={card.href} className="jamool-thaloob-card" style={{ "--card-tone": card.tone } as CSSProperties}>
-                  <div className="jamool-thaloob-card-art" data-illustration={card.illustration ? "true" : undefined}>
-                    <Image src={card.image} alt="" fill sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 200px" />
-                    <span className="jamool-thaloob-mark"><Glyph name="sparkle" size={17} /></span>
-                  </div>
-                  <div className="jamool-thaloob-card-copy">
-                    <strong>{card.title}</strong>
-                    <span><Glyph name="forward" size={17} /></span>
-                  </div>
+
+        <div className="th-stage">
+          {/* eslint-disable-next-line @next/next/no-img-element -- layered scene art */}
+          <img src="/assets/thaloob/train/bg.webp" alt="" className="th-bg" loading="lazy" />
+          <Link href={world.href} className="th-sign" aria-label="ادخل عالم ثعلوب">
+            {/* eslint-disable-next-line @next/next/no-img-element -- layered scene art */}
+            <img src="/assets/thaloob/train/sign.webp" alt="" loading="lazy" />
+            <svg viewBox="0 0 830 205" aria-hidden className="th-sign-text">
+              <defs>
+                <linearGradient id="th-ink-o" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#FFB347" />
+                  <stop offset="0.55" stopColor="#F2711C" />
+                  <stop offset="1" stopColor="#D4500F" />
+                </linearGradient>
+                <linearGradient id="th-ink-b" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#4FA3F7" />
+                  <stop offset="1" stopColor="#1D5FC4" />
+                </linearGradient>
+              </defs>
+              <text x="415" y="112" textAnchor="middle" dominantBaseline="middle" direction="rtl" textLength="720" lengthAdjust="spacingAndGlyphs" className="th-ink">
+                <tspan fill="url(#th-ink-b)">عالم </tspan>
+                <tspan fill="url(#th-ink-o)">ثعلوب</tspan>
+              </text>
+            </svg>
+          </Link>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the approved character art */}
+          <img src="/assets/characters/thaloob.webp" alt="" className="th-guide" loading="lazy" />
+
+          <div className="th-track" aria-label="قطار ثعلوب">
+            <div className="th-train">
+              <span className="th-engine" aria-hidden>
+                <span className="th-cab">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the approved character art */}
+                  <img src="/assets/characters/thaloob.webp" alt="" className="th-driver" loading="lazy" />
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- layered scene art */}
+                <img src="/assets/thaloob/train/engine-open.webp" alt="" className="th-unit-img" loading="lazy" />
+              </span>
+              {thaloobCars.map((c) => (
+                <Link key={c.href} href={c.href} className="th-car" style={{ aspectRatio: `${c.w} / ${c.h}` }} aria-label={c.title}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- layered scene art */}
+                  <img src={c.img} alt="" className="th-unit-img" loading="lazy" />
+                  <span className="th-car-tip">{c.title}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <Character id="thaloob" decorative sizes="240px" className="jamool-thaloob-guide" />
+              ))}
+            </div>
+          </div>
+
+          <Link href={world.href} className="th-enter">
+            <Icon name="play" size={30} />
+            ادخل عالم ثعلوب
+          </Link>
         </div>
-        <Link href={world.href} className="jamool-thaloob-all">استكشف عالم ثعلوب <Glyph name="forward" size={18} /></Link>
+
+        <ul className="th-picks" aria-label="ألعاب ثعلوب">
+          {thaloobPicks.map((g, k) => (
+            <li key={g.href} style={{ "--tone": g.tone, "--k": k } as CSSProperties}>
+              <Link href={g.href} className="th-pick">
+                <span className={cn("th-pick-art", `is-${g.fit}`)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- game covers and the animated scene */}
+                  <img src={g.image} alt="" loading="lazy" />
+                  {g.hover ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- plays on hover
+                    <img src={g.hover} alt="" loading="lazy" className="th-pick-hover" />
+                  ) : null}
+                  <span className="th-pick-tag">{g.tag}</span>
+                </span>
+                <span className="th-pick-copy">
+                  <strong>{g.title}</strong>
+                  <span className="th-pick-play">
+                    <Icon name="play" size={26} />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </Shell>
   );
