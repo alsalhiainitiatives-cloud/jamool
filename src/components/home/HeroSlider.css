@@ -3,14 +3,8 @@
   --font-home: var(--font-thmanyah);
 }
 html:has(.jamool-home) {
-  --home-canvas: #fff9ef;
   scroll-padding-top: 4.5rem;
 }
-html:has(.jamool-home),
-html:has(.jamool-home) body,
-html:has(.jamool-home) body > header { background-color: var(--home-canvas); }
-html:has(.jamool-home),
-html:has(.jamool-home) body { transition: none; }
 @media (min-width: 1024px) {
   html:has(.jamool-home) { scroll-padding-top: 5rem; }
 }

@@ -1,5 +1,4 @@
 .zz-page {
-  --zz-bg: #fbf5e9;
   --zz-surface: #fffdf7;
   --zz-ink: #222545;
   --zz-secondary: #535671;
@@ -8,7 +7,6 @@
   --zz-gold: #ffd36c;
   --zz-line: #ded9d4;
   color: var(--zz-ink);
-  background: var(--zz-bg);
 }
 .zz-page :is(h1, h2, h3, p) { margin: 0; }
 .zz-page :is(h1, h2, h3) { color: inherit; }

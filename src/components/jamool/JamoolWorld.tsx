@@ -37,7 +37,7 @@ export function JamoolWorld() {
   }, [filter, query]);
 
   return (
-    <div className="min-h-[calc(100svh-5rem)] bg-[#FFF8EC] pb-20">
+    <div className="min-h-[calc(100svh-5rem)] pb-20">
       {/* search + Jamool */}
       <div className="container-page flex items-center gap-4 pt-6 sm:gap-6 sm:pt-8">
         <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_30%,#FFE7BD,#F5A63A)] ring-4 ring-white shadow-[0_6px_18px_-6px_rgb(184_101_14/0.6)] sm:size-20">

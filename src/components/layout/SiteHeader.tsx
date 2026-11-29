@@ -28,7 +28,7 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.includes("#") && pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 surface bg-paper shadow-[0_3px_0_rgb(14_21_53/0.18)]">
+    <header className="sticky top-0 z-40 surface bg-cream shadow-[0_3px_0_rgb(14_21_53/0.18)]">
       <div className="container-page flex h-[4.5rem] items-center gap-2 sm:gap-3 lg:h-20">
         <Link href="/" aria-label="جمّول، الصفحة الرئيسية" className="-my-2 shrink-0 transition-transform duration-200 hover:scale-105">
           <Logo height={64} priority />

@@ -91,7 +91,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-deep: var(--accent-deep);
-  /* Context-aware text colours: light on the page, dark on light surfaces. */
+  /* Context-aware text colours for the page and themed surfaces. */
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-accent-text: var(--accent-text);
@@ -99,8 +99,7 @@
 }
 
 :root {
-  /* The one page colour: a royal indigo taken from the night sky of the logo. */
-  --page: #322f9e;
+  --page: var(--color-paper);
   --accent: #f5a63a;
   --accent-soft: #ffe9c2;
   --accent-deep: #9a5a06;
@@ -116,24 +115,22 @@
 [data-section="values"] { --accent: #5daa3a; --accent-soft: #e2f3d3; --accent-deep: #376f1d; }
 [data-section="competitions"] { --accent: #ffc43d; --accent-soft: #fff0c4; --accent-deep: #8a5b00; }
 
-/* Text context. Declared on [data-section] too so each section's tint is
-   picked up; light surfaces then switch everything inside them to dark ink. */
+/* The paper canvas uses navy ink. Dark illustrated scenes use light ink. */
 :root,
 [data-section],
+:is(.surface, .bg-white, .bg-paper, .bg-cream, .bg-sand, .bg-saffron, .bg-accent, .bg-accent-soft, [class*=" bg-[#"], [class^="bg-[#"]) {
+  --ink: #1f2a5c;
+  --ink-soft: #4b5482;
+  --accent-text: var(--accent-deep);
+}
 :is(.bg-navy, .bg-navy-deep, .bg-accent-deep, .on-dark) {
   --ink: #fff4de;
   --ink-soft: #d4d7fb;
   --accent-text: var(--accent-soft);
 }
-:is(.surface, .bg-white, .bg-paper, .bg-cream, .bg-sand, .bg-saffron, .bg-accent, .bg-accent-soft, [class*=" bg-[#"], [class^="bg-[#"]),
-:is(.surface, .bg-white, .bg-paper, .bg-cream, .bg-sand, .bg-saffron, .bg-accent, .bg-accent-soft, [class*=" bg-[#"], [class^="bg-[#"]) [data-section]:not(.bg-navy, .bg-accent-deep) {
-  --ink: #1f2a5c;
-  --ink-soft: #4b5482;
-  --accent-text: var(--accent-deep);
-}
 
 @layer base {
-  :is(.surface, .bg-white, .bg-paper, .bg-cream, .bg-sand, .bg-saffron, .bg-accent, .bg-accent-soft, [class*=" bg-[#"], [class^="bg-[#"]) {
+  :is(.surface, .bg-white, .bg-paper, .bg-cream, .bg-sand, .bg-saffron, .bg-accent, .bg-accent-soft, .bg-navy, .bg-navy-deep, .bg-accent-deep, .on-dark, [class*=" bg-[#"], [class^="bg-[#"]) {
     color: var(--ink);
   }
   html {

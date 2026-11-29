@@ -24,21 +24,16 @@ const gameMotifs = {
 const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories]
   .map((filter) => ({ ...filter, ...gameMotifs[filter.value] }));
 
-/**
- * عالم الألعاب: the featured adventure first, then the playable library as
- * game covers, then an honest «قريبًا» shelf. Nothing planned is presented
- * as playable.
- */
+/** Featured adventure and the library of playable games. */
 export function GamesWorld() {
   const t = useTreasure();
   const [cat, setCat] = useState<GameCategory | "all">("all");
   const featured = games.find((g) => g.featured)!;
   const ready = games.filter((g) => g.status === "ready" && (cat === "all" || g.categories.includes(cat)));
-  const soon = games.filter((g) => g.status === "planned" && (cat === "all" || g.categories.includes(cat)));
   const next = levels.find((l) => !t.done[l.id]);
 
   return (
-    <div className="gw-stage min-h-[calc(100svh-4.5rem)] bg-paper pb-16 text-navy">
+    <div className="gw-stage min-h-[calc(100svh-4.5rem)] pb-16 text-navy">
       <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-3">
           <RoundBtn label="عالم ثعلوب" href="/thaloob" tone="brand">
@@ -78,7 +73,7 @@ export function GamesWorld() {
           <div className="gw-filters" id="gw-filter-heading">
             <CartoonPicker label="أنواع الألعاب" selected={cat} choices={gameFilters} onChange={setCat} />
           </div>
-          <p role="status" className="sr-only">الألعاب المتاحة للعب {ready.length.toLocaleString("ar-SA")}. قيد الإعداد {soon.length.toLocaleString("ar-SA")}.</p>
+          <p role="status" className="sr-only">الألعاب المتاحة للعب {ready.length.toLocaleString("ar-SA")}.</p>
           <ul key={cat} className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
             {ready.map((g, i) => (
               <li key={g.slug} className="gw-card-wrap" style={{ animationDelay: `${i * 80}ms` }}>
@@ -100,23 +95,6 @@ export function GamesWorld() {
             {!ready.length ? <li className="col-span-full py-6 text-center text-lg font-bold text-navy/75">لا توجد لعبة جاهزة من هذا النوع بعد.</li> : null}
           </ul>
         </section>
-
-        {/* honest coming-soon shelf */}
-        {soon.length ? (
-          <section className="mt-14">
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">قريبًا في عالم الألعاب</h2>
-            <p className="mt-1 font-bold text-navy/75">ألعاب يجهّزها ثعلوب الآن، وليست متاحة للعب بعد.</p>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {soon.map((g) => (
-                <li key={g.slug} className="rounded-[1.4rem] border border-sand-deep/70 p-5">
-                  <span className="rounded-full bg-cream px-3 py-1 text-sm font-bold text-[#884616]">قيد الإعداد</span>
-                  <p className="mt-3 font-display text-xl font-extrabold">{g.title}</p>
-                  <p className="mt-1 text-sm font-bold text-navy/75">{g.blurb}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
       </div>
     </div>
   );
