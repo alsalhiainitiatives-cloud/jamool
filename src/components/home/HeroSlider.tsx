@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import { Character } from "@/components/brand/Character";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import { worlds } from "@/data/worlds";
 import { illustrations } from "@/lib/brand-assets";
 import { FriendsPortrait, HeroAction, HeroBanner } from "./HeroBanner";
@@ -125,7 +125,7 @@ export function HeroSlider() {
         </div>
         <div className="jamool-hero-navigation">
           <button className="jamool-hero-control" aria-label="الشريحة السابقة" type="button" onClick={() => select(index - 1)}>
-            <Glyph name="back" size={21} />
+            <WorldIcon name="back" size={21} />
           </button>
           <nav aria-label="شرائح الهيرو" className="jamool-hero-worlds">
             {slides.map((item, i) => (
@@ -144,7 +144,7 @@ export function HeroSlider() {
                   ) : (
                     <>
                       <Image {...illustrations.friendsGroup} alt="" sizes="95px" />
-                      {item.kind === "motion" && <span className="jamool-hero-play"><Glyph name="play" size={13} /></span>}
+                      {item.kind === "motion" && <span className="jamool-hero-play"><WorldIcon name="play" size={13} /></span>}
                     </>
                   )}
                 </span>
@@ -153,14 +153,14 @@ export function HeroSlider() {
             ))}
           </nav>
           <button className="jamool-hero-control" aria-label="الشريحة التالية" type="button" onClick={() => select(index + 1)}>
-            <Glyph name="forward" size={21} />
+            <WorldIcon name="forward" size={21} />
           </button>
         </div>
         {!reducedMotion && (
           <div className="jamool-hero-options">
             {slide.kind === "motion" && (
               <button className="jamool-hero-control" type="button" aria-label={motionPaused ? "تشغيل حركة الأصدقاء" : "إيقاف حركة الأصدقاء"} onClick={() => setMotionPaused((current) => !current)}>
-                <Glyph name={motionPaused ? "play" : "stop"} size={17} />
+                <WorldIcon name={motionPaused ? "play" : "stop"} size={17} />
               </button>
             )}
             <button
@@ -169,7 +169,7 @@ export function HeroSlider() {
               type="button"
               onClick={() => setRotation((current) => !current)}
             >
-              <Glyph name={rotation ? "stop" : "refresh"} size={17} />
+              <WorldIcon name={rotation ? "stop" : "refresh"} size={17} />
             </button>
           </div>
         )}

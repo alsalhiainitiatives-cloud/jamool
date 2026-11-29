@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Character } from "@/components/brand/Character";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import { worldByHero } from "@/data/worlds";
 
 const lineup = ["thaloob", "zizou", "jamool", "noor", "maha"] as const;
@@ -12,8 +12,8 @@ export function WorldsArches() {
       <div className="jamool-worlds-inner">
         <h2 id="jamool-worlds-title">اختر عالمك</h2>
         <div className="jamool-world-stage">
-          <Glyph name="sparkle" size={30} className="jamool-world-star jamool-world-star-start" />
-          <Glyph name="sparkle" size={24} className="jamool-world-star jamool-world-star-end" />
+          <WorldIcon name="sparkle" size={30} className="jamool-world-star jamool-world-star-start" />
+          <WorldIcon name="sparkle" size={24} className="jamool-world-star jamool-world-star-end" />
           <ul className="jamool-world-lineup">
             {lineup.map((id) => {
               const world = worldByHero[id];
@@ -26,7 +26,7 @@ export function WorldsArches() {
                       <Character id={id} decorative sizes={id === "jamool" ? "(max-width: 740px) 25vw, 280px" : "(max-width: 740px) 19vw, 200px"} className="jamool-world-person" />
                     </span>
                     <strong>{world.name}</strong>
-                    <span className="jamool-world-pill">{world.pill}<Glyph name="forward" size={15} /></span>
+                    <span className="jamool-world-pill">{world.pill}<WorldIcon name="forward" size={15} /></span>
                   </Link>
                 </li>
               );

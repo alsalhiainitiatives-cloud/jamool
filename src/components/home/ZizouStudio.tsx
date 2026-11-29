@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { CartoonIcon, type CartoonIconName } from "@/components/ui/CartoonIcon";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon, type WorldIconName } from "@/components/ui/WorldIcon";
 import { cn } from "@/lib/cn";
 import { useInView } from "./fx";
 
@@ -78,13 +77,13 @@ export function ZizouStudio() {
 
                 <div aria-hidden="true" className="absolute inset-x-4 top-3 flex items-center justify-between sm:inset-x-6 sm:top-4">
                   <span className="grid size-[clamp(1.9rem,9cqi,2.75rem)] place-items-center rounded-full bg-white/20 text-white backdrop-blur-md">
-                    <Glyph name="back" className="size-[clamp(.875rem,4.6cqi,1.25rem)]" />
+                    <WorldIcon name="back" className="size-[clamp(.875rem,4.6cqi,1.25rem)]" />
                   </span>
                   <span className="rounded-full bg-white/20 px-4 py-1 font-display text-[clamp(.72rem,3cqi,.94rem)] font-bold text-white backdrop-blur-md">
                     {page + 1} / {pages.length}
                   </span>
                   <span className="grid size-[clamp(1.9rem,9cqi,2.75rem)] place-items-center rounded-full bg-white/20 text-white backdrop-blur-md">
-                    <Glyph name="volume" className="size-[clamp(.875rem,4.6cqi,1.25rem)]" />
+                    <WorldIcon name="volume" className="size-[clamp(.875rem,4.6cqi,1.25rem)]" />
                   </span>
                 </div>
 
@@ -99,7 +98,7 @@ export function ZizouStudio() {
                     aria-label={playing ? "إيقاف" : "تشغيل"}
                     className="grid size-[clamp(2.75rem,8cqi,3.25rem)] place-items-center rounded-full bg-white text-navy shadow-lg transition-transform hover:scale-105"
                   >
-                    {playing ? <Pause /> : <Glyph name="play" className="size-[clamp(1.05rem,4.2cqi,1.4rem)]" />}
+                    {playing ? <WorldIcon name="pause" className="size-[clamp(.95rem,4cqi,1.25rem)]" /> : <WorldIcon name="play" className="size-[clamp(1.05rem,4.2cqi,1.4rem)]" />}
                   </button>
                   <div className="flex" role="group" aria-label="مشاهد الحكاية">
                     {pages.map((scene, k) => (
@@ -126,7 +125,7 @@ export function ZizouStudio() {
 
         {/* the three formats */}
         <div className="mt-8 flex flex-wrap justify-center gap-5 sm:gap-8">
-          <ToonButton href="/ai#personal" label="أنت البطل" face="#FFC43D" deep="#C98A12" icon="heroStory" tilt="-rotate-2" />
+          <ToonButton href="/ai#personal" label="أنت البطل" face="#FFC43D" deep="#C98A12" icon="teammates" tilt="-rotate-2" />
           <ToonButton href="/ai#create" label="قصة من خيالك" face="#7FD3FF" deep="#2F7BEA" icon="imagination" tilt="rotate-2" />
           <ToonButton href="/ai#film" label="فيلمك القصصي" face="#D9CCFF" deep="#875ED2" icon="storyFilm" tilt="-rotate-1" />
         </div>
@@ -135,7 +134,7 @@ export function ZizouStudio() {
   );
 }
 
-function ToonButton({ href, label, face, deep, icon, tilt }: { href: string; label: string; face: string; deep: string; icon: CartoonIconName; tilt: string }) {
+function ToonButton({ href, label, face, deep, icon, tilt }: { href: string; label: string; face: string; deep: string; icon: WorldIconName; tilt: string }) {
   return (
     <Link
       href={href}
@@ -143,17 +142,10 @@ function ToonButton({ href, label, face, deep, icon, tilt }: { href: string; lab
       style={{ background: face, boxShadow: `0 7px 0 ${deep}, 0 7px 0 3px #151d45, 0 22px 30px -12px rgb(0 0 0 / 0.55)` }}
     >
       <span className="grid size-[clamp(2.75rem,10vw,4rem)] shrink-0 place-items-center rounded-full border-[3px] border-navy-deep bg-white transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:rotate-[-12deg] group-hover:scale-110">
-        <CartoonIcon name={icon} className="size-[80%]" />
+        <WorldIcon name={icon} className="size-[64%] text-navy-deep" />
       </span>
       <span className="font-display text-[clamp(1rem,2.4vw,1.5rem)] font-extrabold text-navy-deep">{label}</span>
       <span aria-hidden className="absolute start-6 top-1.5 h-2.5 w-10 rounded-full bg-white/60" />
     </Link>
   );
 }
-
-const Pause = () => (
-  <svg aria-hidden className="size-[clamp(.95rem,4cqi,1.25rem)]" viewBox="0 0 24 24" fill="currentColor">
-    <rect x="6" y="5" width="4" height="14" rx="1.5" />
-    <rect x="14" y="5" width="4" height="14" rx="1.5" />
-  </svg>
-);

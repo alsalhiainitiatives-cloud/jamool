@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import { mainNav } from "@/data/navigation";
 import { useProgress } from "@/lib/progress";
 import { setLang, useLang } from "@/lib/prefs";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/cn";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const HeaderIcon = pathname === "/" ? WorldIcon : Glyph;
   const [open, setOpen] = useState(false);
   const { stars } = useProgress();
   const lang = useLang();
@@ -56,7 +58,7 @@ export function SiteHeader() {
             aria-label={`نجومي: ${stars}`}
             className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-3 font-display font-bold text-ink sm:px-4 transition-colors hover:bg-sand"
           >
-            <Glyph name="star" size={20} className="text-amber" />
+            <HeaderIcon name="star" size={20} className="text-amber" />
             <span suppressHydrationWarning>{stars}</span>
           </Link>
           <button
@@ -81,7 +83,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             className="grid size-11 place-items-center rounded-full bg-navy text-cream lg:hidden"
           >
-            <Glyph name={open ? "close" : "menu"} />
+            <HeaderIcon name={open ? "close" : "menu"} />
           </button>
         </div>
       </div>
@@ -101,7 +103,7 @@ export function SiteHeader() {
                   )}
                 >
                   {item.label}
-                  <Glyph name="forward" size={20} />
+                  <HeaderIcon name="forward" size={20} />
                 </Link>
               </li>
             ))}

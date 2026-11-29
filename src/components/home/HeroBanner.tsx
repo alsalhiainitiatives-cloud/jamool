@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Character } from "@/components/brand/Character";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import type { World } from "@/data/worlds";
 import { illustrations, type CharacterId } from "@/lib/brand-assets";
 
@@ -38,7 +38,7 @@ export function HeroAction({ href, children }: { href: string; children: string 
   return (
     <Link className="jamool-hero-action" href={href}>
       {children}
-      <span><Glyph name="forward" size={19} /></span>
+      <span><WorldIcon name="forward" size={19} /></span>
     </Link>
   );
 }
@@ -59,11 +59,11 @@ export function HeroBanner({ world }: { world: World }) {
         <div className="jamool-cover-person">
           <Character id={world.hero} decorative sizes="(max-width: 740px) 52vw, 410px" />
         </div>
-        <Glyph name="sparkle" className="jamool-cover-spark jamool-cover-spark-top" size={36} />
-        <Glyph name="sparkle" className="jamool-cover-spark jamool-cover-spark-side" size={20} />
+        <WorldIcon name="sparkle" className="jamool-cover-spark jamool-cover-spark-top" size={36} />
+        <WorldIcon name="sparkle" className="jamool-cover-spark jamool-cover-spark-side" size={20} />
       </div>
       <div className="jamool-cover-copy">
-        <p className="jamool-cover-world"><Glyph name="sparkle" size={14} /> عالم {world.name}</p>
+        <p className="jamool-cover-world"><WorldIcon name="sparkle" size={14} /> عالم {world.name}</p>
         <h2 id="home-hero-title"><span>{story.headline}</span> <span>{story.accent}</span></h2>
         <p className="jamool-cover-description">{story.description}</p>
         <HeroAction href={world.href}>{story.action}</HeroAction>

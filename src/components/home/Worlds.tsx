@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import { Sparkle } from "@/components/brand/Decor";
 import { Planet } from "@/components/surahs/Planet";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import { noorGalaxyById } from "@/data/noor";
 import { pictureStories } from "@/data/stories";
 import { worldByHero, type World, type WorldItem } from "@/data/worlds";
@@ -148,7 +148,7 @@ export function JamoolShelf() {
                     </span>
                     <span className="jamool-shelf-cta">
                       {entry.photo ? "اقرأ القصة" : "ادخل العالم"}{" "}
-                      <Glyph name="forward" size={15} />
+                      <WorldIcon name="forward" size={15} />
                     </span>
                   </span>
                   <span className="jamool-shelf-hinge" aria-hidden="true">
@@ -178,13 +178,13 @@ export function JamoolShelf() {
                         <strong>{entry.title}</strong>
                         {!entry.photo && (
                           <small>
-                            تصفّح المكتبة <Glyph name="forward" size={13} />
+                            تصفّح المكتبة <WorldIcon name="forward" size={13} />
                           </small>
                         )}
                       </span>
                     </span>
                     <span className="jamool-shelf-endpaper">
-                      <Glyph name="sparkle" size={20} />
+                      <WorldIcon name="sparkle" size={20} />
                     </span>
                   </span>
                 </Link>
@@ -291,7 +291,7 @@ export function ThaloobCards() {
                         <strong>{u.title}</strong>
                         <span className="th-preview-excerpt">{u.excerpt}</span>
                         <span className="th-preview-cta">
-                          ادخل العالم <Glyph name="forward" size={15} />
+                          ادخل العالم <WorldIcon name="forward" size={15} />
                         </span>
                       </span>
                       <span className="th-body">
@@ -318,7 +318,7 @@ export function ThaloobCards() {
                       <span className="th-label" dir="rtl">
                         <strong>{u.title}</strong>
                         <span className="th-chip">
-                          <Glyph name="forward" size={14} />
+                          <WorldIcon name="forward" size={14} />
                         </span>
                       </span>
                     </Link>
