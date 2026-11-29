@@ -3,17 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CartoonIcon } from "@/components/ui/CartoonIcon";
 import { Glyph } from "@/components/ui/Glyph";
 import { audiences, styles, voices, type CatalogItem, type SceneMedia, type StoryOptions, type ZizouMode, type ZizouStory } from "@/lib/zizou/types";
 import { StoryResult } from "./StoryResult";
 
-const routes = [
-  { mode: "original", anchor: "create", label: "قصة من خيالك", description: "ابدأ بفكرة صغيرة. يكتب زيزو الحكاية ويرسم عالمها ويسجّل صوت الراوي.", image: "forest", stamp: "قصة أصلية" },
-  { mode: "adaptation", anchor: "personal", label: "أنت بطل الحكاية", description: "اختر قصة من مكتبة الكتّاب، ثم ضع اسمك وصورتك واختر من يرافقك في المغامرة.", image: "dragons", stamp: "من المكتبة" },
-  { mode: "film", anchor: "film", label: "فيلمك القصصي", description: "حوّل فكرة من خيالك إلى مشاهد سينمائية مصوّرة، تحكيها بصوت تختاره.", image: "boat", stamp: "فيديو قصصي" },
-] satisfies { mode: ZizouMode; anchor: string; label: string; description: string; image: string; stamp: string }[];
+import { IdeaInput } from "./IdeaInput";
+import { GuideVoice, JourneyMap } from "./JourneyGuide";
+import { inspirations, libraryStation, routes, stations } from "./journey";
 
-const ideas = ["حديقة تنمو فيها النجوم", "رحلة إلى مدينة فوق الغيوم", "روبوت صغير يتعلّم الصداقة"];
 const sample: ZizouStory = {
   title: "الفانوس الذي أضاء الغابة",
   summary: "تتبع سلمى ضوءًا خافتًا، فتجد صديقًا يحتاج إلى مساعدتها.",
@@ -72,6 +70,7 @@ async function compressPhoto(file: File) {
 
 export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   const [options, setOptions] = useState(initial);
+  const [journey, setJourney] = useState(false);
   const [step, setStep] = useState(0);
   const [photo, setPhoto] = useState<string>();
   const [readingPhoto, setReadingPhoto] = useState(false);
@@ -88,10 +87,14 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   const pending = useRef(new Set<number>());
   const workshop = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const lobby = useRef<HTMLHeadingElement>(null);
+  const guide = useRef<HTMLAudioElement>(null);
   const currentRoute = routes.find(({ mode }) => mode === options.mode)!;
   const selectedSource = catalog.find(({ id }) => id === options.sourceId);
   const chosenStyle = styles.find(({ id }) => id === options.style)!;
   const isAdaptation = options.mode === "adaptation";
+  const station = step === 0 && isAdaptation ? libraryStation : stations[step];
+  const stationTitle = step === 0 && options.mode === "film" ? "ما فكرة فيلمك؟" : station.title;
 
   useEffect(() => () => active.current?.controller.abort(), []);
 
@@ -124,30 +127,59 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     setOptions({ ...initial, mode });
   }, []);
 
+  const moveFocus = useCallback(() => {
+    requestAnimationFrame(() => {
+      workshop.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      heading.current?.focus({ preventScroll: true });
+    });
+  }, []);
+
   useEffect(() => {
     const applyHash = () => {
       const route = routes.find(({ anchor }) => `#${anchor}` === window.location.hash);
-      if (!route) return;
+      setJourney(Boolean(route));
+      if (!route) {
+        reset("original");
+        return;
+      }
       reset(route.mode);
       if (route.mode === "adaptation") void loadCatalog();
+      moveFocus();
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
     return () => window.removeEventListener("hashchange", applyHash);
-  }, [loadCatalog, reset]);
-
-  function moveFocus() {
-    requestAnimationFrame(() => {
-      workshop.current?.scrollIntoView({ block: "start" });
-      heading.current?.focus({ preventScroll: true });
-    });
-  }
+  }, [loadCatalog, moveFocus, reset]);
 
   function chooseMode(mode: ZizouMode, anchor: string) {
     reset(mode);
-    window.history.replaceState(window.history.state, "", `#${anchor}`);
+    setJourney(true);
+    if (window.location.hash !== `#${anchor}`) {
+      window.history.pushState(null, "", `#${anchor}`);
+    }
     if (mode === "adaptation" && catalogStatus !== "ready") void loadCatalog();
     moveFocus();
+  }
+
+  function leaveJourney() {
+    reset("original");
+    setJourney(false);
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    requestAnimationFrame(() => {
+      lobby.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      lobby.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function goToStation(next: number) {
+    setProblem("");
+    setStep(next);
+    moveFocus();
+  }
+
+  function appendIdea(phrase: string) {
+    setOptions((current) => ({ ...current, idea: [current.idea, phrase].filter(Boolean).join(" ").slice(0, 300) }));
+    setProblem("");
   }
 
   function update<Key extends keyof StoryOptions>(key: Key, value: StoryOptions[Key]) {
@@ -204,6 +236,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     if (!enabled || status === "writing") return;
     setProblem("");
     setDemo(false);
+    guide.current?.pause();
     setStatus("writing");
     const run: Run = { tokens: [], photo, controller: new AbortController() };
     active.current = run;
@@ -244,8 +277,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       if (!options.consent) setProblem(errors.consent);
       else void generate();
     } else {
-      setStep((current) => current + 1);
-      moveFocus();
+      goToStation(step + 1);
     }
   }
 
@@ -270,29 +302,39 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     else setMedia((current) => current.map((item) => ({ ...item, loading: false })));
   }
 
-  return (
-    <div className="zz-content">
-      <section className="zz-paths zz-width" aria-labelledby="zizou-paths" id="paths">
-        <div className="zz-section-heading">
-          <h2 id="zizou-paths">بأي طريقة تبدأ الحكاية؟</h2>
-          <button className="zz-text-button" type="button" onClick={showDemo}><Glyph name="play" size={18} /> شاهد حكاية قصيرة</button>
-        </div>
+  if (!journey) {
+    return (
+      <section className="zz-lobby zz-width" aria-labelledby="zizou-title" id="paths">
+        <header className="zz-lobby-heading">
+          <h1 id="zizou-title" ref={lobby} tabIndex={-1}>عالم <span>زيزو</span></h1>
+          <p>اختر كيف تبدأ حكايتك</p>
+        </header>
         <div className="zz-cards">
           {routes.map((route) => (
-            <button id={route.anchor} type="button" key={route.mode} className="zz-path" aria-pressed={route.mode === options.mode} onClick={() => chooseMode(route.mode, route.anchor)}>
-              <span className="zz-path-image">
-                <Image src={`/assets/zizou-story/${route.image}.webp`} alt="" fill sizes="(max-width: 700px) 88vw, 33vw" />
-                <span className="zz-path-tag">{route.stamp}</span>
+            <button id={route.anchor} type="button" key={route.mode} className="zz-path" data-mode={route.mode} onClick={() => chooseMode(route.mode, route.anchor)}>
+              <span className="zz-path-art">
+                <Image src={`/assets/zizou-journey/${route.robot}.webp`} alt="" width={440} height={route.height} sizes="(max-width: 650px) 128px, 275px" />
               </span>
-              <span className="zz-path-body"><span className="zz-path-title">{route.label}</span><span className="zz-path-description">{route.description}</span><span className="zz-path-arrow"><Glyph name="forward" size={18} /></span></span>
+              <span className="zz-path-label">
+                <span>{route.label}</span>
+                <span className="zz-path-arrow"><Glyph name="forward" size={20} /></span>
+              </span>
             </button>
           ))}
         </div>
       </section>
+    );
+  }
 
-      <section id="workshop" ref={workshop} className="zz-workshop zz-width" aria-labelledby="zizou-workshop">
+  return (
+    <div className="zz-journey zz-width">
+      <div className="zz-journey-nav">
+        <button className="zz-text-button" type="button" onClick={leaveJourney}><Glyph name="back" size={19} /> عالم زيزو</button>
+        <span>{currentRoute.label}</span>
+      </div>
+      <section id="workshop" ref={workshop} className="zz-workshop" aria-labelledby="zizou-workshop">
         <header className="zz-workshop-title">
-          <div><span className="zz-kicker">ورشة زيزو</span><h2 id="zizou-workshop" ref={heading} tabIndex={-1}>{status === "ready" ? "الحكاية بين يديك" : currentRoute.label}</h2></div>
+          <h1 id="zizou-workshop" ref={heading} tabIndex={-1}>{status === "ready" ? "الحكاية بين يديك" : stationTitle}</h1>
           {status === "ready" && <button className="zz-btn zz-btn-light" type="button" onClick={() => chooseMode(options.mode, currentRoute.anchor)}><Glyph name="plus" /> ابدأ من جديد</button>}
         </header>
         {status === "ready" && story ? (
@@ -306,41 +348,45 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
           </>
         ) : (
           <div className="zz-studio">
-            <ol className="zz-steps" aria-label="خطوات إعداد الحكاية">
-              {[isAdaptation ? "القصة" : "الفكرة", "الشخصيات", "الشكل والصوت", "المراجعة"].map((name, i) => <li key={name} aria-current={i === step ? "step" : undefined}><span>{i < step ? <Glyph name="check" size={16} /> : (i + 1).toLocaleString("ar-SA")}</span>{name}</li>)}
-            </ol>
+            <JourneyMap step={step} adaptation={isAdaptation} onReturn={goToStation} disabled={status === "writing"} />
+            <GuideVoice key={station.audio} clip={station.audio} message={station.guide} audio={guide} />
             <form className="zz-form" onSubmit={submit}>
               {step === 0 && (isAdaptation ? (
                 <>
-                  <h3>اختر قصة من المكتبة</h3>
-                  <p>تبقى أحداث القصة الأساسية، ويصبح بطلك جزءًا منها.</p>
                   {catalogStatus === "loading" && <p className="zz-status" role="status"><span className="zz-spinner" /> نفتح المكتبة…</p>}
                   {catalogStatus === "error" && <button type="button" className="zz-btn zz-btn-light" onClick={loadCatalog}>أعد فتح المكتبة</button>}
                   <div className="zz-catalog">
                     {catalog.map((item) => (
                       <button key={item.id} type="button" aria-pressed={item.id === options.sourceId} onClick={() => update("sourceId", item.id)}>
                         <Image src={item.cover ?? "/assets/zizou-story/cave.webp"} alt="" width={82} height={88} />
-                        <span><strong>{item.title}</strong><small>{item.author}{item.sample ? " · قصة تجريبية" : ""}</small><span>{item.blurb}</span></span>
+                        <span><strong>{item.title}</strong><small>{item.author}{item.sample ? " · قصة تجريبية" : ""}</small></span>
                       </button>
                     ))}
                   </div>
+                  <IdeaInput label="كيف تتخيّل نفسك بطل القصة؟ (اختياري)" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
                 </>
               ) : (
                 <>
-                  <label className="zz-field"><span>{options.mode === "film" ? "عمّ يدور فيلمك؟" : "ما فكرة حكايتك؟"}</span><textarea placeholder="تخيّل مكانًا أو مغامرة أو شيئًا تحبّه…" rows={3} maxLength={300} value={options.idea} onChange={(event) => update("idea", event.target.value)} /></label>
-                  <div className="zz-ideas">{ideas.map((idea) => <button key={idea} type="button" aria-pressed={options.idea === idea} onClick={() => update("idea", idea)}>{idea}</button>)}</div>
+                  <div className="zz-ideas" aria-label="أفكار مقترحة" role="group">
+                    {inspirations.map(({ label, idea, icon }) => (
+                      <button key={label} type="button" aria-pressed={options.idea === idea} onClick={() => update("idea", idea)}>
+                        <CartoonIcon name={icon} size={38} />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <IdeaInput label="فكرتك" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
                 </>
               ))}
               {step === 1 && (
                 <>
-                  <h3>من بطل الحكاية؟</h3>
                   <div className="zz-fields">
                     <label className="zz-field"><span>الاسم الأول</span><input autoComplete="off" maxLength={32} placeholder="مثلًا: سلمى" value={options.hero} onChange={(event) => update("hero", event.target.value)} /></label>
                     <fieldset className="zz-picks"><legend>شخصية البطل</legend><div>{[["girl", "بطلة"], ["boy", "بطل"]].map(([id, label]) => <button key={id} type="button" aria-pressed={options.gender === id} onClick={() => update("gender", id as StoryOptions["gender"])}>{label}</button>)}</div></fieldset>
                   </div>
                   <div className="zz-photo">
                     {photo ? <Image unoptimized src={photo} width={62} height={62} alt="صورة البطل المختارة" /> : <span className="zz-photo-icon"><Glyph name="plus" /></span>}
-                    <div><strong>صورة البطل <small>اختياري</small></strong><p>نستخدمها مرجعًا للرسم. اختر صورة بموافقة ولي الأمر.</p></div>
+                    <div><strong>صورة البطل <small>اختياري</small></strong><p>أضفها بموافقة ولي الأمر.</p></div>
                     <label className="zz-btn zz-btn-light zz-file">{readingPhoto ? "نجهّز الصورة…" : photo ? "استبدال" : "اختر صورة"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPhoto} aria-label="اختر صورة البطل" /></label>
                     {photo && <button className="zz-icon-button" aria-label="حذف الصورة" type="button" onClick={() => { photoVersion.current++; setPhoto(undefined); setReadingPhoto(false); }}><Glyph name="trash" /></button>}
                   </div>
@@ -368,14 +414,14 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
               )}
               {step === 3 && (
                 <>
-                  <h3>جاهزون لبدء الحكاية؟</h3>
                   <dl className="zz-summary">
                     <div><dt>{isAdaptation ? "القصة" : "الفكرة"}</dt><dd>{selectedSource?.title && isAdaptation ? selectedSource.title : options.idea}</dd></div>
+                    {isAdaptation && options.idea.trim() && <div><dt>أمنيتك</dt><dd>{options.idea}</dd></div>}
                     <div><dt>الشخصيات</dt><dd>{[options.hero, ...options.supporting.map((person) => person.name)].filter(Boolean).join("، ")}</dd></div>
                     <div><dt>الرسم والصوت</dt><dd>{chosenStyle.label} · {voices.find(({ id }) => id === options.voice)?.label}</dd></div>
                   </dl>
                   {enabled ? (
-                    <label className="zz-consent"><input type="checkbox" checked={options.consent} onChange={(event) => update("consent", event.target.checked)} /><span>أنا ولي الأمر وأوافق على إرسال بيانات القصة والصورة المختارة إلى OpenAI لإنشاء الحكاية. <Link href="/privacy">الخصوصية</Link></span></label>
+                    <label className="zz-consent"><input type="checkbox" checked={options.consent} onChange={(event) => update("consent", event.target.checked)} /><span>أنا ولي الأمر وأوافق على إرسال تفاصيل الحكاية والصورة المختارة إلى OpenAI لإنشائها. <Link href="/privacy">الخصوصية</Link></span></label>
                   ) : (
                     <div className="zz-note"><p>توليد القصص غير متاح حاليًا. جرّب عارض الحكايات مع قصة قصيرة جاهزة.</p><button type="button" className="zz-btn zz-btn-light" onClick={showDemo}><Glyph name="play" /> شاهد الحكاية</button></div>
                   )}
@@ -386,7 +432,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
                 <div className="zz-form-footer"><p className="zz-status" role="status"><span className="zz-spinner" /> يكتب زيزو حكايَتك…</p><button className="zz-btn zz-btn-light" type="button" onClick={stop}>إلغاء</button></div>
               ) : (
                 <div className="zz-form-footer">
-                  {step > 0 && <button className="zz-btn zz-btn-light" type="button" onClick={() => { setProblem(""); setStep(step - 1); moveFocus(); }}><Glyph name="back" /> رجوع</button>}
+                  {step > 0 && <button className="zz-btn zz-btn-light" type="button" onClick={() => goToStation(step - 1)}><Glyph name="back" /> رجوع</button>}
                   <button className="zz-btn zz-btn-primary" type="submit" disabled={readingPhoto || (step === 3 && !enabled)}>
                     {step === 3 ? options.mode === "film" ? "أنشئ مشاهد الفيلم" : "أنشئ حكايتي" : "متابعة"} <Glyph name={step === 3 ? "sparkle" : "forward"} />
                   </button>

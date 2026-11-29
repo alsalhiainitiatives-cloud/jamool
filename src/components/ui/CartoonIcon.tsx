@@ -77,6 +77,14 @@ const drawings = {
     <circle cx="21" cy="33" r="3.7" fill="#f79da8" />
     <Star x={51} y={11} fill="#f6b7bf" />
   </>,
+  planet: <>
+    <path d="M10 43c-3-5 8-15 20-21s23-9 27-5" fill="none" stroke="#a17acb" strokeWidth="4" />
+    <circle cx="33" cy="31" r="17" fill="#c1a5ed" />
+    <path d="M20 23c5-2 9-2 14 0m-11 5c4-1 7 0 10 1" fill="none" stroke="#fff1d6" />
+    <path d="M57 17c6 7-19 24-33 28-9 3-13 2-14-2" fill="none" stroke="#29213f" strokeWidth="6" />
+    <path d="M57 17c6 7-19 24-33 28-9 3-13 2-14-2" fill="none" stroke="#f9ce77" strokeWidth="3" />
+    <Star x={12} y={12} />
+  </>,
   imagination: <>
     <path d="M12 31q7-4 17 1l4 19q-8-5-20-3Z" fill="#9ed8e9" />
     <path d="M29 32q9-7 21-3l-1 18q-9-3-16 4Z" fill="#b2e4d6" />
