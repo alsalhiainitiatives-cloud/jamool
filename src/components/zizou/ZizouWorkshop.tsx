@@ -378,7 +378,11 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
         </header>
         <div className="zz-cards">
           {routes.map((route) => (
-            <button id={route.anchor} type="button" key={route.mode} className="zz-path" data-mode={route.mode} onClick={() => chooseMode(route.mode, route.anchor)}>
+            <a id={route.anchor} href={`#${route.anchor}`} key={route.mode} className="zz-path" data-mode={route.mode} onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              chooseMode(route.mode, route.anchor);
+            }}>
               <span className="zz-path-art">
                 <Image src={`/assets/zizou-journey/${route.robot}.webp`} alt="" width={440} height={route.height} sizes="(max-width: 650px) 128px, 275px" />
               </span>
@@ -386,7 +390,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
                 <span>{route.label}</span>
                 <span className="zz-path-arrow"><Glyph name="forward" size={20} /></span>
               </span>
-            </button>
+            </a>
           ))}
         </div>
       </section>
