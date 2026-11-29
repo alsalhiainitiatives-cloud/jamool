@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { AuthForm } from "./AuthForm";
 import { cn } from "@/lib/cn";
 import {
   addChild,
@@ -13,11 +14,8 @@ import {
   listChildren,
   myEntries,
   removeChild,
-  resetPassword,
   saveAccount,
-  signIn,
   signOut,
-  signUp,
   updatePassword,
   db,
   useSession,
@@ -79,7 +77,7 @@ export function AccountView() {
         initialName={(session.user.user_metadata?.full_name as string) ?? ""}
         onSaved={async () => {
           await load(session.user.id);
-          if (next?.startsWith("/")) router.push(next);
+          if (next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\") && new URL(next, location.origin).origin === location.origin) router.push(next);
         }}
       />
     );
@@ -313,100 +311,6 @@ function ProfileForm({ uid, email, initialName, onSaved }: { uid: string; email:
             احفظ وتابع
           </Button>
         </div>
-      </Panel>
-    </div>
-  );
-}
-
-function AuthForm() {
-  const [mode, setMode] = useState<"in" | "up" | "reset">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const go = async () => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      if (mode === "in") await signIn(email.trim(), password);
-      else if (mode === "up") {
-        const r = await signUp(email.trim(), password, name.trim());
-        if (r.needsConfirm) setMsg({ ok: true, text: "أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط، ثم عد وسجّل الدخول." });
-      } else {
-        await resetPassword(email.trim());
-        setMsg({ ok: true, text: "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك." });
-      }
-    } catch (e) {
-      setMsg({ ok: false, text: arabicError(e) });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="cc mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-2">
-      <div className="flex flex-col items-center gap-3 text-center md:items-start md:text-start">
-        <div className="flex gap-2">
-          <KindArt kind="drawing" size={70} />
-          <KindArt kind="story" size={70} />
-          <KindArt kind="photo" size={70} />
-          <KindArt kind="video" size={70} />
-        </div>
-        <h1 className="text-4xl">حساب العائلة والمدرسة</h1>
-        <p className="text-lg leading-8 text-ink-soft">سجّل لتضيف أطفالك أو طلابك، وترفع أعمالهم في المسابقات الإبداعية، وتصوّت لأجمل الأعمال.</p>
-        <ul className="cc-list" style={{ "--tone": "#2FA866" } as React.CSSProperties}>
-          <li>لا يحتاج الطفل إلى حساب خاص به.</li>
-          <li>نعرض الاسم الأول والعمر فقط.</li>
-          <li>كل عمل يراجعه فريق الجمعية قبل نشره.</li>
-        </ul>
-      </div>
-      <Panel>
-        <div className="cc-tabs mb-5 w-full">
-          {(
-            [
-              ["in", "دخول"],
-              ["up", "حساب جديد"],
-            ] as const
-          ).map(([m, l]) => (
-            <button key={m} type="button" className={cn("flex-1 justify-center", mode === m && "is-on")} onClick={() => setMode(m)}>
-              {l}
-            </button>
-          ))}
-        </div>
-        <form
-          className="grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go();
-          }}
-        >
-          {mode === "up" ? (
-            <label className="cc-field">
-              <span>الاسم</span>
-              <input className="cc-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required minLength={2} />
-            </label>
-          ) : null}
-          <label className="cc-field">
-            <span>البريد الإلكتروني</span>
-            <input className="cc-input" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-          </label>
-          {mode !== "reset" ? (
-            <label className="cc-field">
-              <span>كلمة المرور</span>
-              <input className="cc-input" type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={8} />
-              {mode === "up" ? <small>٨ أحرف على الأقل</small> : null}
-            </label>
-          ) : null}
-          {msg ? <p className={msg.ok ? "cc-ok" : "cc-error"}>{msg.text}</p> : null}
-          <Button size="lg" type="submit" disabled={busy}>
-            {busy ? "لحظة…" : mode === "in" ? "دخول" : mode === "up" ? "أنشئ الحساب" : "أرسل الرابط"}
-          </Button>
-          <button type="button" className="cc-link text-sm" onClick={() => setMode(mode === "reset" ? "in" : "reset")}>
-            {mode === "reset" ? "العودة لتسجيل الدخول" : "نسيت كلمة المرور؟"}
-          </button>
-        </form>
       </Panel>
     </div>
   );
