@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Glyph } from "@/components/ui/Glyph";
@@ -19,14 +18,13 @@ export function HeroBanner({ world }: { world: World }) {
       id="home-hero-cover"
       className={`jamool-cover jamool-cover--${world.hero}`}
       aria-labelledby="home-hero-title"
-      style={{ "--cover-accent": world.light } as CSSProperties}
     >
       <div className="jamool-cover-scene">
         <Image
           src={`/assets/home/covers/${world.hero}.webp`}
           alt=""
           fill
-          sizes="(max-width: 700px) 720px, 100vw"
+          sizes="(max-width: 740px) 95vw, (max-width: 1440px) 60vw, 54rem"
           loading="eager"
           fetchPriority={world.hero === "jamool" ? "high" : undefined}
         />

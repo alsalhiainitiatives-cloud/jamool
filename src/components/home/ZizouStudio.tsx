@@ -31,9 +31,7 @@ export function ZizouStudio() {
   }, [page, playing]);
 
   return (
-    <section aria-label="عالم زيزو" className="relative overflow-hidden bg-[#e3f1ff] py-10 sm:py-14">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_50%_at_50%_50%,rgb(150_210_255/0.25),transparent_70%)]" />
-
+    <section aria-label="عالم زيزو" className="relative overflow-hidden py-10 sm:py-14">
       <div className="container-page relative flex flex-col items-center">
         <h2 className="text-center text-[clamp(2rem,4.4vw,3.4rem)] font-bold leading-tight text-navy-deep">
           قصتك <span className="text-[#1a4fa6]">بطلها أنت</span>

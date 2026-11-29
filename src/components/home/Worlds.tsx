@@ -43,7 +43,7 @@ function Title({ world, seen, align = "center" }: { world: World; seen: boolean;
 
 function Shell({ world, children, className }: { world: World; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={`عالم ${world.name}`} style={{ "--world-surface": world.light } as CSSProperties} className={cn("relative overflow-hidden bg-[var(--world-surface)] py-16 sm:py-24", className)}>
+    <section aria-label={`عالم ${world.name}`} className={cn("relative overflow-hidden py-16 sm:py-24", className)}>
       {children}
     </section>
   );
