@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Glyph } from "@/components/ui/Glyph";
 import { filmFormat, renderFilm } from "@/lib/zizou/film";
+import type { PageLayout } from "./LookPicker";
 import type { SceneMedia, ZizouMode, ZizouStory } from "@/lib/zizou/types";
 
-export function StoryResult({ story, media, mode, demo, onRetry }: {
+export function StoryResult({ story, media, mode, layout, demo, onRetry }: {
   story: ZizouStory;
   media: SceneMedia[];
   mode: ZizouMode;
+  layout: PageLayout;
   demo: boolean;
   onRetry: (index: number) => void;
 }) {
@@ -97,7 +99,7 @@ export function StoryResult({ story, media, mode, demo, onRetry }: {
         {story.attribution && <p className="zz-credit">عن «{story.attribution.title}» بقلم {story.attribution.author}</p>}
       </header>
       {!demo && active && <div className="zz-status" role="status"><span className="zz-spinner" /> نرسم المشاهد ونسجّل الرواية ({ready.toLocaleString("ar-SA")} من {media.length.toLocaleString("ar-SA")})</div>}
-      <div className="zz-book">
+      <div className="zz-book" data-layout={layout}>
         <div className="zz-book-picture">
           {sceneMedia.image ? (
             <Image unoptimized src={sceneMedia.image} alt={`رسم مشهد ${scene.title}`} fill sizes="(max-width: 760px) 95vw, 58vw" />

@@ -52,6 +52,12 @@ export function readImage(value: unknown): { data: string; bytes: Buffer; type: 
 }
 
 type Photo = ReturnType<typeof readImage>;
+
+export function readCompanionPhotos(value: unknown, count: number): Photo[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length !== count || value.length > 3) throw new ZizouRequestError(400, "photo");
+  return value.map((entry) => entry === null ? undefined : readImage(entry));
+}
 export function photoHash(photo: Photo) {
   return photo ? createHash("sha256").update(photo.bytes).digest("base64url") : "";
 }
@@ -61,6 +67,7 @@ export type MediaGrant = {
   index: number;
   expires: number;
   photo: string;
+  companions?: { name: string; photo: string }[];
   style: StoryOptions["style"];
   voice: StoryOptions["voice"];
   characters: string;
@@ -139,10 +146,10 @@ async function openai(path: string, body: object | FormData, signal: AbortSignal
   return response;
 }
 
-async function moderate(text: string, signal: AbortSignal, photo?: Photo) {
+async function moderate(text: string, signal: AbortSignal, photos: Photo[] = []) {
   const response = await openai("moderations", {
     model: "omni-moderation-latest",
-    input: [{ type: "text", text }, ...(photo ? [{ type: "image_url", image_url: { url: photo.data } }] : [])],
+    input: [{ type: "text", text }, ...photos.flatMap((photo) => photo ? [{ type: "image_url", image_url: { url: photo.data } }] : [])],
   }, signal);
   const data = await response.json() as { results?: { flagged?: boolean }[] };
   if (data.results?.[0]?.flagged) throw new ZizouRequestError(422, "review");
@@ -168,9 +175,9 @@ function outputText(value: unknown, maximum: number) {
   return value.trim();
 }
 
-export async function writeStory(options: StoryOptions, source: SourceStory | null, photo: Photo, signal: AbortSignal) {
+export async function writeStory(options: StoryOptions, source: SourceStory | null, photos: Photo[], signal: AbortSignal) {
   const age = audiences.find(({ id }) => id === options.audience)!;
-  await moderate([options.hero, options.idea, ...options.supporting.flatMap(({ name, role }) => [name, role])].join("\n"), signal, photo);
+  await moderate([options.hero, options.idea, ...options.supporting.flatMap(({ name, role }) => [name, role])].join("\n"), signal, photos);
   const response = await openai("responses", {
     model: process.env.ZIZOU_TEXT_MODEL || "gpt-4.1-mini",
     store: false,
@@ -206,26 +213,33 @@ export async function writeStory(options: StoryOptions, source: SourceStory | nu
   return { story, characters };
 }
 
-export async function illustrate(grant: MediaGrant, photo: Photo, signal: AbortSignal) {
+export async function illustrate(grant: MediaGrant, photo: Photo, companions: Photo[], signal: AbortSignal) {
   const style = styles.find(({ id }) => id === grant.style)!;
   const model = process.env.ZIZOU_IMAGE_MODEL || "gpt-image-1.5";
+  const references = [...(photo ? [photo] : []), ...companions.filter((item) => item !== undefined)];
+  const companionNames = grant.companions?.filter((item) => item.photo).map(({ name }) => name) ?? [];
   const prompt = [
     "Create one beautiful landscape-format frame for an age-appropriate Arabic children's story. No text, letters, captions, watermarks or logos.",
     `Visual medium: ${style.description}.`,
-    photo ? "Use the attached reference solely for visual continuity of the protagonist. If it is a portrait, interpret likeness as a respectful character in the selected medium. If it is an illustration, retain its character design and show a new shot. Use age-appropriate attire." : "",
+    photo && grant.photo ? "The first image is the protagonist. Interpret their likeness respectfully in the selected medium." : "",
+    photo && !grant.photo ? "The first image is an earlier illustration. Retain its character designs and show the new shot." : "",
+    companionNames.length ? `The remaining portrait references correspond, in order, to these companions: ${JSON.stringify(companionNames)}. Use them only to guide the likeness of companions who appear in this scene.` : "",
+    "Use age-appropriate attire.",
     `Recurring character designs: ${grant.characters}`,
     `This scene: ${grant.scene.art}`,
   ].join("\n");
   const settings = { model, prompt, size: "1536x1024", quality: "medium", output_format: "webp", output_compression: 82 };
   let body: FormData | typeof settings = settings;
-  if (photo) {
+  if (references.length) {
     const form = new FormData();
     for (const [key, value] of Object.entries(settings)) form.set(key, String(value));
     if (model !== "gpt-image-1-mini") form.set("input_fidelity", "high");
-    form.set("image[]", new Blob([new Uint8Array(photo.bytes)], { type: `image/${photo.type}` }), `reference.${photo.type}`);
+    references.forEach((reference, index) => {
+      form.append("image[]", new Blob([new Uint8Array(reference.bytes)], { type: `image/${reference.type}` }), `reference-${index}.${reference.type}`);
+    });
     body = form;
   }
-  const response = await openai(photo ? "images/edits" : "images/generations", body, signal);
+  const response = await openai(references.length ? "images/edits" : "images/generations", body, signal);
   const rendered = await response.json() as { data?: { b64_json?: string }[] };
   const image = rendered.data?.[0]?.b64_json;
   if (!image) throw new ZizouRequestError(502, "unavailable");

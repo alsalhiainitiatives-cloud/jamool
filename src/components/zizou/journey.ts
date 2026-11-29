@@ -9,18 +9,20 @@ export const routes = [
 
 export const stations = [
   { label: "الفكرة", title: "ما فكرة حكايتك؟", icon: "imagination", audio: "idea", guide: "اختر فكرةً تعجبك، أو اكتب فكرتك. يمكنك أيضًا أن تحكيها لي بالمايكروفون." },
-  { label: "الشخصيات", title: "مَن بطل الحكاية؟", icon: "teammates", audio: "characters", guide: "اكتب اسم البطل. وإن أحببت، أضف صورته بموافقة ولي أمرك. من سيرافقك؟ أحد أفراد الأسرة، أم أصدقاء المدرسة؟" },
-  { label: "الشكل والصوت", title: "كيف تبدو حكايتك؟", icon: "art", audio: "style", guide: "اختر كيف نرسم الحكاية، ومن تحب أن يرويها. ثم اختر عمر القارئ." },
+  { label: "الشخصيات", title: "مَن بطل الحكاية؟", icon: "teammates", audio: "characters", guide: "املأ بطاقة البطل. أضف اسمه وصورته إن أحببت، ثم اختر من سيرافقه في المغامرة. اطلب موافقة ولي أمرك قبل إضافة أي صورة." },
+  { label: "الشكل والصوت", title: "كيف تبدو حكايتك؟", icon: "art", audio: "style", guide: "جرّب أساليب الرسم وشاهد المعاينة. اختر شكل صفحات الحكاية، ثم اختر من يرويها وعمر القارئ." },
   { label: "المراجعة", title: "حكايتك جاهزة للانطلاق!", icon: "storyFilm", audio: "review", guide: "لنراجع اختياراتك. إذا كان كل شيء كما تحب، اطلب من ولي أمرك الموافقة، ولنبدأ الحكاية." },
 ] as const satisfies readonly { label: string; title: string; icon: CartoonIconName; audio: string; guide: string }[];
+
+export const filmStyleStation = { ...stations[2], audio: "film-style", guide: "جرّب أساليب الرسم وشاهد كيف ستبدو مشاهد فيلمك. ثم اختر من يرويه وعمر المشاهد." };
 
 export const libraryStation = { ...stations[0], label: "القصة", title: "اختر قصة من المكتبة", audio: "library", guide: "اختر قصة من المكتبة. يمكنك أيضًا أن تحكي لي كيف تتخيّل نفسك بطلَها." };
 
 export const inspirations = [
-  { label: "مغامرة", icon: "toybox", idea: "يعثر طفل على خريطة في صندوق قديم، فيبحث عن كنز يعرف قيمته أهل القرية." },
-  { label: "خيال", icon: "imagination", idea: "في حديقةٍ تنبت فيها النجوم، يجد طفل بذرةً لا تضيء إلا عندما يتعاون الأصدقاء." },
-  { label: "علوم", icon: "robot", idea: "يصنع طفل روبوتًا للمساعدة في المدرسة، ثم يتعاون مع أصدقائه لحل مشكلة لم يتوقّعوها." },
-  { label: "طبيعة", icon: "sprout", idea: "يجد طفل طائرًا صغيرًا ضلّ طريقه، فيتعلّم كيف يعيده إلى مكانٍ آمن." },
-  { label: "صداقة", icon: "teammates", idea: "ينتقل طفل إلى مدرسة جديدة، وتبدأ صداقته الأولى حين يشارك فكرةً في مشروع الصف." },
-  { label: "فضاء", icon: "planet", idea: "يهبط طفل على كوكبٍ فقد ألوانه، ويساعد سكانه على إعادتها بطرقٍ مبتكرة." },
-] as const satisfies readonly { label: string; icon: CartoonIconName; idea: string }[];
+  { label: "مغامرة", art: "adventure", idea: "يعثر طفل على خريطة في صندوق قديم، فيبحث عن كنز يعرف قيمته أهل القرية." },
+  { label: "خيال", art: "imagination", idea: "في حديقةٍ تنبت فيها النجوم، يجد طفل بذرةً لا تضيء إلا عندما يتعاون الأصدقاء." },
+  { label: "علوم", art: "science", idea: "يصنع طفل روبوتًا للمساعدة في المدرسة، ثم يتعاون مع أصدقائه لحل مشكلة لم يتوقّعوها." },
+  { label: "طبيعة", art: "nature", idea: "يجد طفل طائرًا صغيرًا ضلّ طريقه، فيتعلّم كيف يعيده إلى مكانٍ آمن." },
+  { label: "صداقة", art: "friendship", idea: "ينتقل طفل إلى مدرسة جديدة، وتبدأ صداقته الأولى حين يشارك فكرةً في مشروع الصف." },
+  { label: "فضاء", art: "space", idea: "يهبط طفل على كوكبٍ فقد ألوانه، ويساعد سكانه على إعادتها بطرقٍ مبتكرة." },
+] as const satisfies readonly { label: string; art: string; idea: string }[];

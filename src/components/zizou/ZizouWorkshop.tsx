@@ -2,15 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { CartoonIcon } from "@/components/ui/CartoonIcon";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/ui/Glyph";
-import { audiences, styles, voices, type CatalogItem, type SceneMedia, type StoryOptions, type ZizouMode, type ZizouStory } from "@/lib/zizou/types";
+import { styles, voices, type CatalogItem, type SceneMedia, type StoryOptions, type ZizouMode, type ZizouStory } from "@/lib/zizou/types";
 import { StoryResult } from "./StoryResult";
 
 import { IdeaInput } from "./IdeaInput";
-import { GuideVoice, JourneyMap } from "./JourneyGuide";
-import { inspirations, libraryStation, routes, stations } from "./journey";
+import { JourneyMap, useGuideAudio } from "./JourneyGuide";
+import { CastCard } from "./CastCard";
+import { LookPicker, pageLayouts, type PageLayout } from "./LookPicker";
+import { filmStyleStation, inspirations, libraryStation, routes, stations } from "./journey";
 
 const sample: ZizouStory = {
   title: "الفانوس الذي أضاء الغابة",
@@ -23,7 +24,10 @@ const sample: ZizouStory = {
 };
 const sampleMedia: SceneMedia[] = ["forest", "dragons", "cave"].map((name) => ({ image: `/assets/zizou-story/${name}.webp`, loading: false }));
 
-const initial: StoryOptions = { mode: "original", hero: "", gender: "girl", supporting: [], audience: "young", style: "watercolor", voice: "narratress", idea: "", sourceId: "", consent: false };
+type Companion = StoryOptions["supporting"][number] & { id: string };
+type Draft = Omit<StoryOptions, "supporting"> & { supporting: Companion[] };
+
+const initial: Draft = { mode: "original", hero: "", gender: "girl", supporting: [], audience: "young", style: "watercolor", voice: "narratress", idea: "", sourceId: "", consent: false };
 const errors: Record<string, string> = {
   invalid: "راجع الحقول المطلوبة وحاول مرة أخرى.",
   consent: "اطلب من ولي الأمر قراءة الموافقة وتأكيدها.",
@@ -37,7 +41,7 @@ const errors: Record<string, string> = {
   unavailable: "تعذّر إكمال الطلب. حاول مجددًا.",
 };
 
-type Run = { tokens: string[]; photo?: string; firstImage?: string; reference?: string; controller: AbortController };
+type Run = { tokens: string[]; photo?: string; companionPhotos?: (string | null)[]; firstImage?: string; reference?: string; controller: AbortController };
 
 async function json<T>(url: string, body: object, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
@@ -53,7 +57,7 @@ async function compressPhoto(file: File) {
     const image = new window.Image();
     image.src = original;
     await image.decode();
-    const scale = Math.min(1, 960 / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, 720 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -62,19 +66,31 @@ async function compressPhoto(file: File) {
     context.fillStyle = "#fff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", .85);
+    const portrait = canvas.toDataURL("image/jpeg", .82);
+    if (portrait.length <= 450_000) return portrait;
+    const compressed = canvas.toDataURL("image/jpeg", .6);
+    if (compressed.length > 450_000) throw new Error("photo");
+    return compressed;
   } finally {
     URL.revokeObjectURL(original);
   }
+}
+
+function stationFor(step: number, mode: ZizouMode) {
+  if (step === 0 && mode === "adaptation") return libraryStation;
+  if (step === 2 && mode === "film") return filmStyleStation;
+  return stations[step];
 }
 
 export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   const [options, setOptions] = useState(initial);
   const [journey, setJourney] = useState(false);
   const [step, setStep] = useState(0);
-  const [photo, setPhoto] = useState<string>();
-  const [readingPhoto, setReadingPhoto] = useState(false);
-  const photoVersion = useRef(0);
+  const [photos, setPhotos] = useState<Record<string, string | undefined>>({});
+  const [photoLoads, setPhotoLoads] = useState<string[]>([]);
+  const pendingPhotos = useRef(new Map<string, symbol>());
+  const [layout, setLayout] = useState<PageLayout>("spread");
+  const { audio: guide, silent, play: playGuide, pause: pauseGuide, toggle: toggleGuide } = useGuideAudio();
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [catalogStatus, setCatalogStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [status, setStatus] = useState<"idle" | "writing" | "ready">("idle");
@@ -88,12 +104,11 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   const workshop = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const lobby = useRef<HTMLHeadingElement>(null);
-  const guide = useRef<HTMLAudioElement>(null);
   const currentRoute = routes.find(({ mode }) => mode === options.mode)!;
   const selectedSource = catalog.find(({ id }) => id === options.sourceId);
   const chosenStyle = styles.find(({ id }) => id === options.style)!;
   const isAdaptation = options.mode === "adaptation";
-  const station = step === 0 && isAdaptation ? libraryStation : stations[step];
+  const station = stationFor(step, options.mode);
   const stationTitle = step === 0 && options.mode === "film" ? "ما فكرة فيلمك؟" : station.title;
 
   useEffect(() => () => active.current?.controller.abort(), []);
@@ -121,11 +136,13 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     setDemo(false);
     setProblem("");
     setStep(0);
-    setPhoto(undefined);
-    photoVersion.current++;
-    setReadingPhoto(false);
+    pauseGuide();
+    setPhotos({});
+    pendingPhotos.current.clear();
+    setPhotoLoads([]);
+    setLayout("spread");
     setOptions({ ...initial, mode });
-  }, []);
+  }, [pauseGuide]);
 
   const moveFocus = useCallback(() => {
     requestAnimationFrame(() => {
@@ -143,17 +160,19 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
         return;
       }
       reset(route.mode);
+      playGuide(stationFor(0, route.mode).audio);
       if (route.mode === "adaptation") void loadCatalog();
       moveFocus();
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
     return () => window.removeEventListener("hashchange", applyHash);
-  }, [loadCatalog, moveFocus, reset]);
+  }, [loadCatalog, moveFocus, playGuide, reset]);
 
   function chooseMode(mode: ZizouMode, anchor: string) {
     reset(mode);
     setJourney(true);
+    playGuide(stationFor(0, mode).audio);
     if (window.location.hash !== `#${anchor}`) {
       window.history.pushState(null, "", `#${anchor}`);
     }
@@ -174,6 +193,8 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   function goToStation(next: number) {
     setProblem("");
     setStep(next);
+    if (next < step && options.consent) setOptions((current) => ({ ...current, consent: false }));
+    playGuide(stationFor(next, options.mode).audio);
     moveFocus();
   }
 
@@ -182,28 +203,38 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     setProblem("");
   }
 
-  function update<Key extends keyof StoryOptions>(key: Key, value: StoryOptions[Key]) {
+  function update<Key extends keyof Draft>(key: Key, value: Draft[Key]) {
     setOptions((current) => ({ ...current, [key]: value }));
     setProblem("");
   }
 
-  async function uploadPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!file) return;
-    const version = ++photoVersion.current;
-    setReadingPhoto(true);
+  function clearPhoto(id: string) {
+    pendingPhotos.current.delete(id);
+    setPhotoLoads((current) => current.filter((entry) => entry !== id));
+    setPhotos((current) => ({ ...current, [id]: undefined }));
+  }
+
+  async function uploadPhoto(id: string, file: File) {
+    const request = Symbol();
+    pendingPhotos.current.set(id, request);
+    setPhotoLoads((current) => current.includes(id) ? current : [...current, id]);
     try {
       const compressed = await compressPhoto(file);
-      if (photoVersion.current === version) {
-        setPhoto(compressed);
-        setProblem("");
-      }
+      if (pendingPhotos.current.get(id) !== request) return;
+      setPhotos((current) => ({ ...current, [id]: compressed }));
+      setProblem("");
     } catch {
-      if (photoVersion.current === version) setProblem("اختر صورة واضحة بصيغة JPEG أو PNG أو WebP، بحجم لا يتجاوز 12 ميغابايت.");
+      if (pendingPhotos.current.get(id) === request) setProblem("اختر صورة JPEG أو PNG أو WebP أصغر من 12 ميغابايت.");
     } finally {
-      if (photoVersion.current === version) setReadingPhoto(false);
+      if (pendingPhotos.current.get(id) === request) {
+        pendingPhotos.current.delete(id);
+        setPhotoLoads((current) => current.filter((entry) => entry !== id));
+      }
     }
+  }
+
+  function updateCompanion(id: string, fields: Partial<Pick<Companion, "name" | "role">>) {
+    update("supporting", options.supporting.map((person) => person.id === id ? { ...person, ...fields } : person));
   }
 
   async function generateScene(run: Run, index: number, image: boolean, audio: boolean) {
@@ -213,7 +244,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     try {
       const reference = index > 0 ? run.reference : undefined;
       const data = await json<{ image?: string; audio?: string; reference?: string; imageError?: string; audioError?: string }>("/api/zizou/media", {
-        token: run.tokens[index], image, audio, ...(image ? { photo: run.photo ?? (reference ? run.firstImage : undefined), reference } : {}),
+        token: run.tokens[index], image, audio, ...(image ? { photo: run.photo ?? (reference ? run.firstImage : undefined), companionPhotos: run.companionPhotos, reference } : {}),
       }, run.controller.signal);
       if (active.current !== run) return;
       if (index === 0 && data.image && data.reference) {
@@ -236,14 +267,21 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     if (!enabled || status === "writing") return;
     setProblem("");
     setDemo(false);
-    guide.current?.pause();
+    pauseGuide();
     setStatus("writing");
-    const run: Run = { tokens: [], photo, controller: new AbortController() };
+    const named = options.supporting.filter(({ name }) => name.trim());
+    const portraits = named.map(({ id }) => photos[id] ?? null);
+    const run: Run = {
+      tokens: [],
+      photo: photos.hero,
+      companionPhotos: portraits.some(Boolean) ? portraits : undefined,
+      controller: new AbortController(),
+    };
     active.current = run;
     pending.current.clear();
     try {
       const data = await json<{ story: ZizouStory; tokens: string[] }>("/api/zizou/story", {
-        options: { ...options, supporting: options.supporting.filter(({ name }) => name.trim()) }, photo,
+        options: { ...options, supporting: named.map(({ name, role }) => ({ name, role })) }, photo: run.photo, companionPhotos: run.companionPhotos,
       }, run.controller.signal);
       if (active.current !== run) return;
       run.tokens = data.tokens;
@@ -251,7 +289,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       setResultVersion((version) => version + 1);
       setMedia(data.tokens.map(() => ({ loading: true })));
       setStatus("ready");
-      setPhoto(undefined);
+      setPhotos({});
       moveFocus();
       await generateScene(run, 0, true, true);
       for (let i = 1; i < run.tokens.length && !run.controller.signal.aborted; i += 2) {
@@ -271,7 +309,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       setProblem(isAdaptation ? "اختر قصة من المكتبة." : "اكتب فكرة قصيرة أو اختر فكرة من الاقتراحات.");
     } else if (step === 1 && !options.hero.trim()) {
       setProblem("اكتب الاسم الأول لبطل القصة.");
-    } else if (step === 1 && options.supporting.some(({ name, role }) => Boolean(name.trim()) !== Boolean(role.trim()))) {
+    } else if (step === 1 && options.supporting.some(({ id, name, role }) => Boolean(name.trim()) !== Boolean(role.trim()) || (photos[id] && !name.trim()))) {
       setProblem("اكتب اسم كل شخصية إضافية ودورها، أو احذف صفّها.");
     } else if (step === 3) {
       if (!options.consent) setProblem(errors.consent);
@@ -285,6 +323,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     active.current?.controller.abort();
     active.current = null;
     pending.current.clear();
+    pauseGuide();
     setProblem("");
     setDemo(true);
     setStory(sample);
@@ -331,15 +370,22 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       <div className="zz-journey-nav">
         <button className="zz-text-button" type="button" onClick={leaveJourney}><Glyph name="back" size={19} /> عالم زيزو</button>
         <span>{currentRoute.label}</span>
+        {status !== "ready" && (
+          <button type="button" className="zz-sound" aria-label={silent ? "تفعيل الإرشاد الصوتي" : "كتم الإرشاد الصوتي"} onClick={() => toggleGuide(station.audio)}>
+            <Glyph name="volume" size={21} />
+            {silent && <span aria-hidden="true" />}
+          </button>
+        )}
       </div>
       <section id="workshop" ref={workshop} className="zz-workshop" aria-labelledby="zizou-workshop">
+        {status !== "ready" && <JourneyMap step={step} adaptation={isAdaptation} onReturn={goToStation} disabled={status === "writing"} />}
         <header className="zz-workshop-title">
           <h1 id="zizou-workshop" ref={heading} tabIndex={-1}>{status === "ready" ? "الحكاية بين يديك" : stationTitle}</h1>
           {status === "ready" && <button className="zz-btn zz-btn-light" type="button" onClick={() => chooseMode(options.mode, currentRoute.anchor)}><Glyph name="plus" /> ابدأ من جديد</button>}
         </header>
         {status === "ready" && story ? (
           <>
-            <StoryResult key={resultVersion} story={story} media={media} mode={options.mode} demo={demo} onRetry={(index) => {
+            <StoryResult key={resultVersion} story={story} media={media} mode={options.mode} layout={layout} demo={demo} onRetry={(index) => {
               if (!active.current) return;
               setProblem("");
               void generateScene(active.current, index, !media[index].image, !media[index].audio);
@@ -348,92 +394,103 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
           </>
         ) : (
           <div className="zz-studio">
-            <JourneyMap step={step} adaptation={isAdaptation} onReturn={goToStation} disabled={status === "writing"} />
-            <GuideVoice key={station.audio} clip={station.audio} message={station.guide} audio={guide} />
             <form className="zz-form" onSubmit={submit}>
-              {step === 0 && (isAdaptation ? (
-                <>
-                  {catalogStatus === "loading" && <p className="zz-status" role="status"><span className="zz-spinner" /> نفتح المكتبة…</p>}
-                  {catalogStatus === "error" && <button type="button" className="zz-btn zz-btn-light" onClick={loadCatalog}>أعد فتح المكتبة</button>}
-                  <div className="zz-catalog">
-                    {catalog.map((item) => (
-                      <button key={item.id} type="button" aria-pressed={item.id === options.sourceId} onClick={() => update("sourceId", item.id)}>
-                        <Image src={item.cover ?? "/assets/zizou-story/cave.webp"} alt="" width={82} height={88} />
-                        <span><strong>{item.title}</strong><small>{item.author}{item.sample ? " · قصة تجريبية" : ""}</small></span>
+              <p className="sr-only">{station.guide}</p>
+              <div key={step} className="zz-chapter">
+                {step === 0 && (isAdaptation ? (
+                  <>
+                    {catalogStatus === "loading" && <p className="zz-status" role="status"><span className="zz-spinner" /> نفتح المكتبة…</p>}
+                    {catalogStatus === "error" && <button type="button" className="zz-btn zz-btn-light" onClick={loadCatalog}>أعد فتح المكتبة</button>}
+                    <div className="zz-catalog">
+                      {catalog.map((item) => (
+                        <button key={item.id} type="button" aria-pressed={item.id === options.sourceId} onClick={() => update("sourceId", item.id)}>
+                          <Image src={item.cover ?? "/assets/zizou-story/cave.webp"} alt="" width={82} height={88} />
+                          <span><strong>{item.title}</strong><small>{item.author}{item.sample ? " · قصة تجريبية" : ""}</small></span>
+                        </button>
+                      ))}
+                    </div>
+                    <IdeaInput label="كيف تتخيّل نفسك بطل القصة؟ (اختياري)" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
+                  </>
+                ) : (
+                  <>
+                    <div className="zz-ideas" aria-label="أفكار مقترحة" role="group">
+                      {inspirations.map(({ label, idea, art }) => (
+                        <button key={label} type="button" aria-pressed={options.idea === idea} onClick={() => update("idea", idea)}>
+                          <Image src={`/assets/zizou-journey/ideas/${art}.webp`} alt="" width={480} height={480} sizes="(max-width: 570px) 28vw, 160px" />
+                          <span>{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <IdeaInput label="فكرتك" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
+                  </>
+                ))}
+                {step === 1 && (
+                  <div className="zz-cast">
+                    <CastCard title="بطاقة البطل" nameLabel="الاسم الأول" name={options.hero} photo={photos.hero} busy={photoLoads.includes("hero")} primary onName={(name) => update("hero", name)} onPhoto={(file) => void uploadPhoto("hero", file)} onClear={() => clearPhoto("hero")}>
+                      <fieldset className="zz-picks zz-gender">
+                        <legend>البطل</legend>
+                        <div>
+                          <button type="button" aria-pressed={options.gender === "girl"} onClick={() => update("gender", "girl")}>بنت</button>
+                          <button type="button" aria-pressed={options.gender === "boy"} onClick={() => update("gender", "boy")}>ولد</button>
+                        </div>
+                      </fieldset>
+                    </CastCard>
+                    {options.supporting.map(({ id, name, role }, index) => {
+                      const title = `الرفيق ${(index + 1).toLocaleString("ar-SA")}`;
+                      return (
+                        <CastCard key={id} title={title} nameLabel={`اسم الشخصية ${index + 1}`} name={name} photo={photos[id]} busy={photoLoads.includes(id)} onName={(value) => updateCompanion(id, { name: value })} onPhoto={(file) => void uploadPhoto(id, file)} onClear={() => clearPhoto(id)} onRemove={() => {
+                          clearPhoto(id);
+                          update("supporting", options.supporting.filter((person) => person.id !== id));
+                        }}>
+                          <label className="zz-field">
+                            <span>علاقتك به</span>
+                            <select aria-label={`دور الشخصية ${index + 1}`} value={role} onChange={(event) => updateCompanion(id, { role: event.target.value })}>
+                              <option value="">اختر</option>
+                              <option>من الأسرة</option>
+                              <option>صديق أو صديقة</option>
+                              <option>زميل من المدرسة</option>
+                              <option>شخصية خيالية</option>
+                            </select>
+                          </label>
+                        </CastCard>
+                      );
+                    })}
+                    {options.supporting.length < 3 && (
+                      <button className="zz-add-companion" type="button" onClick={() => update("supporting", [...options.supporting, { id: crypto.randomUUID(), name: "", role: "" }])}>
+                        <span><Glyph name="plus" size={26} /></span> أضف شخصية
                       </button>
-                    ))}
+                    )}
+                    <p className="zz-cast-note">أضف الصور بموافقة وليّ الأمر.</p>
                   </div>
-                  <IdeaInput label="كيف تتخيّل نفسك بطل القصة؟ (اختياري)" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
-                </>
-              ) : (
-                <>
-                  <div className="zz-ideas" aria-label="أفكار مقترحة" role="group">
-                    {inspirations.map(({ label, idea, icon }) => (
-                      <button key={label} type="button" aria-pressed={options.idea === idea} onClick={() => update("idea", idea)}>
-                        <CartoonIcon name={icon} size={38} />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <IdeaInput label="فكرتك" idea={options.idea} onChange={(idea) => update("idea", idea)} onAppend={appendIdea} guide={guide} />
-                </>
-              ))}
-              {step === 1 && (
-                <>
-                  <div className="zz-fields">
-                    <label className="zz-field"><span>الاسم الأول</span><input autoComplete="off" maxLength={32} placeholder="مثلًا: سلمى" value={options.hero} onChange={(event) => update("hero", event.target.value)} /></label>
-                    <fieldset className="zz-picks"><legend>شخصية البطل</legend><div>{[["girl", "بطلة"], ["boy", "بطل"]].map(([id, label]) => <button key={id} type="button" aria-pressed={options.gender === id} onClick={() => update("gender", id as StoryOptions["gender"])}>{label}</button>)}</div></fieldset>
-                  </div>
-                  <div className="zz-photo">
-                    {photo ? <Image unoptimized src={photo} width={62} height={62} alt="صورة البطل المختارة" /> : <span className="zz-photo-icon"><Glyph name="plus" /></span>}
-                    <div><strong>صورة البطل <small>اختياري</small></strong><p>أضفها بموافقة ولي الأمر.</p></div>
-                    <label className="zz-btn zz-btn-light zz-file">{readingPhoto ? "نجهّز الصورة…" : photo ? "استبدال" : "اختر صورة"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPhoto} aria-label="اختر صورة البطل" /></label>
-                    {photo && <button className="zz-icon-button" aria-label="حذف الصورة" type="button" onClick={() => { photoVersion.current++; setPhoto(undefined); setReadingPhoto(false); }}><Glyph name="trash" /></button>}
-                  </div>
-                  <fieldset className="zz-support">
-                    <legend>من يرافقه في المغامرة؟ <small>اختياري</small></legend>
-                    {options.supporting.map((item, i) => (
-                      <div key={i} className="zz-support-row">
-                        <input aria-label={`اسم الشخصية ${i + 1}`} autoComplete="off" placeholder="الاسم الأول" value={item.name} maxLength={32} onChange={(event) => update("supporting", options.supporting.map((person, n) => n === i ? { ...person, name: event.target.value } : person))} />
-                        <input aria-label={`دور الشخصية ${i + 1}`} placeholder="مثلًا: أخ، صديقة" value={item.role} maxLength={32} onChange={(event) => update("supporting", options.supporting.map((person, n) => n === i ? { ...person, role: event.target.value } : person))} />
-                        <button className="zz-icon-button" aria-label={`حذف الشخصية ${i + 1}`} type="button" onClick={() => update("supporting", options.supporting.filter((_, n) => n !== i))}><Glyph name="trash" /></button>
-                      </div>
-                    ))}
-                    {options.supporting.length < 3 && <button className="zz-text-button" type="button" onClick={() => update("supporting", [...options.supporting, { name: "", role: "" }])}><Glyph name="plus" /> أضف شخصية</button>}
-                  </fieldset>
-                </>
-              )}
-              {step === 2 && (
-                <>
-                  <fieldset className="zz-picks"><legend>كيف تتخيّل الرسوم؟</legend><div className="zz-style-grid">{styles.map((style) => <button type="button" key={style.id} aria-pressed={options.style === style.id} onClick={() => update("style", style.id)}><span className={`zz-swatch zz-swatch-${style.id}`} aria-hidden="true" />{style.label}</button>)}</div></fieldset>
-                  <div className="zz-fields">
-                    <fieldset className="zz-picks"><legend>صوت الراوي</legend><div>{voices.map((voice) => <button type="button" key={voice.id} aria-pressed={options.voice === voice.id} onClick={() => update("voice", voice.id)}><Glyph name="volume" size={17} />{voice.label}</button>)}</div></fieldset>
-                    <fieldset className="zz-picks"><legend>عمر القارئ</legend><div>{audiences.map((audience) => <button type="button" key={audience.id} aria-pressed={options.audience === audience.id} onClick={() => update("audience", audience.id)}>{audience.label}</button>)}</div></fieldset>
-                  </div>
-                </>
-              )}
-              {step === 3 && (
-                <>
-                  <dl className="zz-summary">
-                    <div><dt>{isAdaptation ? "القصة" : "الفكرة"}</dt><dd>{selectedSource?.title && isAdaptation ? selectedSource.title : options.idea}</dd></div>
-                    {isAdaptation && options.idea.trim() && <div><dt>أمنيتك</dt><dd>{options.idea}</dd></div>}
-                    <div><dt>الشخصيات</dt><dd>{[options.hero, ...options.supporting.map((person) => person.name)].filter(Boolean).join("، ")}</dd></div>
-                    <div><dt>الرسم والصوت</dt><dd>{chosenStyle.label} · {voices.find(({ id }) => id === options.voice)?.label}</dd></div>
-                  </dl>
-                  {enabled ? (
-                    <label className="zz-consent"><input type="checkbox" checked={options.consent} onChange={(event) => update("consent", event.target.checked)} /><span>أنا ولي الأمر وأوافق على إرسال تفاصيل الحكاية والصورة المختارة إلى OpenAI لإنشائها. <Link href="/privacy">الخصوصية</Link></span></label>
-                  ) : (
-                    <div className="zz-note"><p>توليد القصص غير متاح حاليًا. جرّب عارض الحكايات مع قصة قصيرة جاهزة.</p><button type="button" className="zz-btn zz-btn-light" onClick={showDemo}><Glyph name="play" /> شاهد الحكاية</button></div>
-                  )}
-                </>
-              )}
+                )}
+                {step === 2 && <LookPicker options={options} change={(patch) => {
+                    setOptions((current) => ({ ...current, ...patch }));
+                    setProblem("");
+                  }} layout={layout} setLayout={setLayout} />}
+                {step === 3 && (
+                  <>
+                    <dl className="zz-summary">
+                      <div><dt>{isAdaptation ? "القصة" : "الفكرة"}</dt><dd>{selectedSource?.title && isAdaptation ? selectedSource.title : options.idea}</dd></div>
+                      {isAdaptation && options.idea.trim() && <div><dt>أمنيتك</dt><dd>{options.idea}</dd></div>}
+                      <div><dt>الشخصيات</dt><dd>{[options.hero, ...options.supporting.map((person) => person.name)].filter(Boolean).join("، ")}</dd></div>
+                      <div><dt>الرسم والصوت</dt><dd>{chosenStyle.label} · {voices.find(({ id }) => id === options.voice)?.label}</dd></div>
+                      {options.mode !== "film" && <div><dt>الصفحات</dt><dd>{pageLayouts.find(({ id }) => id === layout)?.label}</dd></div>}
+                    </dl>
+                    {enabled ? (
+                      <label className="zz-consent"><input type="checkbox" checked={options.consent} onChange={(event) => update("consent", event.target.checked)} /><span>أنا ولي الأمر وأوافق على إرسال تفاصيل الحكاية والصور المختارة إلى OpenAI لإنشائها. <Link href="/privacy">الخصوصية</Link></span></label>
+                    ) : (
+                      <div className="zz-note"><p>توليد القصص غير متاح حاليًا. جرّب عارض الحكايات مع قصة قصيرة جاهزة.</p><button type="button" className="zz-btn zz-btn-light" onClick={showDemo}><Glyph name="play" /> شاهد الحكاية</button></div>
+                    )}
+                  </>
+                )}
+              </div>
               {problem && <p className="zz-problem" role="alert">{problem}</p>}
               {status === "writing" ? (
                 <div className="zz-form-footer"><p className="zz-status" role="status"><span className="zz-spinner" /> يكتب زيزو حكايَتك…</p><button className="zz-btn zz-btn-light" type="button" onClick={stop}>إلغاء</button></div>
               ) : (
                 <div className="zz-form-footer">
                   {step > 0 && <button className="zz-btn zz-btn-light" type="button" onClick={() => goToStation(step - 1)}><Glyph name="back" /> رجوع</button>}
-                  <button className="zz-btn zz-btn-primary" type="submit" disabled={readingPhoto || (step === 3 && !enabled)}>
+                  <button className="zz-btn zz-btn-primary" type="submit" disabled={photoLoads.length > 0 || (step === 3 && !enabled)}>
                     {step === 3 ? options.mode === "film" ? "أنشئ مشاهد الفيلم" : "أنشئ حكايتي" : "متابعة"} <Glyph name={step === 3 ? "sparkle" : "forward"} />
                   </button>
                 </div>
