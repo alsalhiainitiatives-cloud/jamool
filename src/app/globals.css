@@ -781,8 +781,6 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 .tr-stage { height: calc(100svh - 4.5rem); min-height: 19rem; container-type: size; --box: max(50cqw, 100cqh); --rail: calc(var(--box) * 0.205); --h: min(22cqh, 13cqw); background: #8FD3F4; color: #20264D; }
 .tr-sky { position: absolute; inset: 0; z-index: -1; }
 .tr-bg { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: calc(var(--box) * 2); height: var(--box); max-width: none; }
-.tr-title { color: #FFFFFF; text-shadow: 0 4px 0 #E8762C, 0 8px 18px rgb(32 38 77 / 0.35); -webkit-text-stroke: 2px #20264D; paint-order: stroke fill; animation: tr-drop 0.9s cubic-bezier(.3,1.5,.5,1) both; }
-.tr-sub { color: #20264D; background: rgb(255 255 255 / 0.85); display: inline-block; padding: 0.2rem 1.2rem; border-radius: 999px; box-shadow: 0 4px 0 rgb(32 38 77 / 0.15); animation: tr-drop 0.9s cubic-bezier(.3,1.5,.5,1) 0.15s both; }
 @keyframes tr-drop { from { opacity: 0; transform: translateY(-24px) scale(0.9); } to { opacity: 1; transform: none; } }
 .tr-track { position: absolute; left: 0; right: 0; bottom: var(--rail); height: calc(var(--h) * 1.9); direction: ltr; pointer-events: none; }
 .tr-train { position: absolute; left: 0; bottom: 0; height: var(--h); display: flex; align-items: flex-end; gap: calc(var(--h) * 0.02); animation: tr-run 80s linear infinite; animation-delay: -6s; will-change: transform; pointer-events: auto; }
@@ -792,14 +790,11 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
   88% { transform: translateX(calc(50vw - 50% - 9vw)); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
   100% { transform: translateX(-100%); }
 }
-.tr-stage.is-held .tr-train, .tr-stage.is-held .tr-body, .tr-stage.is-held .tr-steam span { animation-play-state: paused; }
+.tr-stage.is-held .tr-train, .tr-stage.is-held .tr-body, .tr-stage.is-held .tr-cabwin, .tr-stage.is-held .tr-steam span { animation-play-state: paused; }
 .tr-unit { position: relative; display: block; height: 100%; flex: none; }
 .tr-body { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; animation: tr-chug 0.55s ease-in-out infinite alternate; animation-delay: calc(var(--k, -1) * 0.14s); filter: drop-shadow(0 10px 8px rgb(32 38 77 / 0.28)); transform-origin: 50% 100%; }
 @keyframes tr-chug { from { transform: translateY(0); } to { transform: translateY(-1.6%) rotate(0.25deg); } }
 /* Thaloob stands in the cab: the engine hides him below the roof line */
-.tr-cab { position: absolute; inset: 0; overflow: hidden; }
-.tr-driver { position: absolute; height: 72%; width: auto; max-width: none; left: 60%; top: 17%; animation: tr-wave 3.2s ease-in-out infinite; transform-origin: 50% 60%; }
-@keyframes tr-wave { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-1.5%); } }
 .tr-steam { position: absolute; left: 10%; top: -6%; width: 16%; height: 30%; pointer-events: none; }
 .tr-steam span { position: absolute; left: 30%; bottom: 0; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFFFFF, rgb(255 255 255 / 0.85) 50%, rgb(225 238 248 / 0.0) 72%); opacity: 0; animation: tr-puff 2.4s ease-out infinite; }
 .tr-steam span:nth-child(2) { animation-delay: 0.8s; } .tr-steam span:nth-child(3) { animation-delay: 1.6s; }
@@ -810,19 +805,50 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 .tr-car:focus-visible .tr-body { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 0.5rem #F7C84C); outline: none; }
 .tr-car:focus-visible { outline: 4px solid #F7C84C; outline-offset: 4px; border-radius: 1rem; }
 .tr-coupler { position: absolute; left: -4%; bottom: 20%; width: 6%; height: 6%; border-radius: 4px; background: #C99A2E; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25); }
-.tr-plate { position: absolute; left: 13%; right: 13%; top: 49%; height: 23%; display: grid; place-items: center; text-align: center; line-height: 1.05; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.7rem, 8.2cqw, 2rem); color: #FFFFFF; text-shadow: 0 2px 0 rgb(32 38 77 / 0.55), 0 0 10px rgb(32 38 77 / 0.35); direction: rtl; pointer-events: none; animation: tr-chug 0.55s ease-in-out infinite alternate; animation-delay: calc(var(--k) * 0.14s); }
-.tr-car:nth-child(4) .tr-plate { font-size: clamp(0.55rem, 5.7cqw, 1.45rem); top: 51%; height: 25%; }
-.tr-stage.is-held .tr-plate { animation-play-state: paused; }
 .tr-ask { position: absolute; left: 50%; bottom: 104%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.55rem 1rem 0.7rem; border-radius: 1.2rem; background: #FFFFFF; box-shadow: 0 6px 0 rgb(32 38 77 / 0.15), 0 16px 26px -10px rgb(32 38 77 / 0.45); white-space: nowrap; direction: rtl; opacity: 0; transform: translateY(12px) scale(0.85); transition: opacity 0.3s, transform 0.45s cubic-bezier(.3,1.5,.5,1); pointer-events: none; }
 .tr-ask::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -50%; width: 1rem; height: 1rem; background: #FFFFFF; rotate: 45deg; border-radius: 3px; }
 .tr-ask span { font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.35rem); color: #20264D; }
 .tr-ask b { padding: 0.25rem 1.3rem; border-radius: 999px; background: var(--tint); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 1.5vw, 1.25rem); box-shadow: 0 4px 0 rgb(32 38 77 / 0.3); }
 .tr-car.is-on .tr-ask { opacity: 1; transform: none; pointer-events: auto; }
-.tr-stations { position: absolute; left: 0; right: 0; bottom: 2.5%; z-index: 3; display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(0.5rem, 2vw, 1.6rem); padding-inline: 1rem; }
-.tr-sign { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.2rem; border-radius: 1rem; background: #FFF8EA; color: #20264D; font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 1.5vw, 1.3rem); box-shadow: 0 5px 0 #B98A3C, 0 12px 20px -10px rgb(32 38 77 / 0.45); border: 3px solid var(--tint); transition: transform 0.25s cubic-bezier(.3,1.5,.5,1), background 0.2s; }
-.tr-sign-post { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9); }
-.tr-sign:hover, .tr-sign.is-on { transform: translateY(-4px); background: #FFFFFF; }
-.tr-sign:focus-visible { outline: 4px solid #F7C84C; outline-offset: 3px; }
+/* Thaloob drives from the open cab (mirrored to face the way ahead), behind the lever and gauge */
+.tr-cabwin { position: absolute; z-index: 2; left: 66.9%; top: 20.2%; width: 25.4%; height: 29.6%; overflow: hidden; animation: tr-chug 0.55s ease-in-out -0.14s infinite alternate; transform-origin: 50% 100%; }
+.tr-driver { position: absolute; left: 33%; top: 1.5%; width: 86%; height: auto; max-width: none; transform: scaleX(-1); transform-origin: 50% 60%; animation: tr-drive 1.1s ease-in-out infinite alternate; }
+@keyframes tr-drive { from { transform: scaleX(-1) translateY(0) rotate(0deg); } to { transform: scaleX(-1) translateY(-1.5%) rotate(-2deg); } }
+/* the wooden station sign */
+.tr-signpost { position: absolute; z-index: 0; left: 3cqw; bottom: calc(var(--rail) + var(--h) * 1.2); width: clamp(15rem, 30cqw, 31rem); aspect-ratio: 1155 / 671; transform-origin: 50% 100%; animation: tr-sign-in 1s cubic-bezier(.3,1.5,.5,1) both, tr-sway 5s ease-in-out 1s infinite; }
+.tr-signpost-img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgb(32 38 77 / 0.25)); }
+.tr-signpost-text { position: absolute; left: 15.6%; width: 72%; top: 32%; height: 30.5%; display: flex; align-items: center; justify-content: center; gap: 0.18em; direction: rtl; margin: 0; font-family: var(--font-display); font-weight: 900; line-height: 1; white-space: nowrap; font-size: clamp(2rem, 4.6cqw, 4.8rem); }
+.tr-sign-small { font-size: 0.62em; color: #2E7FE0; -webkit-text-stroke: 0.09em #fff; paint-order: stroke fill; text-shadow: 0 0.06em 0 #1A3F7A; transform: rotate(-6deg) translateY(-0.1em); }
+.tr-sign-big { color: #F26A21; -webkit-text-stroke: 0.08em #fff; paint-order: stroke fill; text-shadow: 0 0.06em 0 #8A3A12, 0 0.12em 0.18em rgb(138 58 18 / 0.35); background: none; }
+@keyframes tr-sign-in { from { opacity: 0; transform: translateY(30%) scale(0.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes tr-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: -1.2deg; } }
+/* Thaloob the guide */
+.tr-guide { position: absolute; z-index: 0; right: 3cqw; bottom: calc(var(--rail) + var(--h) * 1.22); height: clamp(11rem, 42cqh, 26rem); aspect-ratio: 681 / 960; pointer-events: none; }
+.tr-guide-fox { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 12px 10px rgb(32 38 77 / 0.3)); transform-origin: 50% 100%; animation: tr-guide-in 0.9s cubic-bezier(.3,1.5,.5,1) 0.3s both, tr-breathe 2.6s ease-in-out 1.2s infinite; }
+.tr-guide.is-talking .tr-guide-fox { animation: tr-talk 0.32s ease-in-out infinite alternate; }
+@keyframes tr-guide-in { from { opacity: 0; transform: translateX(40%) rotate(8deg); } to { opacity: 1; transform: none; } }
+@keyframes tr-breathe { 50% { transform: scale(1.015, 0.99) translateY(-0.5%); } }
+@keyframes tr-talk { from { transform: rotate(-1.5deg) scale(1, 1); } to { transform: rotate(1.5deg) scale(1.02, 0.985) translateY(-1%); } }
+.tr-bubble { position: absolute; right: 78%; top: 2%; width: clamp(13rem, 24cqw, 21rem); display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.8rem 1rem 0.9rem; border-radius: 1.4rem; background: #fff; border: 3px solid #26213f; box-shadow: 0 5px 0 #26213f; text-align: start; direction: rtl; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.95rem, 1.35cqw, 1.25rem); line-height: 1.45; color: #26213f; pointer-events: auto; cursor: pointer; animation: tr-bubble-in 0.6s cubic-bezier(.3,1.5,.5,1) 0.9s both; }
+.tr-bubble::after { content: ""; position: absolute; right: -0.85rem; top: 2.2rem; width: 1.3rem; height: 1.3rem; background: #fff; border-top: 3px solid #26213f; border-right: 3px solid #26213f; rotate: 45deg; border-radius: 0 4px 0 0; }
+.tr-bubble:hover { transform: translateY(-2px); }
+.tr-bubble:focus-visible { outline: 4px solid #F7C84C; outline-offset: 3px; }
+.tr-bubble-play { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #FFC43D; border: 3px solid #26213f; box-shadow: 0 3px 0 #26213f; }
+.tr-guide.is-talking .tr-bubble-play { animation: tr-beat 0.6s ease-in-out infinite; }
+@keyframes tr-beat { 50% { transform: scale(1.12); } }
+@keyframes tr-bubble-in { from { opacity: 0; transform: scale(0.6) translateY(10px); transform-origin: 100% 50%; } to { opacity: 1; transform: none; } }
+@media (orientation: portrait) {
+  .tr-signpost { left: 50%; translate: -50% 0; bottom: auto; top: 2cqh; width: min(82cqw, 26rem); }
+  .tr-guide { right: 3cqw; height: min(30cqh, 17rem); bottom: calc(var(--rail) + var(--h) * 1.25); }
+  .tr-bubble { right: 76%; width: min(56cqw, 15rem); font-size: 0.95rem; top: -6%; }
+  .tr-signpost-text { font-size: min(11cqw, 3.6rem); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .tr-signpost { width: 26cqw; bottom: auto; top: 3cqh; }
+  .tr-guide { height: 42cqh; bottom: calc(var(--rail) + var(--h) * 1.3); }
+  .tr-bubble { font-size: 0.85rem; padding: 0.5rem 0.7rem; width: 15rem; }
+  .tr-bubble-play { width: 2rem; height: 2rem; }
+}
 /* entering a carriage */
 .tr-car.is-chosen .tr-ask { opacity: 0; }
 .tr-train.is-departing .tr-steam span { animation-duration: 0.7s; }
@@ -831,20 +857,13 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
   .tr-stage { --h: min(30cqw, 17cqh); }
   .tr-train { animation: tr-run-tall 60s linear infinite; animation-delay: -10s; }
   @keyframes tr-run-tall { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
-  .tr-stations { position: relative; bottom: auto; flex-direction: column; align-items: stretch; margin: 1.2rem auto 0; max-width: 26rem; padding-inline: 2rem; gap: 0.6rem; }
-  .tr-sign { justify-content: center; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .tr-title { font-size: 2.2rem; }
-  .tr-sub { font-size: 1rem; }
-  .tr-stage header { padding-top: 0.6rem; }
-  .tr-sign { padding: 0.3rem 0.8rem; font-size: 0.9rem; }
-  .tr-stations { bottom: 1%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tr-driver { animation: none; }
+  .tr-driver, .tr-guide-fox, .tr-signpost { animation: none; }
   .tr-train { animation: none; transform: translateX(calc(50vw - 50%)); }
-  .tr-body, .tr-plate, .tr-steam span, .tr-title, .tr-sub { animation: none; }
+  .tr-body, .tr-steam span { animation: none; }
   .tr-car.is-chosen { animation: none; }
 }
 .tq-mapline { position: relative; display: grid; grid-template-columns: repeat(3, clamp(4.4rem, 13vw, 7.5rem)); gap: 0; direction: ltr; padding: 0.4rem; border-radius: 1rem; background: rgb(20 25 54 / 0.35); }

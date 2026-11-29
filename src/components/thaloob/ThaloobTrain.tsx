@@ -2,7 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- layered train sprites at fixed proportions */
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Icon } from "@/components/jamool/icons";
 import { cn } from "@/lib/cn";
 
 type Car = { id: "games" | "creative" | "culture"; title: string; phrase: string; href: string; img: string; w: number; h: number; tint: string };
@@ -13,15 +14,20 @@ const cars: Car[] = [
   { id: "creative", title: "المسابقات الإبداعية", phrase: "أطلق موهبتك", href: "/competitions#creative", img: "/assets/thaloob/train/car-creative.webp", w: 738, h: 516, tint: "#FF7A6B" },
   { id: "culture", title: "المسابقات الثقافية والوطنية", phrase: "تحدَّ معرفتك", href: "/competitions#culture", img: "/assets/thaloob/train/car-culture.webp", w: 736, h: 525, tint: "#8A5CE0" },
 ];
-const ENGINE = { img: "/assets/thaloob/train/engine.webp", w: 791, h: 510 };
+const ENGINE = { img: "/assets/thaloob/train/engine-open.webp", w: 1180, h: 694 };
+const WELCOME = "/assets/thaloob/train/welcome.mp3";
+const LINE = "أهلًا بكم في عالم ثعلوب يا أطفال! عالمٌ مليءٌ بالفرح والمتعة والمنافسة!";
 
 /**
  * Thaloob's World: a toy train with three carriages chugging slowly along
- * the rails, Thaloob at the controls. Pointing at (or focusing) a carriage
- * stops the train so it can be chosen; on touch the first tap stops it and
- * shows «اركب», the second tap enters. The station signs under the rails are
- * a calm, always-available way in. With reduced motion the train waits at
- * the station.
+ * the rails, Thaloob driving from the open cab. The carriages carry no
+ * words: their loads say what they are, and pointing at (or focusing) one
+ * stops the train and shows its name with «اركب». On touch the first tap
+ * stops it, the second enters. A wooden station sign names the world, and
+ * Thaloob stands at the side as the guide and welcomes the children in a
+ * child's voice (on load when the browser allows it, else on the first
+ * touch; his speech bubble replays it). With reduced motion the train waits
+ * at the station.
  */
 export function ThaloobTrain() {
   const router = useRouter();
@@ -33,6 +39,44 @@ export function ThaloobTrain() {
   useEffect(() => {
     cars.forEach((c) => router.prefetch(c.href.split("#")[0]));
   }, [router]);
+
+  // Thaloob's welcome, once per visit
+  const voice = useRef<HTMLAudioElement | null>(null);
+  const [talking, setTalking] = useState(false);
+  const say = useCallback(() => {
+    const a = voice.current ?? (voice.current = new Audio(WELCOME));
+    a.currentTime = 0;
+    a.onplay = () => setTalking(true);
+    a.onended = a.onpause = () => setTalking(false);
+    return a.play();
+  }, []);
+  useEffect(() => {
+    let done = false;
+    try {
+      done = sessionStorage.getItem("jamool.thaloob.welcome") === "1";
+    } catch {}
+    if (done) return;
+    const mark = () => {
+      try {
+        sessionStorage.setItem("jamool.thaloob.welcome", "1");
+      } catch {}
+    };
+    const first = () => {
+      off();
+      say().then(mark).catch(() => {});
+    };
+    const off = () => ["pointerdown", "keydown"].forEach((e) => window.removeEventListener(e, first));
+    const t = window.setTimeout(() => {
+      say()
+        .then(mark)
+        .catch(() => ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, first, { once: true })));
+    }, 900);
+    return () => {
+      window.clearTimeout(t);
+      off();
+      voice.current?.pause();
+    };
+  }, [say]);
 
   const go = (c: Car) => {
     if (leaving) return;
@@ -64,17 +108,32 @@ export function ThaloobTrain() {
         <img src="/assets/thaloob/train/bg.webp" alt="" className="tr-bg" />
       </div>
 
-      <header className="relative z-10 mx-auto pt-6 text-center sm:pt-9">
-        <h1 className="tr-title font-display text-5xl font-extrabold sm:text-7xl">عالم ثعلوب</h1>
-        <p className="tr-sub mt-1 font-display text-xl font-extrabold sm:text-2xl">اركب قطار ثعلوب واختر محطتك!</p>
-      </header>
+      {/* the station sign */}
+      <div className="tr-signpost">
+        <img src="/assets/thaloob/train/sign.webp" alt="" className="tr-signpost-img" draggable={false} />
+        <h1 className="tr-signpost-text">
+          <span className="tr-sign-small">عالم</span>
+          <span className="tr-sign-big">ثعلوب</span>
+        </h1>
+      </div>
+
+      {/* Thaloob the guide */}
+      <div className={cn("tr-guide", talking && "is-talking")}>
+        <button type="button" className="tr-bubble" onClick={() => void say().catch(() => {})} aria-label="اسمع ترحيب ثعلوب">
+          <span>{LINE}</span>
+          <span className="tr-bubble-play" aria-hidden>
+            <Icon name="speaker" size={26} />
+          </span>
+        </button>
+        <img src="/assets/characters/thaloob.webp" alt="ثعلوب" className="tr-guide-fox" draggable={false} />
+      </div>
 
       <div className="tr-line" aria-hidden />
       <div className="tr-track" onMouseLeave={() => !touch.current && !leaving && setHold(null)}>
         <div ref={train} className="tr-train" style={{ ["--engine" as string]: ENGINE.w / ENGINE.h } as CSSProperties}>
-          {/* engine with Thaloob in the cab (he shows through the cab window) */}
+          {/* engine with Thaloob driving from the open cab, facing the way ahead */}
           <div className="tr-unit tr-engine" style={{ aspectRatio: `${ENGINE.w} / ${ENGINE.h}` }} aria-hidden>
-            <span className="tr-cab">
+            <span className="tr-cabwin">
               <img src="/assets/characters/thaloob.webp" alt="" className="tr-driver" />
             </span>
             <img src={ENGINE.img} alt="" className="tr-body" />
@@ -101,9 +160,8 @@ export function ThaloobTrain() {
             >
               <span className="tr-coupler" aria-hidden />
               <img src={c.img} alt="" className="tr-body" draggable={false} />
-              <span className="tr-plate">{c.title}</span>
               <span className="tr-ask" aria-hidden>
-                <span>{c.phrase}</span>
+                <span>{c.title}</span>
                 <b>اركب</b>
               </span>
             </a>
@@ -111,15 +169,6 @@ export function ThaloobTrain() {
         </div>
       </div>
 
-      {/* station signs: a calm way in that never moves */}
-      <nav className="tr-stations" aria-label="محطات عالم ثعلوب">
-        {cars.map((c) => (
-          <a key={c.id} href={c.href} onClick={(e) => { e.preventDefault(); go(c); }} onMouseEnter={() => !leaving && setHold(c.id)} onMouseLeave={() => !leaving && setHold(null)} className={cn("tr-sign", hold === c.id && "is-on")} style={{ ["--tint" as string]: c.tint } as CSSProperties}>
-            <span className="tr-sign-post" aria-hidden />
-            {c.title}
-          </a>
-        ))}
-      </nav>
 
     </div>
   );
