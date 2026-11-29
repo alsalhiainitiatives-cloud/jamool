@@ -21,11 +21,29 @@ export const audiences = [
   { id: "older", label: "١٠–١٥ سنة", words: "45–70 words", scenes: 5 },
 ] as const;
 
+export const MAX_COMPANIONS = 10;
+export const characterKinds = ["boy", "girl", "animal"] as const;
+export type CharacterKind = (typeof characterKinds)[number];
+
+export const animalSpecies = [
+  { id: "rabbit", label: "أرنب" },
+  { id: "fox", label: "ثعلب" },
+  { id: "cat", label: "قط" },
+  { id: "dog", label: "كلب" },
+  { id: "lion", label: "أسد" },
+  { id: "bird", label: "طائر" },
+  { id: "horse", label: "حصان" },
+  { id: "bear", label: "دب" },
+  { id: "turtle", label: "سلحفاة" },
+] as const;
+export type AnimalSpecies = (typeof animalSpecies)[number]["id"];
+
 export type StoryOptions = {
   mode: ZizouMode;
   hero: string;
-  gender: "boy" | "girl";
-  supporting: { name: string; role: string }[];
+  gender: CharacterKind;
+  animal?: AnimalSpecies;
+  supporting: { name: string; role: string; gender?: CharacterKind; animal?: AnimalSpecies }[];
   audience: (typeof audiences)[number]["id"];
   style: (typeof styles)[number]["id"];
   voice: (typeof voices)[number]["id"];
