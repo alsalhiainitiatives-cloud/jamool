@@ -38,22 +38,20 @@ export function GamesWorld() {
   const next = levels.find((l) => !t.done[l.id]);
 
   return (
-    <div className="gw-stage relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden bg-[#0B2A4A] pb-16 text-[#FFF3DC]">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(80%_50%_at_50%_0%,#13607A_0%,#0D3A5E_45%,#0A2140_100%)]" />
-
+    <div className="gw-stage min-h-[calc(100svh-4.5rem)] bg-paper pb-16 text-navy">
       <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-3">
-          <RoundBtn label="عالم ثعلوب" href="/thaloob" tone="dark">
+          <RoundBtn label="عالم ثعلوب" href="/thaloob" tone="brand">
             <Icon name="home" size={28} />
           </RoundBtn>
           <div>
-            <p className="font-display text-sm font-bold text-[#7FE7E0]">عالم ثعلوب</p>
+            <p className="font-display text-sm font-bold text-[#884616]">عالم ثعلوب</p>
             <h1 className="font-display text-3xl font-extrabold sm:text-5xl">عالم الألعاب</h1>
           </div>
         </div>
 
         {/* featured adventure */}
-        <Link href={gameHref(featured)} className="gw-hero group mt-6 block">
+        <Link href={gameHref(featured)} className="gw-hero group mt-6 block text-cream">
           <span className="absolute inset-0 overflow-hidden rounded-[2rem]">
             <Image src={featured.poster ?? featured.cover!} alt="" fill priority sizes="(min-width: 1024px) 80rem, 100vw" className="gw-hero-art object-cover" />
             <span className="absolute inset-0 bg-[linear-gradient(to_left,rgb(8_30_56/0.95)_0%,rgb(8_30_56/0.75)_38%,transparent_70%)]" />
@@ -93,13 +91,13 @@ export function GamesWorld() {
                     </span>
                   </span>
                   <span className="mt-3 block font-display text-xl font-extrabold leading-tight">{g.title}</span>
-                  <span className="mt-1 block text-sm font-bold text-[#7FE7E0]">
+                  <span className="mt-1 block text-sm font-bold text-navy/75">
                     {gameCategoryText(g)} · {g.ages}
                   </span>
                 </Link>
               </li>
             ))}
-            {!ready.length ? <li className="col-span-full rounded-2xl bg-white/5 p-6 text-center text-lg font-bold text-[#FFF3DC]/70">لا توجد لعبة جاهزة من هذا النوع بعد.</li> : null}
+            {!ready.length ? <li className="col-span-full py-6 text-center text-lg font-bold text-navy/75">لا توجد لعبة جاهزة من هذا النوع بعد.</li> : null}
           </ul>
         </section>
 
@@ -107,13 +105,13 @@ export function GamesWorld() {
         {soon.length ? (
           <section className="mt-14">
             <h2 className="font-display text-2xl font-extrabold sm:text-3xl">قريبًا في عالم الألعاب</h2>
-            <p className="mt-1 font-bold text-[#FFF3DC]/65">ألعاب يجهّزها ثعلوب الآن، وليست متاحة للعب بعد.</p>
+            <p className="mt-1 font-bold text-navy/75">ألعاب يجهّزها ثعلوب الآن، وليست متاحة للعب بعد.</p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {soon.map((g) => (
-                <li key={g.slug} className="rounded-[1.4rem] border-2 border-dashed border-white/15 bg-white/[0.04] p-5">
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-[#FFF3DC]/75">قيد الإعداد</span>
+                <li key={g.slug} className="rounded-[1.4rem] border border-sand-deep/70 p-5">
+                  <span className="rounded-full bg-cream px-3 py-1 text-sm font-bold text-[#884616]">قيد الإعداد</span>
                   <p className="mt-3 font-display text-xl font-extrabold">{g.title}</p>
-                  <p className="mt-1 text-sm font-bold text-[#FFF3DC]/60">{g.blurb}</p>
+                  <p className="mt-1 text-sm font-bold text-navy/75">{g.blurb}</p>
                 </li>
               ))}
             </ul>

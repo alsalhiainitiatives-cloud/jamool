@@ -683,18 +683,19 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 }
 
 /* ---------- Games World ---------- */
-.gw-hero { position: relative; min-height: clamp(20rem, 42vw, 27rem); border-radius: 2rem; box-shadow: 0 0 0 1px rgb(127 231 224 / 0.2), 0 30px 60px -24px rgb(0 0 0 / 0.7); animation: tq-sheet 0.8s cubic-bezier(.22,.8,.24,1) both; }
+.gw-hero { position: relative; min-height: clamp(20rem, 42vw, 27rem); border-radius: 2rem; background: #0B2A4A; box-shadow: var(--shadow-lift); animation: tq-sheet 0.8s cubic-bezier(.22,.8,.24,1) both; }
 .gw-hero-art { object-position: 50% 62%; transition: transform 1.2s cubic-bezier(.22,.8,.24,1); }
 .gw-hero:hover .gw-hero-art { transform: scale(1.04); }
-.gw-hero:focus-visible { outline: 4px solid #7FE7E0; outline-offset: 4px; }
+.gw-hero:focus-visible { outline: 3px solid #884616; outline-offset: 4px; }
 .gw-hero-fox { position: absolute; left: clamp(0.5rem, 4vw, 3rem); bottom: -0.5rem; height: 78%; width: auto; filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.45)); transition: transform 0.6s cubic-bezier(.3,1.5,.5,1); }
 .gw-hero:hover .gw-hero-fox { transform: translateY(-8px) rotate(-2deg); }
 .gw-chip { padding: 0.45rem 1rem; border-radius: 999px; font-family: var(--font-display); font-weight: 800; background: rgb(255 255 255 / 0.08); color: rgb(255 243 220 / 0.85); transition: background 0.2s; }
 .gw-chip.is-on { background: #F7C84C; color: #20264D; }
 .gw-card-wrap { animation: tq-in 0.6s cubic-bezier(.22,.8,.24,1) both; }
 .gw-card { display: block; outline: none; }
-.gw-cover { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 1.4rem; background: #13405F; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 30px -14px rgb(0 0 0 / 0.7); transition: transform 0.4s cubic-bezier(.22,.8,.24,1), box-shadow 0.4s; }
-.gw-card:hover .gw-cover, .gw-card:focus-visible .gw-cover { transform: translateY(-6px); box-shadow: 0 0 0 3px #7FE7E0, 0 26px 40px -16px rgb(0 0 0 / 0.75); }
+.gw-cover { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.4rem; background: var(--color-sand); box-shadow: var(--shadow-soft); transition: transform 0.4s cubic-bezier(.22,.8,.24,1), box-shadow 0.4s; }
+.gw-card:hover .gw-cover, .gw-card:focus-visible .gw-cover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+.gw-card:focus-visible .gw-cover { outline: 3px solid #884616; outline-offset: 3px; }
 .gw-play { position: absolute; left: 0.8rem; bottom: 0.8rem; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #F7C84C; box-shadow: 0 4px 0 #C0861F; opacity: 0; transform: scale(0.6); transition: opacity 0.3s, transform 0.4s cubic-bezier(.3,1.5,.5,1); }
 .gw-card:hover .gw-play, .gw-card:focus-visible .gw-play { opacity: 1; transform: none; }
 @media (max-width: 640px) { .gw-hero { min-height: 30rem; } .gw-hero > span:nth-child(2) { justify-content: flex-start; } .gw-hero-fox { height: 42%; } .gw-hero .bg-\[linear-gradient\(to_left\,rgb\(8_30_56\/0\.95\)_0\%\,rgb\(8_30_56\/0\.75\)_38\%\,transparent_70\%\)\] { background: linear-gradient(to bottom, rgb(8 30 56 / 0.95), rgb(8 30 56 / 0.6) 60%, transparent); } }
@@ -849,12 +850,7 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 .tq-piece.is-sel { box-shadow: 0 0 0 4px #F7C84C, 0 0 24px rgb(247 200 76 / 0.8); transform: translateY(-8px) rotate(-2deg); }
 
 .gw-filters {
-  max-width: 57rem;
-  margin-inline: auto;
-  padding: clamp(.55rem, 1.6vw, 1.15rem);
-  border-radius: 1.55rem;
-  background: #fff6e6;
-  box-shadow: 0 14px 28px -21px #030e1e99;
+  scroll-margin-top: 6rem;
 }
 @media (max-width: 420px) {
   .gw-filters .jamool-icon-picker {
@@ -864,5 +860,4 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
   }
   .gw-filters .jamool-icon-picture { width: 53px; }
 }
-.gw-cover { aspect-ratio: 16 / 9 !important; }
 .gw-new { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 2; padding: 0.2rem 0.8rem; border-radius: 999px; background: #E2473D; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; box-shadow: 0 3px 0 rgb(0 0 0 / 0.25); }
