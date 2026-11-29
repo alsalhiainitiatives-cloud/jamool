@@ -7,6 +7,8 @@ import { Icon } from "@/components/jamool/icons";
 import { RoundBtn } from "@/components/jamool/Reward";
 import { CartoonPicker } from "@/components/ui/CartoonPicker";
 import type { CartoonIconName } from "@/components/ui/CartoonIcon";
+import { CartoonIcon } from "@/components/ui/CartoonIcon";
+import { RunProgress } from "@/components/thaloob/run/RunProgress";
 import { gameCategories, gameCategoryText, gameHref, games, type GameCategory } from "@/data/games";
 import { levels } from "@/data/treasure";
 import { useTreasure } from "@/lib/treasure-progress";
@@ -19,6 +21,7 @@ const gameMotifs = {
   multiplayer: { caption: "جماعية", icon: "teammates" },
   interactive: { caption: "تفاعلية", icon: "joystick" },
   puzzles: { caption: "ألغاز", icon: "puzzle" },
+  adventure: { caption: "مغامرات", icon: "adventure" },
 } satisfies Record<GameCategory | "all", { caption: string; icon: CartoonIconName }>;
 
 const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories]
@@ -85,10 +88,14 @@ export function GamesWorld() {
                       <Icon name="play" size={30} />
                     </span>
                   </span>
-                  <span className="mt-3 block font-display text-xl font-extrabold leading-tight">{g.title}</span>
+                  <span className="mt-3 flex items-center gap-2">
+                    {g.progress ? <CartoonIcon name={gameMotifs[g.categories[0]].icon} size={40} className="shrink-0" /> : null}
+                    <span className="block font-display text-xl font-extrabold leading-tight">{g.title}</span>
+                  </span>
                   <span className="mt-1 block text-sm font-bold text-navy/75">
                     {gameCategoryText(g)} · {g.ages}
                   </span>
+                  {g.progress === "thaaloob-run" ? <RunProgress /> : null}
                 </Link>
               </li>
             ))}

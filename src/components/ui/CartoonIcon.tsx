@@ -146,6 +146,13 @@ const drawings = {
     <path d="M29 38h6v8l8 3v5H21v-5l8-3Z" fill="#edaa68" />
     <Star x={32} y={24} fill="#fff0ba" />
   </>,
+  adventure: <>
+    <path d="M9 18 23 12l17 6 15-6v34l-15 6-17-6-14 6Z" fill="#a8e0c4" />
+    <path d="M23 12v34m17-28v34" fill="none" />
+    <path d="M14 40c5-3 8-9 14-8 5 1 6-6 12-9" fill="none" strokeDasharray="3 4" />
+    <path d="m43 19 6 6m0-6-6 6" stroke="#e8605c" strokeWidth="3" />
+    <Star x={52} y={8} />
+  </>,
 } satisfies Record<string, ReactNode>;
 
 export type CartoonIconName = keyof typeof drawings;

@@ -1,11 +1,12 @@
 /** Library shelves (one game can sit on several). */
-export type GameCategory = "educational" | "intelligence" | "multiplayer" | "interactive" | "puzzles";
+export type GameCategory = "educational" | "intelligence" | "multiplayer" | "interactive" | "puzzles" | "adventure";
 export const gameCategories: { value: GameCategory; label: string }[] = [
   { value: "educational", label: "الألعاب التعليمية" },
   { value: "intelligence", label: "ألعاب الذكاء" },
   { value: "multiplayer", label: "الألعاب الجماعية" },
   { value: "interactive", label: "الألعاب التفاعلية" },
   { value: "puzzles", label: "الألغاز" },
+  { value: "adventure", label: "المغامرات الفردية" },
 ];
 
 export type Game = {
@@ -28,6 +29,8 @@ export type Game = {
   href?: string;
   /** Shown as the featured adventure at the top of the games world. */
   featured?: boolean;
+  /** Shows the child's saved progress on the card. */
+  progress?: "thaaloob-run";
 };
 
 export const games: Game[] = [
@@ -57,6 +60,20 @@ export const games: Game[] = [
     poster: "/assets/thaloob/game/map.webp",
     href: "/games/treasure",
     featured: true,
+  },
+  {
+    slug: "thaaloob-run",
+    title: "ثعلوب وصائد الكنوز",
+    blurb: "مغامرة جري ثلاثية الأبعاد عبر خمسة عوالم: اقفز وانزلق وغيّر طريقك، واجمع العملات والجواهر ومفاتيح الكنوز.",
+    categories: ["adventure", "interactive"],
+    ages: "٤ – ١٥ سنة",
+    status: "ready",
+    howTo: [],
+    skills: ["سرعة الاستجابة", "التركيز", "التخطيط"],
+    cover: "/assets/thaloob/run/cover.webp",
+    href: "/games/thaaloob-run",
+    isNew: true,
+    progress: "thaaloob-run",
   },
   {
     slug: "letter-hunt",
