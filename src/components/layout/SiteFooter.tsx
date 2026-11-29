@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { SaduBand } from "@/components/brand/Decor";
+import { Dune, SaduBand } from "@/components/brand/Decor";
 import { footerNav, owner } from "@/data/navigation";
 import { sections } from "@/data/sections";
 import { illustrations } from "@/lib/brand-assets";
@@ -27,7 +27,8 @@ export function SiteFooter() {
   const lineup = illustrations.friendsLineup;
   return (
     <footer className="pt-10 sm:pt-16">
-      <div className="container-page relative z-10 -mb-0.5 flex justify-center sm:-mb-[3px]">
+      {/* Bring the feet down to the wave's trough and layer the artwork above the edge. */}
+      <div className="container-page relative z-10 -mb-8 flex justify-center sm:-mb-11">
         <Image
           src={lineup.src}
           alt="جمّول وأصدقاؤه: ثعلوب وزيزو ونور ومها"
@@ -37,6 +38,7 @@ export function SiteFooter() {
           className="h-auto w-full max-w-[45rem]"
         />
       </div>
+      <Dune fill="var(--color-navy)" variant={2} className="-mb-px h-10 sm:h-14" />
       <div className="bg-navy text-cream">
         <div className="container-page grid gap-10 pb-10 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
