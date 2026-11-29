@@ -51,10 +51,10 @@
 .footer-owner-art {
   flex: none;
   width: 72px;
-  aspect-ratio: 265.9 / 231;
-  background: url("/assets/salhia-logo.svg") center / contain no-repeat;
+  aspect-ratio: 150 / 128;
+  background: url("/assets/salhia-symbol.svg") center / contain no-repeat;
 }
-[data-surface="dark"] .footer-owner-art { background-image: url("/assets/salhia-logo-white.svg"); }
+[data-surface="dark"] .footer-owner-art { background-image: url("/assets/salhia-symbol-white.svg"); }
 .footer-owner:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .footer-socials, .footer-stores { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .footer-socials a, .footer-store { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 44px; min-width: 44px; padding: .45rem .7rem; border: 1px solid #ffffff38; border-radius: .7rem; background: #ffffff13; }
