@@ -5,10 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/jamool/icons";
 import { RoundBtn } from "@/components/jamool/Reward";
+import { Glyph } from "@/components/ui/Glyph";
 import { gameCategories, gameCategoryText, gameHref, games, type GameCategory } from "@/data/games";
 import { levels } from "@/data/treasure";
 import { useTreasure } from "@/lib/treasure-progress";
 import { cn } from "@/lib/cn";
+import { GameCategoryIcon } from "./GameCategoryIcon";
+
+const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories];
 
 /**
  * عالم الألعاب: the featured adventure first, then the playable library as
@@ -63,16 +67,26 @@ export function GamesWorld() {
 
         {/* playable library */}
         <section className="mt-10">
-          <nav aria-label="أنواع الألعاب" className="gw-cats">
-            {[{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories].map((c) => (
-              <button key={c.value} type="button" aria-pressed={cat === c.value} onClick={() => setCat(c.value)} className={cn("gw-cat", cat === c.value && "is-on")}>
-                <span className="gw-cat-icon">
-                  <Image src={`/assets/thaloob/icons/${c.value}.webp`} alt="" width={240} height={240} sizes="96px" />
-                </span>
-                <span className="gw-cat-label">{c.label}</span>
-              </button>
-            ))}
-          </nav>
+          <div className="gw-filters">
+            <h2 id="gw-filter-heading" className="gw-filter-heading">تصفّح حسب النوع</h2>
+            <div role="group" aria-labelledby="gw-filter-heading" className="gw-cats">
+              {gameFilters.map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  data-category={filter.value}
+                  aria-pressed={cat === filter.value}
+                  onClick={() => setCat(filter.value)}
+                  className="gw-cat"
+                >
+                  <span className="gw-cat-icon"><GameCategoryIcon category={filter.value} /></span>
+                  <span className="gw-cat-label">{filter.label}</span>
+                  {cat === filter.value && <span className="gw-cat-check"><Glyph name="check" size={13} /></span>}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p role="status" className="sr-only">الألعاب المتاحة للعب {ready.length.toLocaleString("ar-SA")}. قيد الإعداد {soon.length.toLocaleString("ar-SA")}.</p>
           <ul key={cat} className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
             {ready.map((g, i) => (
               <li key={g.slug} className="gw-card-wrap" style={{ animationDelay: `${i * 80}ms` }}>
