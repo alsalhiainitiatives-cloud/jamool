@@ -29,7 +29,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 surface bg-paper shadow-[0_3px_0_rgb(14_21_53/0.18)]">
-      <div className="container-page flex h-[4.5rem] items-center gap-3 lg:h-20">
+      <div className="container-page flex h-[4.5rem] items-center gap-2 sm:gap-3 lg:h-20">
         <Link href="/" aria-label="جمّول، الصفحة الرئيسية" className="-my-2 shrink-0 transition-transform duration-200 hover:scale-105">
           <Logo height={64} priority />
         </Link>
@@ -54,7 +54,7 @@ export function SiteHeader() {
           <Link
             href="/achievements"
             aria-label={`نجومي: ${stars}`}
-            className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-4 font-display font-bold text-ink transition-colors hover:bg-sand"
+            className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-3 font-display font-bold text-ink sm:px-4 transition-colors hover:bg-sand"
           >
             <Glyph name="star" size={20} className="text-amber" />
             <span suppressHydrationWarning>{stars}</span>
@@ -70,9 +70,9 @@ export function SiteHeader() {
             <span className={cn("rounded-full px-2.5 py-1 transition-colors", lang === "ar" ? "bg-navy text-cream" : "text-ink/60")}>ع</span>
             <span className={cn("rounded-full px-2.5 py-1 transition-colors", lang === "en" ? "bg-navy text-cream" : "text-ink/60")}>EN</span>
           </button>
-          <Button href="/parents" variant="primary" size="sm" className="hidden sm:inline-flex">
-            دخول
-          </Button>
+          <span className="hidden sm:inline-flex">
+            <Button href="/parents" variant="primary" size="sm">دخول</Button>
+          </span>
           <button
             type="button"
             aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}

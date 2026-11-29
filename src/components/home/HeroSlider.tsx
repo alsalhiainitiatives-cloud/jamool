@@ -121,8 +121,8 @@ export function HeroSlider() {
             ))}
           </nav>
           <div className="jamool-hero-controls">
-            <button type="button" aria-label="فيديو الأصدقاء" title="فيديو الأصدقاء" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
-              <Glyph name="play" size={18} />
+            <button className="jamool-hero-film" type="button" onClick={() => { setRotation(false); setFilmOpen(true); dialog.current?.showModal(); }}>
+              <Glyph name="play" size={17} /> فيديو الأصدقاء
             </button>
             <div className="jamool-hero-arrows">
               {!reducedMotion && (

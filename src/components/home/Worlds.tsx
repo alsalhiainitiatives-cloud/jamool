@@ -33,7 +33,7 @@ function Title({ world, seen, align = "center" }: { world: World; seen: boolean;
         <Character id={world.hero} decorative sizes="64px" className="!h-[135%] !w-auto translate-y-[20%]" />
       </span>
       <h2
-        className={cn("text-[clamp(2rem,4.6vw,3.6rem)] font-bold leading-tight text-cream transition-all delay-150 duration-700", seen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0")}
+        className={cn("text-[clamp(2rem,4.6vw,3.6rem)] font-bold leading-tight text-navy-deep transition-all delay-150 duration-700", seen ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0")}
       >
         {world.title}
       </h2>
@@ -43,7 +43,7 @@ function Title({ world, seen, align = "center" }: { world: World; seen: boolean;
 
 function Shell({ world, children, className }: { world: World; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={`عالم ${world.name}`} className={cn("relative overflow-hidden bg-[var(--page)] py-16 transition-colors duration-1000 sm:py-24", className)}>
+    <section aria-label={`عالم ${world.name}`} style={{ "--world-surface": world.light } as CSSProperties} className={cn("relative overflow-hidden bg-[var(--world-surface)] py-16 sm:py-24", className)}>
       {children}
     </section>
   );
@@ -134,7 +134,7 @@ export function ThaloobCards() {
     <Shell world={w}>
       {/* confetti of puzzle pieces */}
       {[[6, 18, 18], [92, 26, -24], [14, 78, 30], [86, 72, -12], [50, 8, 8]].map(([x, y, r], i) => (
-        <span key={i} aria-hidden className="absolute text-white/15 animate-[hover-float_6s_ease-in-out_infinite]" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, animationDelay: `${i * 0.8}s` }}>
+        <span key={i} aria-hidden className="absolute text-[#b6351c]/15 animate-[hover-float_6s_ease-in-out_infinite]" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, animationDelay: `${i * 0.8}s` }}>
           <svg viewBox="0 0 24 24" fill="currentColor" className="size-14">
             <path d="M10 4h4v3a2 2 0 1 0 0 4v-1h4v4h-3a2 2 0 1 0-4 0v3H7v-4H4v-4h3a2 2 0 1 1 3 0z" />
           </svg>
@@ -206,7 +206,7 @@ export function NoorOrbit() {
   return (
     <Shell world={w}>
       {Array.from({ length: 22 }, (_, i) => (
-        <span key={i} aria-hidden className="absolute text-white/70 animate-twinkle" style={{ left: `${(i * 41) % 100}%`, top: `${(i * 29) % 100}%`, animationDelay: `${(i % 7) * 0.5}s` }}>
+        <span key={i} aria-hidden className="absolute text-[#6141ad]/35 animate-twinkle" style={{ left: `${(i * 41) % 100}%`, top: `${(i * 29) % 100}%`, animationDelay: `${(i % 7) * 0.5}s` }}>
           <Sparkle size={6 + (i % 4) * 3} />
         </span>
       ))}
@@ -215,8 +215,8 @@ export function NoorOrbit() {
 
         <div className={cn("group/orbit relative mx-auto mb-8 mt-10 aspect-square w-[min(92vw,38rem,calc(var(--stage)-11rem))] transition-all duration-[1200ms] ease-[var(--ease-soft)]", seen ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
           {/* rings */}
-          <span aria-hidden className="absolute inset-[6%] rounded-full border-2 border-dashed border-white/20" />
-          <span aria-hidden className="absolute inset-[22%] rounded-full border border-white/10" />
+          <span aria-hidden className="absolute inset-[6%] rounded-full border-2 border-dashed border-[#6141ad]/30" />
+          <span aria-hidden className="absolute inset-[22%] rounded-full border border-[#6141ad]/20" />
           {/* Noor */}
           <div className="absolute inset-[17%] flex items-end justify-center">
             <span aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(255_231_163/0.45),transparent_65%)] animate-sun" />
