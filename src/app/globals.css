@@ -817,38 +817,38 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 /* the wooden station sign */
 .tr-signpost { position: absolute; z-index: 0; left: 3cqw; bottom: calc(var(--rail) + var(--h) * 1.2); width: clamp(15rem, 30cqw, 31rem); aspect-ratio: 1155 / 671; transform-origin: 50% 100%; animation: tr-sign-in 1s cubic-bezier(.3,1.5,.5,1) both, tr-sway 5s ease-in-out 1s infinite; }
 .tr-signpost-img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgb(32 38 77 / 0.25)); }
-.tr-signpost-text { position: absolute; left: 15.6%; width: 72%; top: 32%; height: 30.5%; display: flex; align-items: center; justify-content: center; gap: 0.18em; direction: rtl; margin: 0; font-family: var(--font-display); font-weight: 900; line-height: 1; white-space: nowrap; font-size: clamp(2rem, 4.6cqw, 4.8rem); }
-.tr-sign-small { font-size: 0.62em; color: #2E7FE0; -webkit-text-stroke: 0.09em #fff; paint-order: stroke fill; text-shadow: 0 0.06em 0 #1A3F7A; transform: rotate(-6deg) translateY(-0.1em); }
-.tr-sign-big { color: #F26A21; -webkit-text-stroke: 0.08em #fff; paint-order: stroke fill; text-shadow: 0 0.06em 0 #8A3A12, 0 0.12em 0.18em rgb(138 58 18 / 0.35); background: none; }
+.tr-signpost-text { position: absolute; left: 15.6%; width: 71.9%; top: 32%; height: 30.6%; margin: 0; display: block; }
+.tr-signpost-text svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tr-sign-ink { font-family: var(--font-display); font-weight: 900; font-size: 158px; stroke: #5A2E12; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke fill; }
 @keyframes tr-sign-in { from { opacity: 0; transform: translateY(30%) scale(0.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
 @keyframes tr-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: -1.2deg; } }
 /* Thaloob the guide */
-.tr-guide { position: absolute; z-index: 0; right: 3cqw; bottom: calc(var(--rail) + var(--h) * 1.22); height: clamp(11rem, 42cqh, 26rem); aspect-ratio: 681 / 960; pointer-events: none; }
+.tr-guide { position: absolute; z-index: 3; right: 3cqw; bottom: calc(var(--rail) + var(--h) * 1.22); height: clamp(11rem, 42cqh, 26rem); aspect-ratio: 681 / 960; pointer-events: none; }
 .tr-guide-fox { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 12px 10px rgb(32 38 77 / 0.3)); transform-origin: 50% 100%; animation: tr-guide-in 0.9s cubic-bezier(.3,1.5,.5,1) 0.3s both, tr-breathe 2.6s ease-in-out 1.2s infinite; }
 .tr-guide.is-talking .tr-guide-fox { animation: tr-talk 0.32s ease-in-out infinite alternate; }
 @keyframes tr-guide-in { from { opacity: 0; transform: translateX(40%) rotate(8deg); } to { opacity: 1; transform: none; } }
 @keyframes tr-breathe { 50% { transform: scale(1.015, 0.99) translateY(-0.5%); } }
 @keyframes tr-talk { from { transform: rotate(-1.5deg) scale(1, 1); } to { transform: rotate(1.5deg) scale(1.02, 0.985) translateY(-1%); } }
-.tr-bubble { position: absolute; right: 78%; top: 2%; width: clamp(13rem, 24cqw, 21rem); display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.8rem 1rem 0.9rem; border-radius: 1.4rem; background: #fff; border: 3px solid #26213f; box-shadow: 0 5px 0 #26213f; text-align: start; direction: rtl; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.95rem, 1.35cqw, 1.25rem); line-height: 1.45; color: #26213f; pointer-events: auto; cursor: pointer; animation: tr-bubble-in 0.6s cubic-bezier(.3,1.5,.5,1) 0.9s both; }
-.tr-bubble::after { content: ""; position: absolute; right: -0.85rem; top: 2.2rem; width: 1.3rem; height: 1.3rem; background: #fff; border-top: 3px solid #26213f; border-right: 3px solid #26213f; rotate: 45deg; border-radius: 0 4px 0 0; }
-.tr-bubble:hover { transform: translateY(-2px); }
-.tr-bubble:focus-visible { outline: 4px solid #F7C84C; outline-offset: 3px; }
-.tr-bubble-play { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #FFC43D; border: 3px solid #26213f; box-shadow: 0 3px 0 #26213f; }
-.tr-guide.is-talking .tr-bubble-play { animation: tr-beat 0.6s ease-in-out infinite; }
-@keyframes tr-beat { 50% { transform: scale(1.12); } }
-@keyframes tr-bubble-in { from { opacity: 0; transform: scale(0.6) translateY(10px); transform-origin: 100% 50%; } to { opacity: 1; transform: none; } }
+.tr-voice { position: absolute; right: 88%; top: 6%; display: grid; place-items: center; width: clamp(3.2rem, 5cqw, 4.4rem); aspect-ratio: 1; border-radius: 50%; background: #FFC43D; color: #26213f; border: 3px solid #26213f; box-shadow: 0 5px 0 #26213f; pointer-events: auto; cursor: pointer; animation: tr-voice-in 0.6s cubic-bezier(.3,1.5,.5,1) 0.8s both; transition: transform 0.2s cubic-bezier(.3,1.5,.5,1); }
+.tr-voice:hover { transform: translateY(-3px) rotate(-6deg); }
+.tr-voice:active { transform: translateY(3px); box-shadow: 0 2px 0 #26213f; }
+.tr-voice:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.tr-voice svg { position: relative; z-index: 1; }
+.tr-voice-wave { position: absolute; inset: -3px; border-radius: 50%; border: 3px solid #FFC43D; opacity: 0; }
+.tr-guide.is-talking .tr-voice { animation: tr-beat 0.5s ease-in-out infinite alternate; }
+.tr-guide.is-talking .tr-voice-wave { animation: tr-wave-out 1.2s ease-out infinite; }
+.tr-guide.is-talking .tr-voice-wave + .tr-voice-wave { animation-delay: 0.6s; }
+@keyframes tr-beat { to { transform: scale(1.1); } }
+@keyframes tr-wave-out { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes tr-voice-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 @media (orientation: portrait) {
   .tr-signpost { left: 50%; translate: -50% 0; bottom: auto; top: 2cqh; width: min(82cqw, 26rem); }
   .tr-guide { right: 3cqw; height: min(30cqh, 17rem); bottom: calc(var(--rail) + var(--h) * 1.25); }
-  .tr-bubble { right: 76%; width: min(56cqw, 15rem); font-size: 0.95rem; top: -6%; }
-  .tr-signpost-text { font-size: min(11cqw, 3.6rem); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .tr-signpost { width: 26cqw; bottom: auto; top: 3cqh; }
   .tr-guide { height: 42cqh; bottom: calc(var(--rail) + var(--h) * 1.3); }
-  .tr-bubble { font-size: 0.85rem; padding: 0.5rem 0.7rem; width: 15rem; }
-  .tr-bubble-play { width: 2rem; height: 2rem; }
-}
+    }
 /* entering a carriage */
 .tr-car.is-chosen .tr-ask { opacity: 0; }
 .tr-train.is-departing .tr-steam span { animation-duration: 0.7s; }

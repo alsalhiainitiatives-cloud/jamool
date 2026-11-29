@@ -25,8 +25,8 @@ const LINE = "أهلًا بكم في عالم ثعلوب يا أطفال! عال
  * stops the train and shows its name with «اركب». On touch the first tap
  * stops it, the second enters. A wooden station sign names the world, and
  * Thaloob stands at the side as the guide and welcomes the children in a
- * child's voice (on load when the browser allows it, else on the first
- * touch; his speech bubble replays it). With reduced motion the train waits
+ * child's voice (every time the page opens, or on the first touch when the
+ * browser holds sound back; the speaker by his head replays it). With reduced motion the train waits
  * at the station.
  */
 export function ThaloobTrain() {
@@ -44,33 +44,24 @@ export function ThaloobTrain() {
   const voice = useRef<HTMLAudioElement | null>(null);
   const [talking, setTalking] = useState(false);
   const say = useCallback(() => {
-    const a = voice.current ?? (voice.current = new Audio(WELCOME));
+    const a = voice.current ?? (voice.current = Object.assign(new Audio(WELCOME), { preload: "auto" }));
     a.currentTime = 0;
     a.onplay = () => setTalking(true);
     a.onended = a.onpause = () => setTalking(false);
     return a.play();
   }, []);
   useEffect(() => {
-    let done = false;
-    try {
-      done = sessionStorage.getItem("jamool.thaloob.welcome") === "1";
-    } catch {}
-    if (done) return;
-    const mark = () => {
-      try {
-        sessionStorage.setItem("jamool.thaloob.welcome", "1");
-      } catch {}
-    };
+    // speak as soon as the world opens; if the browser blocks sound until the
+    // child touches the page, speak on that first touch instead
+    const evs = ["pointerdown", "keydown", "touchstart"] as const;
     const first = () => {
       off();
-      say().then(mark).catch(() => {});
+      void say().catch(() => {});
     };
-    const off = () => ["pointerdown", "keydown"].forEach((e) => window.removeEventListener(e, first));
+    const off = () => evs.forEach((e) => window.removeEventListener(e, first));
     const t = window.setTimeout(() => {
-      say()
-        .then(mark)
-        .catch(() => ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, first, { once: true })));
-    }, 900);
+      say().catch(() => evs.forEach((e) => window.addEventListener(e, first, { once: true, passive: true })));
+    }, 350);
     return () => {
       window.clearTimeout(t);
       off();
@@ -112,18 +103,36 @@ export function ThaloobTrain() {
       <div className="tr-signpost">
         <img src="/assets/thaloob/train/sign.webp" alt="" className="tr-signpost-img" draggable={false} />
         <h1 className="tr-signpost-text">
-          <span className="tr-sign-small">عالم</span>
-          <span className="tr-sign-big">ثعلوب</span>
+          <svg viewBox="0 0 830 205" role="img" aria-label="عالم ثعلوب">
+            <defs>
+              <linearGradient id="tr-ink-orange" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#FFB347" />
+                <stop offset="0.55" stopColor="#F2711C" />
+                <stop offset="1" stopColor="#D4500F" />
+              </linearGradient>
+              <linearGradient id="tr-ink-blue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#4FA3F7" />
+                <stop offset="1" stopColor="#1D5FC4" />
+              </linearGradient>
+              <filter id="tr-ink-shadow" x="-5%" y="-20%" width="110%" height="150%">
+                <feDropShadow dx="0" dy="6" stdDeviation="0" floodColor="#5A2E12" floodOpacity="0.9" />
+                <feDropShadow dx="0" dy="10" stdDeviation="6" floodColor="#5A2E12" floodOpacity="0.25" />
+              </filter>
+            </defs>
+            <text x="415" y="112" textAnchor="middle" dominantBaseline="middle" direction="rtl" textLength="720" lengthAdjust="spacingAndGlyphs" className="tr-sign-ink" filter="url(#tr-ink-shadow)">
+              <tspan fill="url(#tr-ink-blue)">عالم </tspan>
+              <tspan fill="url(#tr-ink-orange)">ثعلوب</tspan>
+            </text>
+          </svg>
         </h1>
       </div>
 
       {/* Thaloob the guide */}
       <div className={cn("tr-guide", talking && "is-talking")}>
-        <button type="button" className="tr-bubble" onClick={() => void say().catch(() => {})} aria-label="اسمع ترحيب ثعلوب">
-          <span>{LINE}</span>
-          <span className="tr-bubble-play" aria-hidden>
-            <Icon name="speaker" size={26} />
-          </span>
+        <button type="button" className="tr-voice" onClick={() => void say().catch(() => {})} aria-label={`اسمع ثعلوب: ${LINE}`} title="اسمع ثعلوب">
+          <span className="tr-voice-wave" aria-hidden />
+          <span className="tr-voice-wave" aria-hidden />
+          <Icon name="speaker" size={34} />
         </button>
         <img src="/assets/characters/thaloob.webp" alt="ثعلوب" className="tr-guide-fox" draggable={false} />
       </div>
