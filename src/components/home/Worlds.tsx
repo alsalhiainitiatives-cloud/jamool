@@ -230,7 +230,7 @@ const thaloobTrain = [
     title: "المسابقات الإبداعية",
     caption: "العربة الثانية",
     excerpt: "ارسم واكتب وأبدع، وشارك موهبتك.",
-    href: "/competitions#creative",
+    href: "/competitions/creative",
     img: "/assets/thaloob/train/car-creative.webp",
     w: 738,
     h: 516,
