@@ -7,6 +7,7 @@
  * first tap or key press, as browsers require. Music and effects have their
  * own volumes.
  */
+import { interfaceSoundEnabled, interfaceSoundEvent } from "@/lib/interface-sound";
 import { worldById, type MusicSpec, type WorldId } from "@/lib/thaaloob-run/worlds";
 
 export type Sfx =
@@ -49,6 +50,10 @@ class GameAudio {
         this.ctx = new Ctx();
         this.master = this.ctx.createGain();
         this.master.connect(this.ctx.destination);
+        const syncMaster = () => { this.master.gain.value = Number(interfaceSoundEnabled()); };
+        syncMaster();
+        window.addEventListener(interfaceSoundEvent, syncMaster);
+        window.addEventListener("storage", syncMaster);
         this.musicBus = this.ctx.createGain();
         this.sfxBus = this.ctx.createGain();
         this.ambBus = this.ctx.createGain();

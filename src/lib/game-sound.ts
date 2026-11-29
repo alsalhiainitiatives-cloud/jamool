@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceSoundEnabled } from "./interface-sound";
+
 /**
  * Gentle game sounds made in the browser (no audio files, nothing to load):
  * soft chimes for taps, a rising arpeggio for success and a low "hmm" for a
@@ -24,7 +26,7 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType = "sin
 export type Sfx = "tap" | "good" | "oops" | "win" | "step" | "open";
 
 export function play(sfx: Sfx, on = true, pitch = 0) {
-  if (!on || typeof window === "undefined") return;
+  if (!on || !interfaceSoundEnabled() || typeof window === "undefined") return;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === "suspended") void ctx.resume();

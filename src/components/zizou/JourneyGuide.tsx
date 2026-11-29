@@ -1,5 +1,6 @@
 "use client";
 
+import { useInterfaceSound } from "@/lib/interface-sound";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { ZizouIcon } from "@/components/zizou/ZizouIcon";
@@ -57,6 +58,7 @@ export function JourneyMap({ step, adaptation, furthest, onSelect, disabled }: {
 }
 
 export function useGuideAudio() {
+  const soundEnabled = useInterfaceSound();
   const audio = useRef<HTMLAudioElement>(null);
   const muted = useRef(false);
   const revision = useRef(0);
@@ -86,7 +88,7 @@ export function useGuideAudio() {
 
   const play = useCallback((clip: string) => {
     const player = audio.current;
-    if (!player || muted.current) return;
+    if (!player || muted.current || !soundEnabled) return;
     const request = ++revision.current;
     player.pause();
     player.src = `/assets/zizou-journey/${clip}.mp3`;
@@ -94,7 +96,9 @@ export function useGuideAudio() {
       () => { if (request === revision.current) setSilent(false); },
       () => { if (request === revision.current) setSilent(true); },
     );
-  }, []);
+  }, [soundEnabled]);
+
+  useEffect(() => { if (!soundEnabled) pause(); }, [soundEnabled, pause]);
 
   function toggle(clip: string) {
     muted.current = !silent;

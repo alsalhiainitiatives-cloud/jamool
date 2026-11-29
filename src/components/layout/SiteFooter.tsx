@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { Dune, SaduBand } from "@/components/brand/Decor";
+import { Dune } from "@/components/brand/Decor";
 import { footerNav, owner } from "@/data/navigation";
 import { sections } from "@/data/sections";
 import { illustrations } from "@/lib/brand-assets";
+import { WorldIcon } from "@/components/ui/WorldIcon";
+import { FooterChannels } from "./FooterChannels";
+import "./site-chrome.css";
 
 function FooterList({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
     <div>
-      <h2 className="mb-3 text-lg text-saffron">{title}</h2>
+      <h2 className="footer-heading">{title}</h2>
       <ul className="grid gap-1">
         {links.map((l) => (
           <li key={l.href}>
@@ -26,7 +29,7 @@ function FooterList({ title, links }: { title: string; links: readonly { href: s
 export function SiteFooter() {
   const lineup = illustrations.friendsLineup;
   return (
-    <footer className="pt-10 sm:pt-16">
+    <footer id="site-footer" className="pt-10 sm:pt-16">
       {/* Bring the feet down to the wave's trough and layer the artwork above the edge. */}
       <div className="container-page relative z-10 -mb-8 flex justify-center sm:-mb-11">
         <Image
@@ -39,30 +42,24 @@ export function SiteFooter() {
         />
       </div>
       <Dune fill="var(--color-navy)" variant={2} className="-mb-px h-10 sm:h-14" />
-      <div className="bg-navy text-cream">
-        <div className="container-page grid gap-10 pb-10 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="footer-surface">
+        <div className="container-page footer-columns">
           <div>
-            <Logo height={96} />
-            <p className="mt-4 max-w-xs text-cream/85">عالم صغير لمغامرات كبيرة. منصة تعليمية ترفيهية آمنة للأطفال.</p>
-          </div>
-          <FooterList title="الأقسام" links={sections.map((s) => ({ href: s.href, label: s.name }))} />
-          <FooterList title="المنصة" links={footerNav.platform} />
-          <div>
-            <FooterList title="معلومات" links={footerNav.legal} />
-          </div>
-        </div>
-        <SaduBand height={20} />
-        <div className="container-page flex flex-col gap-1 py-5 text-sm text-cream/80 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            جمّول مبادرة وطنية برعاية {owner.name}، {owner.place}.
-          </p>
-          <p>
-            © {new Date().getFullYear()} جمّول. جميع الحقوق محفوظة. الأيقونات المتحركة من{" "}
-            <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-cream">
-              Lordicon
+            <Link href="/" aria-label="جمّول، الرئيسية"><Logo height={90} /></Link>
+            <p className="mt-3 max-w-xs leading-relaxed">عالم صغير لمغامرات كبيرة. قصص وألعاب وأنشطة تعليمية للأطفال.</p>
+            <a className="footer-owner" href="https://www.salhia.org.sa/" target="_blank" rel="noopener noreferrer">
+              <span className="footer-owner-art"><Image src="/assets/salhia-logo.svg" alt="" width={64} height={56} unoptimized /></span>
+              <span><small>تحت إدارة وإشراف</small><strong>{owner.name} بعنيزة</strong></span>
             </a>
-            .
-          </p>
+          </div>
+          <FooterList title="عوالم جمّول" links={sections.map((s) => ({ href: s.href, label: s.name }))} />
+          <FooterList title="للأهل والمعلّمين" links={[{ href: "/room", label: "غرفة الطفل" }, { href: "/parents", label: "ركن أولياء الأمور" }, ...footerNav.legal]} />
+          <FooterChannels />
+        </div>
+        <div className="container-page footer-bottom">
+          <p>© {new Date().getFullYear()} جمّول · {owner.place}</p>
+          <p>الأيقونات المتحركة من <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer">Lordicon</a></p>
+          <Link href="#page-start" className="footer-top"><WorldIcon name="space" size={19} /> إلى الأعلى</Link>
         </div>
       </div>
     </footer>

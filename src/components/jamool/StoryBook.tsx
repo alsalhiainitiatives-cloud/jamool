@@ -8,6 +8,7 @@ import { lookup, storyGames, type GameRound, type WordInfo } from "@/data/story-
 import type { Story } from "@/data/stories";
 import { worldByHero } from "@/data/worlds";
 import { cn } from "@/lib/cn";
+import { interfaceSoundEnabled } from "@/lib/interface-sound";
 import { inProgress, saveMark, useReading } from "@/lib/reading";
 import { Icon as JamoolIcon } from "./icons";
 import { WorldControlIcon } from "@/components/ui/WorldControlIcon";
@@ -43,6 +44,7 @@ const ageType: Record<Story["age"], number> = { "3-5": 6.4, "6-8": 5.1, "9-12": 
 /** A soft paper "swish", made on the fly (no sound file needed). */
 let actx: AudioContext | null = null;
 function paperSound() {
+  if (!interfaceSoundEnabled()) return;
   try {
     actx ??= new AudioContext();
     const ctx = actx;
