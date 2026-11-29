@@ -1,0 +1,30 @@
+/* ---------- Jamool's world: hand-drawn filter icons ---------- */
+.kid-tab svg * { transition: fill 0.45s ease, stroke 0.45s ease; }
+.kid-tab svg :is(.ka-beat, .ka-flip, .ka-pop, .ka-pop2, .ka-wiggle, .ka-wave, .ka-wave2, .ka-bob, .ka-note, .ka-tilt, .ka-twinkle, .ka-twinkle2) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.kid-tab svg .ka-flip { transform-origin: left center; }
+.kid-tab svg .ka-wiggle { transform-origin: bottom center; }
+.kid-tab svg :is(.ka-pop, .ka-pop2, .ka-twinkle, .ka-twinkle2, .ka-wave, .ka-wave2) { opacity: 0; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-beat { animation: kid-beat 1.5s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-flip { animation: kid-flip 2.4s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-wiggle { animation: kid-wiggle 1.6s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-pop { animation: kid-pop 1.6s ease-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-pop2 { animation: kid-pop 1.6s ease-out 0.8s infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-wave { animation: kid-wave 1.2s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-wave2 { animation: kid-wave 1.2s ease-in-out 0.6s infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-bob { animation: kid-bob 1.2s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-tilt { animation: kid-wiggle 2s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-twinkle { animation: kid-twinkle 1.6s ease-in-out infinite; }
+.kid-tab:is([data-on="true"], :hover, :focus-visible) svg .ka-twinkle2 { animation: kid-twinkle 1.6s ease-in-out 0.8s infinite; }
+@keyframes kid-beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.12); } 28% { transform: scale(0.96); } 42% { transform: scale(1.08); } 60% { transform: scale(1); } }
+@keyframes kid-flip { 0%, 30% { transform: scaleX(1); } 55%, 80% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+@keyframes kid-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes kid-pop { 0% { opacity: 0; transform: translateY(14px) scale(0.4); } 30% { opacity: 1; } 70% { opacity: 1; transform: translateY(-10px) scale(1) rotate(40deg); } 100% { opacity: 0; transform: translateY(-4px) scale(0.8) rotate(80deg); } }
+@keyframes kid-wave { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes kid-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes kid-twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kid-tab svg * { animation: none !important; }
+}

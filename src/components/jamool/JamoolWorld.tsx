@@ -4,23 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { CartoonPicker } from "@/components/ui/CartoonPicker";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
 import { inProgress, useReading } from "@/lib/reading";
 import { Icon } from "./icons";
-import { KidIcon, libraryIcons } from "./KidIcons";
+import { KidIcon } from "./KidIcons";
 import { VoiceMic } from "./VoiceMic";
+import "./kid-tabs.css";
 
 const kindIcon: Record<LibraryItem["kind"], LibraryFilter> = { story: "story", video: "video", audio: "audio", photos: "photos" };
-
-const libraryCaptions = { all: "المختارة", story: "قصص", video: "فيديو", audio: "صوت", photos: "صور" } as const;
-const libraryFilters = filters.map(({ id, label }) => ({
-  value: id,
-  label,
-  caption: libraryCaptions[id],
-  icon: libraryIcons[id],
-}));
 
 /**
  * Jamool's world: stories, videos, read-aloud tales and pictures in one
@@ -66,9 +58,37 @@ export function JamoolWorld() {
         <span className="hidden size-20 shrink-0 sm:block" aria-hidden />
       </div>
 
-      <div className="container-page mt-6 sm:mt-8">
-        <CartoonPicker label="أقسام عالم جمّول" selected={filter} choices={libraryFilters} onChange={setFilter} />
-      </div>
+      <nav aria-label="أقسام عالم جمّول" className="container-page mt-6 sm:mt-8">
+        <ul className="mx-auto grid max-w-[45rem] grid-cols-5 gap-1.5 sm:gap-6 lg:gap-10">
+          {filters.map(({ id, label }) => {
+            const on = id === filter;
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  data-on={on}
+                  aria-pressed={on}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setFilter(id)}
+                  className="kid-tab group flex w-full flex-col items-center rounded-xl focus-visible:outline-[#a64c27]"
+                >
+                  <span className={cn(
+                    "block aspect-square w-full max-w-[3.6rem] transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:-translate-y-1 group-active:scale-90 motion-reduce:transform-none motion-reduce:transition-none sm:max-w-24",
+                    on && "scale-110",
+                  )}>
+                    <KidIcon id={id} on={on} />
+                  </span>
+                  <span className={cn(
+                    "mt-2 min-h-8 text-center text-xs font-bold leading-tight transition-all duration-300 motion-reduce:transition-none sm:text-lg",
+                    on ? "text-[#a64425]" : "translate-y-1 text-ink-soft opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
+                  )}>{label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
       {/* the shelf */}
       <div className="container-page mt-8 sm:mt-10">
