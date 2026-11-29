@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import { Sparkle } from "@/components/brand/Decor";
-import { Icon } from "@/components/jamool/icons";
 import { Planet } from "@/components/surahs/Planet";
 import { Glyph } from "@/components/ui/Glyph";
 import { games } from "@/data/games";
@@ -75,7 +74,7 @@ const shelf: ShelfEntry[] = [
     title: "عالم جمّول",
     href: worldByHero.jamool.href,
     excerpt: "تصفّح مكتبة القصص، والحكايات المسموعة، والفيديو والصور.",
-    color: "#40327b",
+    color: "#263661",
   },
 ];
 
@@ -90,7 +89,7 @@ export function JamoolShelf() {
           <ul className="jamool-books" aria-label="كتب مختارة من عالم جمّول">
             {shelf.map((entry) => (
               <li key={entry.href}>
-                <Link href={entry.href} aria-label={entry.title} className="jamool-shelf-book" style={{ "--book-color": entry.color } as CSSProperties}>
+                <Link href={entry.href} aria-label={entry.title} className={cn("jamool-shelf-book", !entry.photo && "jamool-shelf-library")} style={{ "--book-color": entry.color } as CSSProperties}>
                   <span className="jamool-shelf-preview" aria-hidden="true">
                     <span className="jamool-shelf-preview-caption">{entry.photo ? "عن الحكاية" : "مكتبة جمّول"}</span>
                     <strong>{entry.title}</strong>
@@ -102,9 +101,18 @@ export function JamoolShelf() {
                       {entry.photo ? (
                         <Image src={entry.photo} fill alt="" sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 190px" />
                       ) : (
-                        <span className="jamool-shelf-emblem"><Icon name="book" size={56} /></span>
+                        <span className="jamool-library-art">
+                          {pictureStories.slice(0, 3).map((story) => (
+                            <span key={story.slug}>
+                              <Image src={story.cover.image.src} alt="" fill sizes="75px" />
+                            </span>
+                          ))}
+                        </span>
                       )}
-                      <strong>{entry.title}</strong>
+                      <span className="jamool-shelf-cover-title">
+                        <strong>{entry.title}</strong>
+                        {!entry.photo && <small>تصفّح المكتبة <Glyph name="forward" size={13} /></small>}
+                      </span>
                     </span>
                     <span className="jamool-shelf-endpaper"><Glyph name="sparkle" size={20} /></span>
                   </span>
@@ -112,7 +120,7 @@ export function JamoolShelf() {
               </li>
             ))}
           </ul>
-          <Character id="jamool" decorative sizes="210px" className="jamool-books-guide" />
+          <Character id="jamool" decorative sizes="220px" className="jamool-books-guide" />
         </div>
       </div>
     </Shell>
@@ -120,15 +128,14 @@ export function JamoolShelf() {
 }
 
 const thaloobCards = [
-  { title: "مكتبة الألعاب", href: "/games", description: "ألعاب تعليمية وألغاز وتحديات مع الأصدقاء.", image: "/assets/thaloob/icons/all.webp", tone: "#e5dbfa", illustration: true },
-  { title: "التحديات الثقافية", href: "/competitions#culture", description: "اختبر معلوماتك عن وطننا وطبيعته.", image: "/assets/scenes/jamool.webp", tone: "#daece5" },
-  { title: "مسابقات الجمعية", href: "/competitions#creative", description: "تابع المسابقات الرسمية وإعلانات المشاركة.", image: sectionIcons.competitions.src, tone: "#ffe8ba", illustration: true },
+  { title: "مكتبة الألعاب", href: "/games", image: "/assets/thaloob/icons/all.webp", tone: "#d1bef9", illustration: true },
+  { title: "التحديات الثقافية", href: "/competitions#culture", image: "/assets/scenes/jamool.webp", tone: "#ade3d4" },
+  { title: "مسابقات الجمعية", href: "/competitions#creative", image: sectionIcons.competitions.src, tone: "#ffdc86", illustration: true },
   ...games.filter((game) => game.slug === "treasure" || game.slug === "math-tug").map((game) => ({
     title: game.slug === "treasure" ? "سر الكنز المفقود" : game.title,
     href: game.href!,
-    description: game.slug === "treasure" ? "اتبع الخريطة وحُلّ ألغاز الواحة." : "اسحب الحبل بإجاباتك الحسابية.",
     image: game.cover!,
-    tone: game.slug === "treasure" ? "#ffdec4" : "#dbe9ff",
+    tone: game.slug === "treasure" ? "#ffbaa0" : "#abcaf5",
     illustration: false,
   })),
 ];
@@ -146,18 +153,18 @@ export function ThaloobCards() {
               <li key={card.href}>
                 <Link href={card.href} className="jamool-thaloob-card" style={{ "--card-tone": card.tone } as CSSProperties}>
                   <div className="jamool-thaloob-card-art" data-illustration={card.illustration ? "true" : undefined}>
-                    <Image src={card.image} alt="" fill sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 190px" />
+                    <Image src={card.image} alt="" fill sizes="(max-width: 500px) 45vw, (max-width: 820px) 30vw, 200px" />
+                    <span className="jamool-thaloob-mark"><Glyph name="sparkle" size={17} /></span>
                   </div>
                   <div className="jamool-thaloob-card-copy">
                     <strong>{card.title}</strong>
-                    <p>{card.description}</p>
-                    <Glyph name="forward" size={17} />
+                    <span><Glyph name="forward" size={17} /></span>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
-          <Character id="thaloob" decorative sizes="210px" className="jamool-thaloob-guide" />
+          <Character id="thaloob" decorative sizes="240px" className="jamool-thaloob-guide" />
         </div>
         <Link href={world.href} className="jamool-thaloob-all">استكشف عالم ثعلوب <Glyph name="forward" size={18} /></Link>
       </div>
