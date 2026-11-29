@@ -413,8 +413,8 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
           </div>
           {status !== "ready" && <JourneyMap step={step} adaptation={isAdaptation} furthest={furthest} onSelect={selectStation} disabled={status === "writing"} />}
         </div>
-        <header className="zz-workshop-title">
-          <h1 id="zizou-workshop" ref={heading} tabIndex={-1}>{status === "ready" ? "الحكاية بين يديك" : station.title}</h1>
+        <header className={status === "ready" ? "zz-result-toolbar" : "zz-workshop-title"}>
+          <h1 id="zizou-workshop" ref={heading} tabIndex={-1} className={status === "ready" ? "sr-only" : undefined}>{status === "ready" ? "الحكاية بين يديك" : station.title}</h1>
           {status === "ready" && <button className="zz-btn zz-btn-light" type="button" onClick={() => chooseMode(options.mode, currentRoute.anchor)}><Glyph name="plus" /> ابدأ من جديد</button>}
         </header>
         {status === "ready" && story ? (
