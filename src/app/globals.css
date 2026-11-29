@@ -829,17 +829,18 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 @keyframes tr-guide-in { from { opacity: 0; transform: translateX(40%) rotate(8deg); } to { opacity: 1; transform: none; } }
 @keyframes tr-breathe { 50% { transform: scale(1.015, 0.99) translateY(-0.5%); } }
 @keyframes tr-talk { from { transform: rotate(-1.5deg) scale(1, 1); } to { transform: rotate(1.5deg) scale(1.02, 0.985) translateY(-1%); } }
-.tr-voice { position: absolute; right: 88%; top: 6%; display: grid; place-items: center; width: clamp(3.2rem, 5cqw, 4.4rem); aspect-ratio: 1; border-radius: 50%; background: #FFC43D; color: #26213f; border: 3px solid #26213f; box-shadow: 0 5px 0 #26213f; pointer-events: auto; cursor: pointer; animation: tr-voice-in 0.6s cubic-bezier(.3,1.5,.5,1) 0.8s both; transition: transform 0.2s cubic-bezier(.3,1.5,.5,1); }
-.tr-voice:hover { transform: translateY(-3px) rotate(-6deg); }
-.tr-voice:active { transform: translateY(3px); box-shadow: 0 2px 0 #26213f; }
-.tr-voice:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-.tr-voice svg { position: relative; z-index: 1; }
-.tr-voice-wave { position: absolute; inset: -3px; border-radius: 50%; border: 3px solid #FFC43D; opacity: 0; }
-.tr-guide.is-talking .tr-voice { animation: tr-beat 0.5s ease-in-out infinite alternate; }
-.tr-guide.is-talking .tr-voice-wave { animation: tr-wave-out 1.2s ease-out infinite; }
-.tr-guide.is-talking .tr-voice-wave + .tr-voice-wave { animation-delay: 0.6s; }
-@keyframes tr-beat { to { transform: scale(1.1); } }
-@keyframes tr-wave-out { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+.tr-voice { position: absolute; right: 74%; top: -2%; width: clamp(7rem, 11cqw, 10.5rem); aspect-ratio: 120 / 100; padding: 0; background: none; border: 0; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 5px 0 rgb(38 33 63 / 0.9)) drop-shadow(0 12px 14px rgb(32 38 77 / 0.25)); transform-origin: 85% 85%; animation: tr-voice-in 0.6s cubic-bezier(.3,1.5,.5,1) 0.5s both, tr-float 3s ease-in-out 1.2s infinite; transition: scale 0.2s cubic-bezier(.3,1.5,.5,1); }
+.tr-voice-cloud { display: block; width: 100%; height: 100%; overflow: visible; }
+.tr-dot { transform-box: fill-box; transform-origin: 50% 50%; }
+.tr-guide.is-talking .tr-dot { animation: tr-dot 0.9s ease-in-out infinite; }
+.tr-guide.is-talking .tr-dot:nth-of-type(2) { animation-delay: 0.15s; }
+.tr-guide.is-talking .tr-dot:nth-of-type(3) { animation-delay: 0.3s; }
+@keyframes tr-dot { 0%, 60%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-22%) scale(1.15); } }
+@keyframes tr-float { 50% { translate: 0 -5%; } }
+.tr-voice:hover { scale: 1.07; }
+.tr-voice:active { scale: 0.95; }
+.tr-voice:focus-visible { outline: 4px solid #fff; outline-offset: 3px; border-radius: 1rem; }
+.tr-guide.is-talking .tr-voice { animation: tr-float 1s ease-in-out infinite; }
 @keyframes tr-voice-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 @media (orientation: portrait) {
   .tr-signpost { left: 50%; translate: -50% 0; bottom: auto; top: 2cqh; width: min(82cqw, 26rem); }
