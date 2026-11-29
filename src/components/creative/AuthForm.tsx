@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Character } from "@/components/brand/Character";
+import { illustrations } from "@/lib/brand-assets";
 import { WorldIcon } from "@/components/ui/WorldIcon";
 import { arabicError, resetPassword, signIn, signUp } from "@/lib/creative/api";
 import "./auth-form.css";
@@ -78,7 +79,15 @@ export function AuthForm() {
         </div>
         <WorldIcon name="sparkle" size={42} className="auth-spark auth-spark-top" />
         <WorldIcon name="star" size={29} className="auth-spark auth-spark-bottom" />
-        <Character id="jamool" decorative priority className="auth-character" sizes="(max-width: 700px) 145px, 335px" />
+        <Image
+          src={illustrations.friendsGroup.src}
+          width={illustrations.friendsGroup.width}
+          height={illustrations.friendsGroup.height}
+          alt="جمّول وثعلوب وزيزو ونور ومها"
+          className="auth-friends"
+          sizes="(max-width: 700px) 45vw, 28rem"
+          priority
+        />
       </aside>
 
       <section className="auth-panel" aria-labelledby="auth-title">
@@ -118,8 +127,32 @@ export function AuthForm() {
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "لحظة…" : copy[mode].action}<WorldIcon name="forward" size={19} /></button>
           {!registering && <button className="auth-secondary" type="button" disabled={busy} onClick={() => changeMode(mode === "in" ? "reset" : "in")}>{mode === "in" ? "نسيت كلمة المرور؟" : "العودة لتسجيل الدخول"}</button>}
         </form>
+        {mode !== "reset" && <SocialOptions />}
         <p className="auth-note"><WorldIcon name="lock" size={19} /> يمكن للطفل استكشاف جمّول دون حساب مستقل.</p>
       </section>
+    </div>
+  );
+}
+
+const socialProviders = [
+  { name: "Google", brand: "google", mark: "G" },
+  { name: "فيسبوك", brand: "facebook", mark: "f" },
+  { name: "X", brand: "x", mark: "𝕏" },
+] as const;
+
+function SocialOptions() {
+  return (
+    <div className="auth-social">
+      <p id="auth-social-title">خيارات تسجيل إضافية</p>
+      <div className="auth-social-options" role="group" aria-labelledby="auth-social-title" aria-describedby="auth-social-status">
+        {socialProviders.map(({ name, brand, mark }) => (
+          <button key={brand} type="button" disabled aria-label={`التسجيل عبر ${name}`}>
+            <span className="auth-social-mark" data-brand={brand} aria-hidden="true">{mark}</span>
+            <bdi>{name}</bdi>
+          </button>
+        ))}
+      </div>
+      <p id="auth-social-status">غير متاحة حاليًا</p>
     </div>
   );
 }
