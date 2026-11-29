@@ -1,8 +1,10 @@
+.site-chrome, .footer-surface {
+  background: linear-gradient(180deg, var(--color-navy), #191339);
+  color: var(--color-cream);
+}
 .site-chrome {
-  background: color-mix(in srgb, var(--color-cream) 95%, white);
-  color: var(--color-navy);
-  border-bottom: 1px solid #d9cce5;
-  box-shadow: 0 6px 16px #30204c10;
+  border-bottom: 1px solid #ffffff29;
+  box-shadow: 0 6px 16px #30204c25;
 }
 .chrome-bar { display: flex; min-height: 4.6rem; align-items: center; gap: clamp(.35rem, 2vw, 1.5rem); }
 .chrome-logo { display: flex; flex: none; align-items: center; }
@@ -18,7 +20,8 @@
 .chrome-tool[aria-pressed="true"] { background: #563d7c; color: white; }
 .chrome-tools .chrome-room, .chrome-tools .chrome-search-toggle { width: auto; padding-inline: .72rem; }
 .chrome-login { background: #ffd373; color: #271d46; }
-.chrome-nav :is(a, button):hover, .chrome-nav a[aria-current], .chrome-room[aria-current] { background: #eadcf7; }
+.chrome-nav :is(a, button):hover, .chrome-nav a[aria-current] { background: #ffffff23; }
+.chrome-room[aria-current] { background: #ffda87; color: #231a43; }
 .chrome-tool:hover, .chrome-shortcut:hover { box-shadow: inset 0 0 0 1px #6f5498; }
 .chrome-menu { display: none; }
 .chrome-shortcut { background: #f2e8ff; color: #3c2b62; }
@@ -40,24 +43,28 @@
 .chrome-panel-list small { display: block; color: #655276; }
 .chrome-section-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
 
-.footer-surface { background: linear-gradient(180deg, var(--color-navy), #191339); color: var(--color-cream); }
 .footer-columns { display: grid; gap: clamp(1.6rem, 4vw, 3.75rem); padding-block: clamp(2.8rem, 6vw, 4.9rem) 2rem; }
 .footer-heading { margin-bottom: .65rem; font-size: 1.18rem; font-weight: 850; color: #ffda87; }
-.footer-owner { width: fit-content; display: flex; align-items: center; gap: .65rem; margin-top: 1.15rem; padding: .5rem .65rem; border: 1px solid #ffffff31; border-radius: .9rem; background: #ffffff12; }
+.footer-owner { width: fit-content; display: flex; align-items: center; gap: .65rem; margin-top: 1.15rem; }
 .footer-owner small, .footer-owner strong { display: block; }
 .footer-owner small { color: #ffdf9c; }
-.footer-owner-art { display: grid; flex: none; place-items: center; width: 65px; height: 62px; padding: 5px; border-radius: .65rem; background: #fffdfa; }
-.footer-owner-art img { width: 100%; height: 100%; object-fit: contain; }
+.footer-owner-art {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 265.9 / 231;
+  background: url("/assets/salhia-logo.svg") center / contain no-repeat;
+}
+[data-surface="dark"] .footer-owner-art { background-image: url("/assets/salhia-logo-white.svg"); }
+.footer-owner:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .footer-socials, .footer-stores { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .footer-socials a, .footer-store { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 44px; min-width: 44px; padding: .45rem .7rem; border: 1px solid #ffffff38; border-radius: .7rem; background: #ffffff13; }
-.footer-socials a:hover, a.footer-store:hover, .footer-owner:hover { background: #ffffff26; }
+.footer-socials a:hover, a.footer-store:hover { background: #ffffff26; }
 .footer-store { flex: 1 0 max-content; justify-content: flex-start; }
 .footer-store span { display: grid; line-height: 1.15; }
 .footer-store small { color: #ffe0a2; }
 .footer-store[aria-disabled="true"] { background: #ffffff08; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .7rem; padding-block: 1rem 1.4rem; border-top: 1px solid #ffffff30; font-size: .9rem; }
-.footer-bottom a:not(.footer-top) { text-decoration: underline; }
-.footer-top { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding-inline: .9rem; border-radius: 999px; background: #ffda87; color: #231a43; font-weight: 800; }
+.footer-bottom a { text-decoration: underline; }
 
 @media (min-width: 620px) { .footer-columns { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (min-width: 1100px) { .footer-columns { grid-template-columns: 1.25fr .8fr .95fr 1.1fr; } }

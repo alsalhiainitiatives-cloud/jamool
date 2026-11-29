@@ -5,7 +5,6 @@ import { Dune } from "@/components/brand/Decor";
 import { footerNav, owner } from "@/data/navigation";
 import { sections } from "@/data/sections";
 import { illustrations } from "@/lib/brand-assets";
-import { WorldIcon } from "@/components/ui/WorldIcon";
 import { FooterChannels } from "./FooterChannels";
 import "./site-chrome.css";
 
@@ -42,13 +41,13 @@ export function SiteFooter() {
         />
       </div>
       <Dune fill="var(--color-navy)" variant={2} className="-mb-px h-10 sm:h-14" />
-      <div className="footer-surface">
+      <div className="footer-surface" data-surface="dark">
         <div className="container-page footer-columns">
           <div>
             <Link href="/" aria-label="جمّول، الرئيسية"><Logo height={90} /></Link>
             <p className="mt-3 max-w-xs leading-relaxed">عالم صغير لمغامرات كبيرة. قصص وألعاب وأنشطة تعليمية للأطفال.</p>
             <a className="footer-owner" href="https://www.salhia.org.sa/" target="_blank" rel="noopener noreferrer">
-              <span className="footer-owner-art"><Image src="/assets/salhia-logo.svg" alt="" width={64} height={56} unoptimized /></span>
+              <span className="footer-owner-art" aria-hidden="true" />
               <span><small>تحت إدارة وإشراف</small><strong>{owner.name} بعنيزة</strong></span>
             </a>
           </div>
@@ -59,7 +58,6 @@ export function SiteFooter() {
         <div className="container-page footer-bottom">
           <p>© {new Date().getFullYear()} جمّول · {owner.place}</p>
           <p>الأيقونات المتحركة من <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer">Lordicon</a></p>
-          <Link href="#page-start" className="footer-top"><WorldIcon name="space" size={19} /> إلى الأعلى</Link>
         </div>
       </div>
     </footer>
