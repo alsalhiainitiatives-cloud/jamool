@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { noorGalaxies } from "@/data/noor";
 import { cn } from "@/lib/cn";
 import { Planet } from "./Planet";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { RoundBtn } from "@/components/jamool/Reward";
 import { drawings, type Drawing } from "@/data/coloring";
 import { cn } from "@/lib/cn";

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { Celebration } from "@/components/ui/Celebration";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { artSrc } from "@/data/letters";
 import { cn } from "@/lib/cn";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Character } from "@/components/brand/Character";
 import { StoryCover } from "@/components/features/StoryCover";
 import { lookup, storyGames, type GameRound, type WordInfo } from "@/data/story-extras";
@@ -9,12 +9,19 @@ import type { Story } from "@/data/stories";
 import { worldByHero } from "@/data/worlds";
 import { cn } from "@/lib/cn";
 import { inProgress, saveMark, useReading } from "@/lib/reading";
-import { Icon } from "./icons";
+import { Icon as JamoolIcon } from "./icons";
+import { WorldControlIcon } from "@/components/ui/WorldControlIcon";
 import { RoundBtn, useReward, type RewardResult } from "./Reward";
 import { Social } from "./Social";
 import { StoryGame } from "./StoryGame";
 import { StoryScene } from "./StoryScene";
 import { say, useArabicVoice } from "./voice";
+
+const WorldBookIcons = createContext(false);
+
+function Icon(props: React.ComponentProps<typeof JamoolIcon>) {
+  return useContext(WorldBookIcons) ? <WorldControlIcon {...props} /> : <JamoolIcon {...props} />;
+}
 
 /* ------------------------------------------------------------ helpers */
 
@@ -79,7 +86,13 @@ type Turn = { dir: 1 | -1; p: number };
  * the book opens where they stopped. Every word can be tapped for its
  * meaning, the story can read itself aloud, and a game waits at the end.
  */
-export function StoryBook({ story, game: gameData = storyGames[story.slug], homeHref = "/stories" }: { story: Story; game?: { title: string; rounds: GameRound[] }; homeHref?: string }) {
+type StoryBookProps = { story: Story; game?: { title: string; rounds: GameRound[] }; homeHref?: string; worldIcons?: boolean };
+
+export function StoryBook({ worldIcons = false, ...props }: StoryBookProps) {
+  return <WorldBookIcons.Provider value={worldIcons}><Book {...props} /></WorldBookIcons.Provider>;
+}
+
+function Book({ story, game: gameData = storyGames[story.slug], homeHref = "/stories" }: StoryBookProps) {
   const world = worldByHero[story.hero];
   const wide = useWide();
   const voice = useArabicVoice();

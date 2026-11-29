@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { Celebration, RewardOverlay, RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import type { Drawing } from "@/data/coloring";
 import { cn } from "@/lib/cn";

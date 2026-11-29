@@ -3,7 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- approved scene files and character art */
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Icon, type IconName } from "@/components/jamool/icons";
+import type { IconName } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { useReward, type RewardResult } from "@/components/jamool/Reward";
 import { badges } from "@/data/badges";
 import { completeActivity } from "@/lib/progress";

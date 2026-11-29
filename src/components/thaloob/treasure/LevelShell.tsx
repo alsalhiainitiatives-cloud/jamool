@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import { levelKey, levels, type Level, type LevelId } from "@/data/treasure";
 import { badges } from "@/data/badges";

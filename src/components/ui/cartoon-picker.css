@@ -73,3 +73,16 @@
 @media (prefers-reduced-motion: reduce) {
   .jamool-icon-picture::before { transition: none; }
 }
+
+.jamool-icon-picture > svg.zz-svg {
+  width: 67%;
+  height: auto;
+  filter: none;
+  transition: transform 220ms var(--ease-bounce);
+}
+.jamool-icon-picker button[aria-pressed="true"] .jamool-icon-picture > svg.zz-svg { color: var(--picker-accent); filter: none; }
+.jamool-icon-picker button:active .jamool-icon-picture > svg.zz-svg { transform: scale(.89); }
+@media (prefers-reduced-motion: reduce) {
+  .jamool-icon-picture > svg.zz-svg { transition: none; }
+  .jamool-icon-picker button:active .jamool-icon-picture > svg.zz-svg { transform: none; }
+}

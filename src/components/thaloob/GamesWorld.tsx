@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { RoundBtn } from "@/components/jamool/Reward";
 import { CartoonPicker } from "@/components/ui/CartoonPicker";
-import type { CartoonIconName } from "@/components/ui/CartoonIcon";
-import { CartoonIcon } from "@/components/ui/CartoonIcon";
+import { WorldIcon, type WorldIconName } from "@/components/ui/WorldIcon";
 import { RunProgress } from "@/components/thaloob/run/RunProgress";
 import { gameCategories, gameCategoryText, gameHref, games, type GameCategory } from "@/data/games";
 import { levels } from "@/data/treasure";
@@ -15,14 +14,14 @@ import { useTreasure } from "@/lib/treasure-progress";
 import { cn } from "@/lib/cn";
 
 const gameMotifs = {
-  all: { caption: "الكل", icon: "toybox" },
-  educational: { caption: "تعلّم", icon: "notebook" },
-  intelligence: { caption: "ذكاء", icon: "clever" },
+  all: { caption: "الكل", icon: "grid" },
+  educational: { caption: "تعلّم", icon: "story" },
+  intelligence: { caption: "ذكاء", icon: "bulb" },
   multiplayer: { caption: "جماعية", icon: "teammates" },
-  interactive: { caption: "تفاعلية", icon: "joystick" },
+  interactive: { caption: "تفاعلية", icon: "game" },
   puzzles: { caption: "ألغاز", icon: "puzzle" },
   adventure: { caption: "مغامرات", icon: "adventure" },
-} satisfies Record<GameCategory | "all", { caption: string; icon: CartoonIconName }>;
+} satisfies Record<GameCategory | "all", { caption: string; icon: WorldIconName }>;
 
 const gameFilters = [{ value: "all" as const, label: "جميع الألعاب" }, ...gameCategories]
   .map((filter) => ({ ...filter, ...gameMotifs[filter.value] }));
@@ -74,7 +73,7 @@ export function GamesWorld() {
         {/* playable library */}
         <section className="mt-10">
           <div className="gw-filters" id="gw-filter-heading">
-            <CartoonPicker label="أنواع الألعاب" selected={cat} choices={gameFilters} onChange={setCat} />
+            <CartoonPicker monochrome label="أنواع الألعاب" selected={cat} choices={gameFilters} onChange={setCat} />
           </div>
           <p role="status" className="sr-only">الألعاب المتاحة للعب {ready.length.toLocaleString("ar-SA")}.</p>
           <ul key={cat} className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
@@ -89,7 +88,7 @@ export function GamesWorld() {
                     </span>
                   </span>
                   <span className="mt-3 flex items-center gap-2">
-                    {g.progress ? <CartoonIcon name={gameMotifs[g.categories[0]].icon} size={40} className="shrink-0" /> : null}
+                    {g.progress ? <WorldIcon name={gameMotifs[g.categories[0]].icon} size={40} className="shrink-0" /> : null}
                     <span className="block font-display text-xl font-extrabold leading-tight">{g.title}</span>
                   </span>
                   <span className="mt-1 block text-sm font-bold text-navy/75">

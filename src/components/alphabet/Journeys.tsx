@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Celebration } from "@/components/ui/Celebration";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { useToast } from "@/components/ui/Toast";
 import { letterForms, letters, lookAlikes, numbers, type Letter, type NumberCard } from "@/data/letters";
 import { letterProgressId, numberProgressId } from "@/data/noor";

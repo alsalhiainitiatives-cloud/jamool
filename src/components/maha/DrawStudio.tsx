@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Character } from "@/components/brand/Character";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { Celebration, RewardOverlay, RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import { cn } from "@/lib/cn";
 import { saveArtwork } from "@/lib/gallery";

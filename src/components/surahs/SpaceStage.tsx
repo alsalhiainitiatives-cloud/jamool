@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import type { PlanetLook } from "@/data/surahs";
 import { Planet } from "./Planet";
 import { SpaceBackdrop } from "./SpaceBackdrop";

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Celebration } from "@/components/ui/Celebration";
 import { Dialog } from "@/components/ui/Dialog";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { useToast } from "@/components/ui/Toast";
 import { surahProgressId, toIndic, type Surah } from "@/data/surahs";
 import { cn } from "@/lib/cn";
@@ -365,10 +365,5 @@ function CtrlButton({ label, onClick, children }: { label: string; onClick: () =
 }
 
 function MicIcon() {
-  return (
-    <svg aria-hidden width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
-      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
-    </svg>
-  );
+  return <Glyph name="mic" size={34} />;
 }

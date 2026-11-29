@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Celebration } from "@/components/ui/Celebration";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { glyphArt } from "@/data/strokes";
 import { cn } from "@/lib/cn";
 import { CartoonGlyph, dotAt } from "./CartoonGlyph";

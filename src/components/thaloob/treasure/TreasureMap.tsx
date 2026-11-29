@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { RoundBtn } from "@/components/jamool/Reward";
 import { intro, levels, type LevelId } from "@/data/treasure";
 import { treasure, useTreasure } from "@/lib/treasure-progress";

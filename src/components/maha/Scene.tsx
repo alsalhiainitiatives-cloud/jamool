@@ -1,3 +1,4 @@
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -101,11 +102,7 @@ export function Bubble({ children, className, tail = "bottom" }: { children: Rea
 
 /** Back arrow drawn in the soft style (points right: back in RTL). */
 export function BackArrow() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9 5l7 7-7 7" />
-    </svg>
-  );
+  return <Glyph name="back" size={28} />;
 }
 
 export type MahaPose = "wave" | "water" | "cheer" | "paint";

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Celebration } from "@/components/ui/Celebration";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { useToast } from "@/components/ui/Toast";
 import { surahProgressId, toIndic, type Surah } from "@/data/surahs";
 import { cn } from "@/lib/cn";
@@ -277,21 +277,9 @@ function RepeatAfterMeIcon({ off }: { off: boolean }) {
 }
 
 function PauseIcon() {
-  return (
-    <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-      <rect x="6" y="5" width="4" height="14" rx="1.5" />
-      <rect x="14" y="5" width="4" height="14" rx="1.5" />
-    </svg>
-  );
+  return <Glyph name="pause" size={28} />;
 }
 
 function RepeatIcon() {
-  return (
-    <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 2.5 20.5 6 17 9.5" />
-      <path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5" />
-      <path d="M7 21.5 3.5 18 7 14.5" />
-      <path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5" />
-    </svg>
-  );
+  return <Glyph name="refresh" size={28} />;
 }

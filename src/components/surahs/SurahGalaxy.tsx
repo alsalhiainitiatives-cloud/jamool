@@ -1,6 +1,6 @@
 "use client";
 
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { letters, numbers } from "@/data/letters";
 import { letterProgressId, letterSystems, numberProgressId, numberSystems, planetPalette } from "@/data/noor";
 import { journey, planetLooks, solarSystems, surahBySlug, surahProgressId, toIndic } from "@/data/surahs";

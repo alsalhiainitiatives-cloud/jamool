@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- small counting sprites */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { check, shapeName, type Question, type Shape } from "@/lib/math-tug/questions";
 import type { Side } from "@/lib/math-tug/match";
 import type { Lang } from "@/lib/prefs";

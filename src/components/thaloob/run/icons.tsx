@@ -2,6 +2,7 @@
  * The game's own icon set (inline SVG, chunky cartoon style). Gems differ by
  * shape as well as colour, so they never rely on colour alone.
  */
+import { WorldIcon } from "@/components/ui/WorldIcon";
 import type { PowerId } from "@/lib/thaaloob-run/powers";
 
 type P = { size?: number; className?: string };
@@ -72,24 +73,13 @@ export const LockIcon = (p: P) => (
 
 const icon = (d: React.ReactNode) => (p: P) => <S {...p}>{d}</S>;
 
-export const PauseIcon = icon(<g fill="currentColor"><rect x="13" y="10" width="8" height="28" rx="3" /><rect x="27" y="10" width="8" height="28" rx="3" /></g>);
-export const PlayIcon = icon(<path d="M16 9 39 24 16 39Z" fill="currentColor" strokeLinejoin="round" />);
-export const HomeIcon = icon(<path d="M8 23 24 9l16 14v17H29V30h-10v10H8Z" fill="currentColor" strokeLinejoin="round" />);
-export const BackIcon = icon(<path d="M19 12 31 24 19 36" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />);
-export const RetryIcon = icon(<g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"><path d="M37 24a13 13 0 1 1-4-9.4" /><path d="M34 6v9h-9" strokeLinejoin="round" /></g>);
-export const GearIcon = icon(
-  <g fill="currentColor">
-    <path d="M21 5h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2Z" />
-    <circle cx="24" cy="24" r="6" fill="#fff" />
-  </g>,
-);
-export const TrophyIcon = icon(
-  <g strokeLinejoin="round">
-    <path d="M14 7h20v10a10 10 0 0 1-20 0Z" fill="#FFC43D" stroke={ink} strokeWidth="2.5" />
-    <path d="M14 11H7c0 6 3 9 8 9m19-9h7c0 6-3 9-8 9" fill="none" stroke={ink} strokeWidth="2.5" />
-    <path d="M21 27h6v6h-6zM15 40h18l-2-7H17Z" fill="#F5A63A" stroke={ink} strokeWidth="2.5" />
-  </g>,
-);
+export const PauseIcon = (p: P) => <WorldIcon name="pause" size={28} {...p} />;
+export const PlayIcon = (p: P) => <WorldIcon name="play" size={28} {...p} />;
+export const HomeIcon = (p: P) => <WorldIcon name="home" size={28} {...p} />;
+export const BackIcon = (p: P) => <WorldIcon name="back" size={28} {...p} />;
+export const RetryIcon = (p: P) => <WorldIcon name="refresh" size={28} {...p} />;
+export const GearIcon = (p: P) => <WorldIcon name="gear" size={28} {...p} />;
+export const TrophyIcon = (p: P) => <WorldIcon name="trophy" size={28} {...p} />;
 export const HangerIcon = icon(
   <g fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 13a4 4 0 1 1 6 3.5c-1.2.7-2 1.6-2 3V22L6 34c-2 1.5-1 4 1.5 4h33c2.5 0 3.5-2.5 1.5-4L24 22" />
@@ -99,7 +89,7 @@ export const MapIcon = icon(<g strokeLinejoin="round" stroke={ink} strokeWidth="
 export const InfinityIcon = icon(<path d="M14 16c-5 0-8 4-8 8s3 8 8 8c8 0 12-16 20-16 5 0 8 4 8 8s-3 8-8 8c-8 0-12-16-20-16Z" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />);
 export const TargetIcon = icon(<g fill="none" stroke="currentColor" strokeWidth="4"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="9" /><circle cx="24" cy="24" r="2.5" fill="currentColor" /></g>);
 export const MusicIcon = icon(<g fill="currentColor"><path d="M18 10 38 6v26" fill="none" stroke="currentColor" strokeWidth="4" /><path d="M18 10v24" stroke="currentColor" strokeWidth="4" /><ellipse cx="13" cy="35" rx="6" ry="5" /><ellipse cx="33" cy="32" rx="6" ry="5" /></g>);
-export const SoundIcon = icon(<g fill="currentColor"><path d="M8 18h8l10-8v28l-10-8H8Z" /><path d="M32 17c3 3 3 11 0 14m5-19c6 6 6 18 0 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></g>);
+export const SoundIcon = (p: P) => <WorldIcon name="volume" size={28} {...p} />;
 export const ChestIcon = icon(
   <g stroke={ink} strokeWidth="2.5" strokeLinejoin="round">
     <path d="M7 22h34v18H7Z" fill="#B5834F" />

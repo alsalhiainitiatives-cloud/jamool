@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Celebration } from "@/components/ui/Celebration";
-import { Glyph } from "@/components/ui/Glyph";
+import { WorldIcon as Glyph } from "@/components/ui/WorldIcon";
 import { useToast } from "@/components/ui/Toast";
 import { audioSrc, flatArt, type Lesson, type Pic } from "@/data/pilot";
 import { glyphArt } from "@/data/strokes";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Icon } from "@/components/jamool/icons";
+import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { levels, MAX_COMMANDS, mazes } from "@/data/treasure";
 import { cn } from "@/lib/cn";
 import { LevelShell, Nudge, useLevel } from "./LevelShell";
