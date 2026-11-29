@@ -348,8 +348,7 @@ export function ThaloobCards() {
 }
 
 /* ================================================================== */
-/* 4. Noor: her galaxies orbit around her. Pointing at the system slows */
-/*    it; pointing at a planet makes it glow and shows its name.        */
+/* 4. Noor presents the rotating galaxies from beside their orbit.      */
 /* ================================================================== */
 
 export function NoorOrbit() {
@@ -375,65 +374,70 @@ export function NoorOrbit() {
       <div id="noor-galaxies" ref={ref} className="container-page relative">
         <Title world={w} seen={seen} />
 
-        <div
-          className={cn(
-            "group/orbit relative mx-auto mb-8 mt-10 aspect-square w-[min(76vw,38rem,max(15rem,calc(var(--stage)-11rem)))] sm:w-[min(88vw,38rem,max(18rem,calc(var(--stage)-11rem)))] transition-all duration-[1200ms] ease-[var(--ease-soft)]",
-            seen ? "scale-100 opacity-100" : "scale-75 opacity-0",
-          )}
-        >
-          {/* rings */}
-          <span
-            aria-hidden
-            className="absolute inset-[6%] rounded-full border-2 border-dashed border-[#6141ad]/30"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-[22%] rounded-full border border-[#6141ad]/20"
-          />
-          {/* Noor */}
-          <div className="absolute inset-[17%] flex items-end justify-center">
+        <div className="mx-auto mb-8 mt-10 grid max-w-[64rem] grid-cols-[clamp(3.4rem,18vw,15rem)_minmax(0,1fr)] items-center gap-[clamp(.5rem,2vw,2rem)]">
+          <div className="noor-orbit-guide relative isolate motion-safe:animate-float">
             <span
               aria-hidden
-              className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(255_231_163/0.45),transparent_65%)] animate-sun"
+              className="absolute inset-[-12%] -z-10 rounded-full bg-[radial-gradient(circle,rgb(255_231_163/0.45),transparent_65%)] animate-sun"
             />
             <Character
               id="noor"
               decorative
-              sizes="300px"
-              className="relative !h-full !w-auto motion-safe:animate-float"
+              flip
+              sizes="(min-width: 1334px) 240px, 18vw"
+              className="!h-auto !w-full"
             />
           </div>
-          {/* the orbiting galaxies */}
-          <div className="absolute inset-0 animate-[orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] group-focus-within/orbit:[animation-play-state:paused] motion-reduce:animate-none">
-            {w.items.map((item, i) => {
-              const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-              return (
-                <div
-                  key={item.title}
-                  className="absolute w-[24%] -translate-x-1/2 -translate-y-1/2"
-                  style={{
-                    left: `${50 + 44 * Math.cos(a)}%`,
-                    top: `${50 + 44 * Math.sin(a)}%`,
-                  }}
-                >
-                  <div className="animate-[counter-orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] group-focus-within/orbit:[animation-play-state:paused] motion-reduce:animate-none">
-                    <Link
-                      href={item.href}
-                      aria-label={item.title}
-                      className="group relative block"
+
+          <div className="min-w-0 px-[clamp(1.75rem,4vw,3rem)]">
+            <div
+              className={cn(
+                "group/orbit noor-orbit-track relative mx-auto aspect-square w-full max-w-[min(38rem,max(17rem,calc(var(--stage)-11rem)))] transition-all duration-[1200ms] ease-[var(--ease-soft)]",
+                seen ? "scale-100 opacity-100" : "scale-75 opacity-0",
+              )}
+            >
+              {/* rings */}
+              <span
+                aria-hidden
+                className="absolute inset-[6%] rounded-full border-2 border-dashed border-[#6141ad]/30"
+              />
+              <span
+                aria-hidden
+                className="absolute inset-[22%] rounded-full border border-[#6141ad]/20"
+              />
+              {/* the orbiting galaxies */}
+              <div className="absolute inset-0 animate-[orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] group-focus-within/orbit:[animation-play-state:paused] motion-reduce:animate-none">
+                {w.items.map((item, i) => {
+                  const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+                  return (
+                    <div
+                      key={item.title}
+                      className="absolute w-[24%] min-w-11 -translate-x-1/2 -translate-y-1/2"
+                      style={{
+                        left: `${50 + 44 * Math.cos(a)}%`,
+                        top: `${50 + 44 * Math.sin(a)}%`,
+                      }}
                     >
-                      <Burst />
-                      <span className="block transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-125 group-hover:rotate-12">
-                        <Art art={item.art} className="w-full" />
-                      </span>
-                      <span className="absolute left-1/2 top-[92%] w-max -translate-x-1/2 rounded-full bg-white px-2 py-1 font-display text-xs font-bold text-navy shadow-soft transition-transform duration-300 group-hover:scale-110 sm:px-3 sm:text-base">
-                        {item.title}
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
+                      <div className="animate-[counter-orbit_48s_linear_infinite] group-hover/orbit:[animation-play-state:paused] group-focus-within/orbit:[animation-play-state:paused] motion-reduce:animate-none">
+                        <Link
+                          href={item.href}
+                          aria-label={item.title}
+                          className="group relative block"
+                        >
+                          <Burst />
+                          <span className="block transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-125 group-hover:rotate-12">
+                            <Art art={item.art} className="w-full" />
+                          </span>
+                          <span className="absolute left-1/2 top-[92%] w-max -translate-x-1/2 rounded-full bg-white px-2 py-1 font-display text-[clamp(.72rem,3.3vw,.8125rem)] font-bold text-navy shadow-soft transition-transform duration-300 group-hover:scale-110 sm:px-3 sm:text-base">
+                            {item.title}
+                          </span>
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>
