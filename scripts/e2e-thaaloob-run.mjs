@@ -110,6 +110,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
   // Games World card shows the progress and opens the game.
   await page.goto(`${base}/games`, { waitUntil: "load" });
   const card = page.locator('a[href="/games/thaaloob-run"]');
+  await card.waitFor({ state: "visible", timeout: 30000 }).catch(() => {});
   ok(await card.isVisible(), "the game card is in the Games World");
   ok(await card.getByText(/تابع|العب/).isVisible(), "the card has a clear play button");
   ok((await card.textContent()).includes("★"), "the card shows star progress");
