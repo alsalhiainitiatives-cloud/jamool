@@ -1,37 +1,59 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CartoonIcon } from "@/components/ui/CartoonIcon";
+import { Glyph } from "@/components/ui/Glyph";
+import "./JourneyMap.css";
 import { libraryStation, stations } from "./journey";
 
-export function JourneyMap({ step, adaptation, onReturn, disabled }: { step: number; adaptation: boolean; onReturn: (step: number) => void; disabled: boolean }) {
+export function JourneyMap({ step, adaptation, furthest, onSelect, disabled }: {
+  step: number;
+  adaptation: boolean;
+  furthest: number;
+  onSelect: (step: number) => void;
+  disabled: boolean;
+}) {
+  const clip = useId();
   return (
-    <div className="zz-map" style={{ "--zz-position": step } as CSSProperties}>
-      <svg className="zz-map-trail" aria-hidden="true" viewBox="0 0 800 80" preserveAspectRatio="none">
-        <defs><clipPath id="zz-travelled"><rect x={700 - step * 200} y="0" width={step * 200} height="80" /></clipPath></defs>
-        <path d="M100 45 Q200 5 300 45 T500 45 T700 45" fill="none" stroke="#c5b5db" strokeWidth="3" strokeDasharray="5 10" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-        <path d="M100 45 Q200 5 300 45 T500 45 T700 45" fill="none" stroke="#a676bf" strokeWidth="3" clipPath="url(#zz-travelled)" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+    <nav className="zz-flight" aria-label="مسار زيزو" style={{ "--zz-position": step } as CSSProperties}>
+      <svg className="zz-flight-trail" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
+        <defs>
+          <clipPath id={clip}><rect x={900 - step * 200} width={step * 200} height="100" /></clipPath>
+        </defs>
+        <path d="M100 52 C166 52 234 13 300 52 S434 86 500 52 S634 13 700 52 S834 86 900 52" fill="none" stroke="#e0d4ea" strokeWidth="9" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path d="M100 52 C166 52 234 13 300 52 S434 86 500 52 S634 13 700 52 S834 86 900 52" fill="none" stroke="#fff8ef" strokeWidth="2" strokeDasharray="4 8" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path d="M100 52 C166 52 234 13 300 52 S434 86 500 52 S634 13 700 52 S834 86 900 52" fill="none" stroke="#9360c9" strokeWidth="5" clipPath={`url(#${clip})`} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
       </svg>
-      <div className="zz-map-flight" aria-hidden="true">
-        <div key={step} className="zz-map-robot">
-          <Image src="/assets/characters/zizou.webp" alt="" width={76} height={105} sizes="80px" />
+      <div className="zz-flight-ship" aria-hidden="true">
+        <div key={step} className="zz-flight-robot">
+          <Image src="/assets/characters/zizou.webp" alt="" width={76} height={105} sizes="96px" />
         </div>
       </div>
-      <ol className="zz-steps" aria-label="محطات الحكاية">
+      <ol className="zz-flight-stops">
         {stations.map((station, index) => {
           const place = adaptation && index === 0 ? libraryStation : station;
           return (
-            <li key={station.audio} aria-current={index === step ? "step" : undefined} data-visited={index < step}>
-              <button type="button" disabled={disabled || index >= step} onClick={() => onReturn(index)}>
-                <span className="zz-station-base"><CartoonIcon name={station.icon} /></span>
-                <span>{place.label}</span>
+            <li key={station.audio}>
+              <button
+                type="button"
+                aria-current={index === step ? "step" : undefined}
+                aria-description={index === step + 1 ? "المحطة التالية" : undefined}
+                disabled={disabled || index === step || index > Math.max(step + 1, furthest)}
+                onClick={() => onSelect(index)}
+              >
+                <span className="zz-flight-medallion">
+                  <CartoonIcon name={place.icon} />
+                  {index < step && <span className="zz-flight-check"><Glyph name="check" size={12} /></span>}
+                  {index === step + 1 && <span className="zz-flight-next"><Glyph name="forward" size={13} /></span>}
+                </span>
+                <span className="zz-flight-name">{place.label}</span>
               </button>
             </li>
           );
         })}
       </ol>
-    </div>
+    </nav>
   );
 }
 

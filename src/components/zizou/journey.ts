@@ -8,13 +8,14 @@ export const routes = [
 ] as const satisfies readonly { mode: ZizouMode; anchor: string; label: string; robot: string; height: number }[];
 
 export const stations = [
-  { label: "الفكرة", title: "ما فكرة حكايتك؟", icon: "imagination", audio: "idea", guide: "اختر فكرةً تعجبك، أو اكتب فكرتك. يمكنك أيضًا أن تحكيها لي بالمايكروفون." },
-  { label: "الشخصيات", title: "مَن بطل الحكاية؟", icon: "teammates", audio: "characters", guide: "املأ بطاقة البطل. أضف اسمه وصورته إن أحببت، ثم اختر من سيرافقه في المغامرة. اطلب موافقة ولي أمرك قبل إضافة أي صورة." },
-  { label: "الشكل والصوت", title: "كيف تبدو حكايتك؟", icon: "art", audio: "style", guide: "جرّب أساليب الرسم وشاهد المعاينة. اختر شكل صفحات الحكاية، ثم اختر من يرويها وعمر القارئ." },
+  { label: "الفكرة", title: "ما قصتك اليوم؟", icon: "imagination", audio: "idea", guide: "اختر فكرةً تعجبك، أو اكتب فكرتك. يمكنك أيضًا أن تحكيها لي بالمايكروفون." },
+  { label: "الشخصيات", title: "مَن بطل الحكاية؟", icon: "teammates", audio: "characters", guide: "املأ بطاقة البطل. أضف اسمه وصورته إن أحببت، ثم اختر من سيرافقه في المغامرة. اختر بنتًا أو ولدًا أو حيوانًا. اطلب موافقة ولي أمرك قبل إضافة أي صورة." },
+  { label: "الرسم", title: "كيف نرسم قصتك؟", icon: "art", audio: "style", guide: "اضغط على أساليب الرسم وشاهد الأرنب يتغيّر. اختر الأسلوب الذي تحبّه لقصتك." },
+  { label: "الإعدادات", title: "صفحات الحكاية وصوتها", icon: "story", audio: "edition", guide: "اختر شكل الصفحات، ومن يروي الحكاية، ثم اختر عمر القارئ." },
   { label: "المراجعة", title: "حكايتك جاهزة للانطلاق!", icon: "storyFilm", audio: "review", guide: "لنراجع اختياراتك. إذا كان كل شيء كما تحب، اطلب من ولي أمرك الموافقة، ولنبدأ الحكاية." },
 ] as const satisfies readonly { label: string; title: string; icon: CartoonIconName; audio: string; guide: string }[];
 
-export const filmStyleStation = { ...stations[2], audio: "film-style", guide: "جرّب أساليب الرسم وشاهد كيف ستبدو مشاهد فيلمك. ثم اختر من يرويه وعمر المشاهد." };
+export const filmEditionStation = { ...stations[3], title: "صوت فيلمك", audio: "film-edition", guide: "اختر من يروي الفيلم، ثم اختر عمر المشاهد." };
 
 export const libraryStation = { ...stations[0], label: "القصة", title: "اختر قصة من المكتبة", audio: "library", guide: "اختر قصة من المكتبة. يمكنك أيضًا أن تحكي لي كيف تتخيّل نفسك بطلَها." };
 

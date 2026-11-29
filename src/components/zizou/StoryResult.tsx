@@ -4,18 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Glyph } from "@/components/ui/Glyph";
 import { filmFormat, renderFilm } from "@/lib/zizou/film";
+import { BookActions } from "./BookActions";
+import "./StoryReader.css";
 import type { PageLayout } from "./LookPicker";
 import type { SceneMedia, ZizouMode, ZizouStory } from "@/lib/zizou/types";
 
-export function StoryResult({ story, media, mode, layout, demo, onRetry }: {
+export function StoryResult({ story, media, mode, layout, demo, readOnly = false, onRetry }: {
   story: ZizouStory;
   media: SceneMedia[];
   mode: ZizouMode;
   layout: PageLayout;
   demo: boolean;
-  onRetry: (index: number) => void;
+  readOnly?: boolean;
+  onRetry?: (index: number) => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [opened, setOpened] = useState(false);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [speaking, setSpeaking] = useState(false);
   const [speechError, setSpeechError] = useState(false);
   const [exporting, setExporting] = useState<number | null>(null);
@@ -44,6 +49,7 @@ export function StoryResult({ story, media, mode, layout, demo, onRetry }: {
     window.speechSynthesis?.cancel();
     setSpeaking(false);
     setSpeechError(false);
+    setDirection(next < index ? "back" : "forward");
     setIndex(next);
   }
 
@@ -92,38 +98,61 @@ export function StoryResult({ story, media, mode, layout, demo, onRetry }: {
 
   return (
     <article className="zz-result">
-      <header className="zz-result-heading">
-        <span className="zz-kicker">{demo ? "حكاية للمعاينة" : mode === "film" ? "فيلمك القصصي" : "كتابك المصوّر"}</span>
-        <h2>{story.title}</h2>
-        <p>{story.summary}</p>
-        {story.attribution && <p className="zz-credit">عن «{story.attribution.title}» بقلم {story.attribution.author}</p>}
-      </header>
       {!demo && active && <div className="zz-status" role="status"><span className="zz-spinner" /> نرسم المشاهد ونسجّل الرواية ({ready.toLocaleString("ar-SA")} من {media.length.toLocaleString("ar-SA")})</div>}
-      <div className="zz-book" data-layout={layout}>
-        <div className="zz-book-picture">
-          {sceneMedia.image ? (
-            <Image unoptimized src={sceneMedia.image} alt={`رسم مشهد ${scene.title}`} fill sizes="(max-width: 760px) 95vw, 58vw" />
-          ) : (
-            <div className="zz-book-placeholder" role="status"><Glyph name="brush" size={34} />{sceneMedia.loading ? "نرسم هذا المشهد الآن…" : "بانتظار رسم المشهد"}</div>
-          )}
-          <span className="zz-scene-pill">المشهد {(index + 1).toLocaleString("ar-SA")} / {story.scenes.length.toLocaleString("ar-SA")}</span>
+      {opened ? (
+        <div className="zz-reader">
+          <header className="zz-reader-heading">
+            <button type="button" className="zz-reader-return" onClick={() => { turn(0); setOpened(false); }}><Glyph name="back" size={17} /> الغلاف</button>
+            <h2>{story.title}</h2>
+          </header>
+          <div key={index} className="zz-book" data-layout={layout} data-turn={direction}>
+            <div className="zz-book-picture">
+              {sceneMedia.image ? (
+                <Image unoptimized src={sceneMedia.image} alt={`رسم مشهد ${scene.title}`} fill sizes="(max-width: 760px) 95vw, 54vw" />
+              ) : (
+                <div className="zz-book-placeholder" role="status"><Glyph name="brush" size={34} />{sceneMedia.loading ? "نرسم هذا المشهد الآن…" : "بانتظار رسم المشهد"}</div>
+              )}
+              <span className="zz-reader-page-number">{(index + 1).toLocaleString("ar-SA")}</span>
+            </div>
+            <div className="zz-book-text">
+              <span className="zz-reader-bookmark" aria-hidden="true"><Glyph name="star" size={17} /></span>
+              <h3>{scene.title}</h3>
+              <p>{scene.text}</p>
+              {sceneMedia.audio && <audio key={index} src={sceneMedia.audio} controls aria-label="رواية المشهد" />}
+              {(demo || readOnly) && <button className="zz-btn zz-btn-light" type="button" onClick={readSample}><Glyph name={speaking ? "stop" : "volume"} />{speaking ? "إيقاف القراءة" : "اسمع المشهد"}</button>}
+              {speechError && <small role="status">لم نجد صوتًا عربيًا على هذا الجهاز.</small>}
+              {onRetry && !demo && !sceneMedia.loading && (!sceneMedia.image || !sceneMedia.audio) && <button className="zz-btn zz-btn-light" type="button" onClick={() => onRetry(index)}><Glyph name="refresh" /> أعد إنشاء وسائط المشهد</button>}
+            </div>
+          </div>
+          <nav className="zz-page-nav" aria-label="مشاهد القصة">
+            <button className="zz-reader-arrow" type="button" onClick={() => turn(index - 1)} disabled={index === 0} aria-label="السابق"><Glyph name="back" size={26} /></button>
+            <div className="zz-reader-progress">
+              <div className="zz-dots">
+                {story.scenes.map((item, i) => <button key={i} type="button" onClick={() => turn(i)} aria-label={item.title} aria-current={i === index ? "step" : undefined} />)}
+              </div>
+              <span aria-live="polite">المشهد {(index + 1).toLocaleString("ar-SA")} من {story.scenes.length.toLocaleString("ar-SA")}</span>
+            </div>
+            <button className="zz-reader-arrow zz-reader-next" type="button" onClick={() => turn(index + 1)} disabled={index === story.scenes.length - 1} aria-label="التالي"><Glyph name="forward" size={26} /></button>
+          </nav>
         </div>
-        <div className="zz-book-text">
-          <h3>{scene.title}</h3>
-          <p>{scene.text}</p>
-          {sceneMedia.audio && <><small>رواية بصوت مولّد</small><audio key={index} src={sceneMedia.audio} controls aria-label="رواية المشهد" /></>}
-          {demo && <button className="zz-btn zz-btn-light" type="button" onClick={readSample}><Glyph name={speaking ? "stop" : "volume"} />{speaking ? "إيقاف القراءة" : "اسمع المشهد بصوت الجهاز"}</button>}
-          {speechError && <small role="status">لم نجد صوتًا عربيًا على هذا الجهاز.</small>}
-          {!demo && !sceneMedia.loading && (!sceneMedia.image || !sceneMedia.audio) && <button className="zz-btn zz-btn-light" type="button" onClick={() => onRetry(index)}><Glyph name="refresh" /> أعد إنشاء وسائط المشهد</button>}
+      ) : (
+        <div className="zz-cover-spread">
+          <div className="zz-cover-art">
+            {media[0]?.image && <Image unoptimized src={media[0].image} alt="" fill sizes="(max-width: 760px) 95vw, 54vw" />}
+            <div className="zz-cover-title">
+              <span>{demo ? "معاينة · عالم زيزو" : "حكايات جمّول · عالم زيزو"}</span>
+              <h2>{story.title}</h2>
+            </div>
+          </div>
+          <div className="zz-cover-page">
+            <Glyph name="sparkle" size={35} />
+            <p>{story.summary}</p>
+            {story.attribution && <p className="zz-credit">عن «{story.attribution.title}» بقلم {story.attribution.author}</p>}
+            <button className="zz-reader-open" type="button" onClick={() => setOpened(true)}>افتح الكتاب <Glyph name="forward" size={21} /></button>
+          </div>
         </div>
-      </div>
-      <nav className="zz-page-nav" aria-label="مشاهد القصة">
-        <button className="zz-btn zz-btn-light" type="button" onClick={() => turn(index - 1)} disabled={index === 0}><Glyph name="back" /> السابق</button>
-        <div className="zz-dots">
-          {story.scenes.map((item, i) => <button key={i} type="button" onClick={() => turn(i)} aria-label={item.title} aria-current={i === index ? "step" : undefined} />)}
-        </div>
-        <button className="zz-btn zz-btn-primary" type="button" onClick={() => turn(index + 1)} disabled={index === story.scenes.length - 1}>التالي <Glyph name="forward" /></button>
-      </nav>
+      )}
+      <BookActions story={story} media={media} layout={layout} demo={demo} readOnly={readOnly} />
       {mode === "film" && !demo && (
         <section className="zz-export">
           <div><h3>حوّل المشاهد إلى فيلم</h3><p>يجمع زيزو الرسوم مع حركة كاميرا وانتقالات وصوت الراوي في فيلم بدقة 720p.</p></div>

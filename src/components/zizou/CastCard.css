@@ -1,0 +1,47 @@
+.zz-id-card {
+  --id-color: #f3e8fb;
+  --id-edge: #cdb9e3;
+  --id-ink: #583d7c;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: .8rem;
+  padding: clamp(.85rem, 3vw, 1.35rem);
+  border: 1.5px solid var(--id-edge);
+  border-radius: 1.8rem;
+  background: linear-gradient(165deg, #fffdf8, var(--id-color) 75%);
+  box-shadow: inset 0 2px 0 #ffffffad, 0 6px 0 var(--id-edge), 0 22px 30px -23px #3b276875;
+  color: var(--id-ink);
+}
+.zz-id-card[data-kind="boy"] { --id-color: #e6f4ff; --id-edge: #a5c5dc; --id-ink: #2b5b80; }
+.zz-id-card[data-kind="animal"] { --id-color: #fff0d2; --id-edge: #debb80; --id-ink: #805328; }
+.zz-id-portrait-panel { position: relative; display: grid; place-items: center; width: 100%; }
+.zz-id-portrait { position: relative; isolation: isolate; display: grid; place-items: center; width: 6.25rem; aspect-ratio: 1; border: 1.5px solid var(--id-edge); border-radius: 38%; background: #fffcf6; cursor: pointer; box-shadow: 0 4px 0 var(--id-edge); }
+.zz-id-card[data-primary="true"] .zz-id-portrait { width: clamp(7.4rem, 19vw, 10.8rem); }
+.zz-id-portrait > :is(img, svg) { width: 74%; height: 74%; object-fit: contain; filter: drop-shadow(0 5px 4px #3b27682c); }
+.zz-id-portrait > img[alt]:not([alt=""]) { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.zz-id-portrait input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.zz-id-portrait:focus-within { outline: 3px solid #6b51de; outline-offset: 4px; }
+.zz-id-camera, .zz-id-remove, .zz-id-clear { display: grid; place-items: center; border-radius: 50%; color: var(--id-ink); background: #fffcf8; box-shadow: 0 2px 0 var(--id-edge); }
+.zz-id-camera { position: absolute; inset-inline-end: -.25rem; inset-block-end: -.25rem; width: 2.1rem; height: 2.1rem; border: 1px solid var(--id-edge); }
+.zz-id-remove, .zz-id-clear { position: absolute; width: 44px; height: 44px; top: 0; z-index: 1; }
+.zz-id-remove { inset-inline-end: 0; }
+.zz-id-clear { inset-inline-start: 0; }
+.zz-id-card :is(.zz-id-name, input, select):not([type="file"]) { min-height: 46px; border-radius: .82rem; border: 1px solid var(--id-edge); background: #fffdf8; padding: .4rem .65rem; color: #332657; font-weight: 720; width: 100%; min-width: 0; }
+.zz-id-name { text-align: center; }
+.zz-id-name::placeholder { color: #756683; }
+.zz-id-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; width: min(100%, 16rem); }
+.zz-id-kinds button, .zz-id-animals button { display: grid; place-items: center; min-height: 47px; border-radius: .9rem; border: 1px solid var(--id-edge); background: #fffdf7; transition: transform .22s var(--ease-bounce); }
+.zz-id-kinds button > :is(svg, img) { width: 41px; height: 41px; object-fit: contain; }
+.zz-id-card button[aria-pressed="true"] { background: var(--id-color); box-shadow: inset 0 0 0 1px var(--id-ink), 0 2px 0 var(--id-edge); }
+.zz-id-kinds button:hover, .zz-id-animals button:hover { transform: translateY(-3px); }
+.zz-id-animals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; }
+.zz-id-animals button { gap: .2rem; padding: .34rem .13rem; color: #493262; font-weight: 800; line-height: 1.2; font-size: .88rem; }
+.zz-id-animals img { width: min(100%, 4rem); height: 2.5rem; object-fit: contain; }
+.zz-id-card[data-primary="true"] .zz-id-animals img { height: 3rem; }
+.zz-id-relationship { display: grid; gap: .5rem; width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .zz-id-kinds button, .zz-id-animals button { transition: none; }
+  .zz-id-kinds button:hover, .zz-id-animals button:hover { transform: none; }
+}

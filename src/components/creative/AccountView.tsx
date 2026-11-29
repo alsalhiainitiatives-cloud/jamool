@@ -101,6 +101,7 @@ export function AccountView() {
               لوحة الفريق ({roles.includes("admin") ? "مدير" : roles.includes("reviewer") ? "مراجع" : "محكّم"})
             </Button>
           ) : null}
+          {roles.includes("admin") && <Button href="/ai/requests" variant="navy" size="sm">طلبات الحكايات</Button>}
           <Button href="/competitions/creative" size="sm">
             المسابقات
           </Button>

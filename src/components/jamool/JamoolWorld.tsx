@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { cn } from "@/lib/cn";
 import { inProgress, useReading } from "@/lib/reading";
 import { Icon } from "./icons";
 import { KidIcon } from "./KidIcons";
+import { listPublishedBooks } from "@/lib/zizou/books";
 import { VoiceMic } from "./VoiceMic";
 import "./kid-tabs.css";
 
@@ -22,11 +23,24 @@ const kindIcon: Record<LibraryItem["kind"], LibraryFilter> = { story: "story", v
 export function JamoolWorld() {
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const [query, setQuery] = useState("");
+  const [community, setCommunity] = useState<LibraryItem[]>([]);
+  useEffect(() => {
+    let stale = false;
+    listPublishedBooks().then((books) => {
+      if (stale) return;
+      setCommunity(books.map((book) => ({
+        id: `community-${book.id}`, kind: "story", title: book.title, badge: `${book.pages.toLocaleString("ar-SA")} مشاهد`,
+        hero: "zizou", href: `/stories/community/${book.id}`,
+        thumb: book.cover ? { src: book.cover } : { from: "#f4e2ff", to: "#9b7ed1" },
+      })));
+    }).catch(() => { /* The existing library remains available during a submissions service outage. */ });
+    return () => { stale = true; };
+  }, []);
 
   const shown = useMemo(() => {
     const q = query.trim();
-    return library.filter((it) => (filter === "all" || it.kind === filter) && (!q || it.title.includes(q)));
-  }, [filter, query]);
+    return [...community, ...library].filter((it) => (filter === "all" || it.kind === filter) && (!q || it.title.includes(q)));
+  }, [community, filter, query]);
 
   return (
     <div className="min-h-[calc(100svh-5rem)] pb-20">
@@ -121,7 +135,7 @@ function Thumb({ item, className }: { item: LibraryItem; className?: string }) {
   if ("src" in item.thumb) {
     return (
       <div className={cn("relative overflow-hidden bg-[#F1ECE2]", className)}>
-        <Image src={item.thumb.src} alt="" fill sizes="(min-width: 1280px) 22rem, (min-width: 768px) 30vw, 46vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+        <Image src={item.thumb.src} alt="" fill unoptimized={item.href.startsWith("/stories/community/")} sizes="(min-width: 1280px) 22rem, (min-width: 768px) 30vw, 46vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
       </div>
     );
   }
