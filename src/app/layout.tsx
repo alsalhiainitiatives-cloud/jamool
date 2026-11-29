@@ -10,6 +10,15 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ToastProvider } from "@/components/ui/Toast";
 import { IconFeedback } from "@/components/ui/IconFeedback";
 
+const hekaya = localFont({
+  src: "../fonts/hekaya/FFHekaya-Light.otf",
+  weight: "400",
+  variable: "--font-hekaya",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: [],
+});
+
 const thmanyah = localFont({
   src: [
     { path: "../fonts/thmanyah/thmanyahsans-Regular.woff2", weight: "400", style: "normal" },
@@ -28,16 +37,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#FFF4DE" };
 
-// Use a licensed font on this origin or a webfont host that allows this site.
-const fontUrl = process.env.JAMOOL_HEKAYA_WEBFONT_URL;
-const hekayaSource = fontUrl && /^(?:https:\/\/[a-z0-9.-]+(?::[0-9]+)?|)\/[a-z0-9_./-]+\.(?:woff2?|otf)$/i.test(fontUrl)
-  ? `@font-face{font-family:"FF Hekaya Light";src:url("${fontUrl}");font-style:normal;font-weight:400;font-display:swap}`
-  : undefined;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={thmanyah.variable}>
-      {hekayaSource && <head><style>{hekayaSource}</style></head>}
+    <html lang="ar" dir="rtl" className={`${hekaya.variable} ${thmanyah.variable}`}>
       <body>
         <a
           href="#main"

@@ -859,4 +859,4 @@ html:has(.reel-home) footer { scroll-snap-align: end; }
 }
 .gw-new { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 2; padding: 0.2rem 0.8rem; border-radius: 999px; background: #E2473D; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; box-shadow: 0 3px 0 rgb(0 0 0 / 0.25); }
 
-:root { --font-platform: "FF Hekaya Light", var(--font-thmanyah); }
+:root { --font-platform: var(--font-hekaya), var(--font-thmanyah); }
