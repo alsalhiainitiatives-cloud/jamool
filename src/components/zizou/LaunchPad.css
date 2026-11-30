@@ -37,41 +37,23 @@
   position: relative; width: 100%; min-width: 0; aspect-ratio: 1.4;
   display: grid; place-items: center;
 }
-.zz-launch-cockpit::before, .zz-launch-cockpit::after {
-  content: ""; position: absolute; z-index: -1; left: 50%;
-  border-radius: 50%; pointer-events: none; translate: -50% 0;
-}
-.zz-launch-cockpit::before {
-  inset-block: 6%; width: 99%;
-  background: radial-gradient(ellipse, #d5e9fb 0, #e4e5ff7d 47%, transparent 72%);
-}
-.zz-launch-cockpit::after {
-  width: 69%; height: 12%; bottom: 3%;
-  background: radial-gradient(ellipse, #6c4c7464, transparent 72%);
-  filter: blur(5px);
-}
-.zz-cloud-star { position: absolute; pointer-events: none; }
-.zz-cloud-star-near { color: #bd822c; top: 15%; right: 13%; }
-.zz-cloud-star-far { color: #8d74bc; bottom: 16%; left: 11%; }
 .zz-pilot-landing { position: relative; width: min(78%, 25rem); animation: zz-soft-land .98s cubic-bezier(.22,.71,.27,1.12) both; }
-.zz-space-cloud { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 13px #6f53932e); animation: zz-cloud-drift 5s ease-in-out 1s infinite; }
+.zz-space-cloud { display: block; width: 100%; height: auto; animation: zz-cloud-drift 5s ease-in-out 1s infinite; }
 .zz-launch-destinations {
   grid-area: 2 / 1; align-self: center;
   display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
   gap: clamp(.35rem,1vw,1.15rem); text-align: center;
 }
 .zz-mini-route {
-  --ship-accent: #17655c;
+  --ship-accent: #403581;
   display: grid; justify-items: center; align-content: start; gap: .18rem;
   min-width: 0; padding: .35rem .18rem .7rem; border-radius: 1rem;
 }
-.zz-mini-route[data-mode="adaptation"] { --ship-accent: #8b4a23; }
-.zz-mini-route[data-mode="film"] { --ship-accent: #61408e; }
 .zz-route-art {
   position: relative; display: grid; place-items: center; width: 100%; max-width: 11rem;
   aspect-ratio: 1.1; transition: transform .28s cubic-bezier(.2,.78,.34,1);
 }
-.zz-route-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 7px 7px #56406039); }
+.zz-route-art img { width: 100%; height: 100%; object-fit: contain; }
 .zz-mini-route:hover .zz-route-art, .zz-mini-route:focus-visible .zz-route-art { transform: translateY(-.38rem) rotate(-5deg) scale(1.06); }
 .zz-mini-route strong { font-size: clamp(.86rem,1.85vw,1.25rem); color: var(--ship-accent); }
 .zz-mini-route small { font-size: clamp(.73rem,1.07vw,.9rem); color: #53485d; }

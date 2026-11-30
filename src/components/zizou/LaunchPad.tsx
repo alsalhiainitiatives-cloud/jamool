@@ -9,9 +9,9 @@ import type { ZizouMode } from "@/lib/zizou/types";
 import "./LaunchPad.css";
 
 const destinations = {
-  original: { width: 542, height: 623, note: "ابتكر حكاية جديدة" },
-  adaptation: { width: 559, height: 618, note: "كن بطل إحدى حكايات المكتبة" },
-  film: { width: 591, height: 569, note: "حوّل خيالك إلى مشاهد" },
+  original: { width: 471, height: 583, note: "ابتكر حكاية جديدة" },
+  adaptation: { width: 517, height: 530, note: "كن بطل إحدى حكايات المكتبة" },
+  film: { width: 530, height: 477, note: "حوّل خيالك إلى مشاهد" },
 } as const;
 
 export function LaunchPad({ heading, onGreet, onDepart, onArrive }: {
@@ -31,11 +31,9 @@ export function LaunchPad({ heading, onGreet, onDepart, onArrive }: {
     <section id="paths" className="zz-launch" aria-labelledby="zizou-title" data-flight={flight}>
       <div className="zz-launch-shell">
         <div className="zz-launch-cockpit" aria-hidden="true">
-          <ZizouIcon name="sparkle" size={26} className="zz-cloud-star zz-cloud-star-near" />
-          <ZizouIcon name="sparkle" size={18} className="zz-cloud-star zz-cloud-star-far" />
           <div className="zz-pilot-landing">
-            <Image className="zz-space-cloud" src="/assets/zizou-journey/zizou-astronaut/cloud.webp"
-              alt="" width={503} height={606} priority sizes="(max-width: 680px) 52vw, (max-width: 1230px) 32vw, 400px" />
+            <Image className="zz-space-cloud" src="/assets/zizou-journey/zizou-ink/cloud.webp"
+              alt="" width={491} height={586} priority sizes="(max-width: 680px) 52vw, (max-width: 1230px) 32vw, 400px" />
           </div>
         </div>
         <div className="zz-launch-copy">
@@ -59,7 +57,7 @@ export function LaunchPad({ heading, onGreet, onDepart, onArrive }: {
                 timer.current = window.setTimeout(() => onArrive(route.mode, route.anchor), delay);
               }}>
                 <span className="zz-route-art" aria-hidden="true">
-                  <Image src={`/assets/zizou-journey/zizou-astronaut/${route.anchor}.webp`} alt="" width={destination.width} height={destination.height} sizes="(max-width: 680px) 28vw, 175px" />
+                  <Image src={`/assets/zizou-journey/zizou-ink/${route.anchor}.webp`} alt="" width={destination.width} height={destination.height} sizes="(max-width: 680px) 28vw, 175px" />
                 </span>
                 <strong>{route.label}</strong>
                 <small>{destination.note}</small>
