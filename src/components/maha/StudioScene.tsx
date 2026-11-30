@@ -9,20 +9,20 @@ import type { CSSProperties } from "react";
 import { MahaInteriorHeader } from "./MahaInterior";
 
 const tools = [
-  { href: "/art/draw", label: "ارسم", hint: "ورقة بيضاء لخيالك", src: "/assets/maha3d/items/easel.webp", w: 304, h: 520 },
-  { href: "/art/color", label: "لوّن", hint: "رسومات جاهزة للتلوين", src: "/assets/maha3d/items/pencils.webp", w: 507, h: 520 },
-  { href: "/art/draw?magic=1", label: "العصا السحرية", hint: "حوّل رسمتك إلى لوحة", src: "/assets/maha3d/items/wand.webp", w: 219, h: 520 },
+  { href: "/art/draw", label: "ارسم", hint: "ورقة بيضاء لخيالك", src: "/assets/maha3d/modern/draw.webp" },
+  { href: "/art/color", label: "لوّن", hint: "رسومات جاهزة للتلوين", src: "/assets/maha3d/modern/color.webp" },
+  { href: "/art/draw?magic=1", label: "العصا السحرية", hint: "حوّل رسمتك إلى لوحة", src: "/assets/maha3d/modern/wand.webp" },
 ];
 
 export function StudioScene() {
   const works = useGallery().slice(0, 3);
   return (
-    <section className="maha-interior">
-      <MahaInteriorHeader title="مرسم مها" hint="اختر أداتك وابدأ!" art="studio" />
+    <section className="maha-interior maha-studio">
+      <MahaInteriorHeader title="مرسم مها" hint="اختر أداتك وابدأ!" />
       <nav className="maha-tiles maha-studio-tools" aria-label="أدوات مرسم مها">
         {tools.map((tool, index) => (
           <Link key={tool.href} href={tool.href} className="maha-tile" style={{ "--maha-tint": ["#efebfa", "#e5f4ec", "#fff0dc"][index] } as CSSProperties}>
-            <Image src={tool.src} alt="" width={tool.w} height={tool.h} sizes="160px" />
+            <Image src={tool.src} alt="" width={460} height={460} sizes="(min-width: 640px) 220px, 36vw" />
             <span>
               <strong className="block">{tool.label}</strong>
               <small>{tool.hint}</small>

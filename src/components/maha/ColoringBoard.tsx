@@ -7,6 +7,7 @@ import type { Drawing } from "@/data/coloring";
 import { cn } from "@/lib/cn";
 import { saveArtwork, useGallery } from "@/lib/gallery";
 import "./maha-interior.css";
+import { PencilSurface } from "./PencilSurface";
 import { Crayons } from "./Crayons";
 import { LineArt } from "./LineArt";
 import { MahaIcon } from "./MahaIcons";
@@ -81,11 +82,11 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
   return (
     <section className="maha-interior maha-workspace">
       <h1 className="mb-4 text-center text-3xl font-extrabold sm:text-5xl">{drawing.name}</h1>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
+      <div className="maha-workspace-layout">
         <div className="maha-workspace-tools flex flex-wrap justify-center gap-2 lg:flex-col">{tools}</div>
 
         {/* the sheet */}
-        <div className="relative mx-auto w-full max-w-[37rem]">
+        <div className="relative mx-auto w-full maha-color-sheet">
           <div className="relative aspect-square maha-paper bg-[linear-gradient(rgb(38_33_63/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(38_33_63/0.06)_1px,transparent_1px)] [background-size:24px_24px]">
             {/* spiral rings */}
             <div aria-hidden className="absolute inset-x-6 -top-4 flex justify-between">
@@ -94,7 +95,9 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
               ))}
             </div>
             <div className="absolute inset-[6%]">
-              <LineArt drawing={drawing} fills={fills} onRegion={paint} popped={popped} />
+              <PencilSurface color={color} touchPreview>
+                <LineArt drawing={drawing} fills={fills} onRegion={paint} popped={popped} />
+              </PencilSurface>
             </div>
             {/* how much is coloured */}
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#d8cbe9] bg-white px-3 py-1">
@@ -109,7 +112,7 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
         </div>
 
         {/* pencils */}
-        <div className="lg:self-center">
+        <div className="maha-workspace-palette">
           <Crayons value={color} onChange={setColor} />
         </div>
       </div>

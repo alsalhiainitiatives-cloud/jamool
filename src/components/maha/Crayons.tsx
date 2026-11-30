@@ -1,62 +1,32 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { crayons } from "@/data/coloring";
-import { cn } from "@/lib/cn";
 
-const INK = "#26213f";
+const colorNames = ["أحمر", "برتقالي", "أصفر", "أخضر فاتح", "أخضر", "سماوي", "أزرق", "بنفسجي", "وردي غامق", "وردي", "بني فاتح", "بني", "أبيض", "رمادي", "كحلي"];
 
-/** One coloured pencil, drawn pointing toward the paper. */
-function PencilUp({ color }: { color: string }) {
+export function ColoredPencil({ color }: { color: string }) {
   return (
-    <svg viewBox="0 0 30 120" className="block h-24 w-7" aria-hidden>
-      <path d="M3 34 V114 a5 5 0 0 0 5 5 H22 a5 5 0 0 0 5 -5 V34 Z" fill={color} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M9 40 V112" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" />
-      <path d="M3 34 L15 4 L27 34 Z" fill="#F4D3A3" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M15 4 L11 14 H19 Z" fill={color} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+    <svg viewBox="0 0 30 100" aria-hidden className="maha-pencil" style={{ "--pencil-color": color } as CSSProperties}>
+      <path className="maha-pencil-body" d="M4 25 Q15 21 26 25 V89 Q26 97 19 97 H11 Q4 97 4 89Z" />
+      <path fill="#ffdfac" d="M4 25 14 2Q15 0 16 2L26 25Q15 30 4 25Z" />
+      <path fill={color} d="M11 10 14 2Q15 0 16 2L19 10Q15 12 11 10Z" />
+      <path fill="none" d="M4 25 14 2Q15 0 16 2L26 25V89Q26 97 19 97H11Q4 97 4 89ZM4 25Q15 30 26 25" />
+      <path stroke="none" fill="white" opacity=".55" d="M8 33 Q9 31 11 33 V86 Q9 89 8 86Z" />
+      <path stroke="none" fill="#251b43" opacity=".16" d="M20 29 24 27 V86 Q23 94 20 93Z" />
+      <path stroke="none" fill="#fff7dc" d="m15 49 2.2 5.8 5.8 2.2-5.8 2.2L15 65l-2.2-5.8L7 57l5.8-2.2z" />
     </svg>
   );
 }
 
-function Pencil({ color }: { color: string }) {
+export function Crayons({ value, onChange }: { value: string; onChange: (color: string) => void }) {
   return (
-    <svg viewBox="0 0 170 30" className="block h-8 w-[10.5rem]" aria-hidden>
-      <path d="M34 3 H160 a6 6 0 0 1 6 6 V21 a6 6 0 0 1 -6 6 H34 Z" fill={color} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M40 9 H158" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" />
-      <path d="M34 3 L4 15 L34 27 Z" fill="#F4D3A3" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M4 15 L14 11 V19 Z" fill={color} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M140 3 V27 M146 3 V27" stroke={INK} strokeOpacity=".35" strokeWidth="2" />
-    </svg>
-  );
-}
-
-/**
- * The pencil box: a column of pencils beside the paper on wide screens and
- * a row under it on phones. The chosen pencil slides out toward the paper.
- */
-export function Crayons({ value, onChange }: { value: string; onChange: (c: string) => void }) {
-  return (
-    <div role="radiogroup" aria-label="الألوان" className="no-scrollbar flex gap-1.5 overflow-x-auto px-2 pb-1 pt-5 lg:flex-col lg:overflow-visible lg:p-0">
-      {crayons.map((c) => {
-        const on = c === value;
-        return (
-          <button
-            key={c}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-label={`لون ${c}`}
-            onClick={() => onChange(c)}
-            className={cn("shrink-0 transition-transform duration-300 ease-[var(--ease-bounce)]", on ? "max-lg:-translate-y-4 lg:translate-x-8" : "hover:max-lg:-translate-y-1.5 hover:lg:translate-x-3")}
-          >
-            <span className="hidden -scale-x-100 lg:block">
-              <Pencil color={c} />
-            </span>
-            <span className="lg:hidden">
-              <PencilUp color={c} />
-            </span>
-          </button>
-        );
-      })}
+    <div role="radiogroup" aria-label="الألوان" className="maha-pencil-tray">
+      {crayons.map((color, index) => (
+        <button key={color} type="button" role="radio" aria-checked={color === value} aria-label={colorNames[index]} title={colorNames[index]} onClick={() => onChange(color)}>
+          <ColoredPencil color={color} />
+        </button>
+      ))}
     </div>
   );
 }

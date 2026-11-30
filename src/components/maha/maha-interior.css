@@ -97,3 +97,125 @@
   }
   .maha-workspace-tools :is(a, button) { width: 3rem; height: 3rem; }
 }
+
+.maha-studio, .maha-value, .maha-workspace {
+  padding-block: clamp(.75rem, 2.5svh, 1.8rem);
+}
+.maha-studio .maha-intro--plain h1,
+.maha-value .maha-intro--plain h1 {
+  font-size: clamp(1.85rem, 4vw, 3.4rem);
+}
+.maha-studio .maha-intro--plain a,
+.maha-value .maha-intro--plain a {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.maha-studio .maha-intro--plain { text-align: center; }
+.maha-studio .maha-intro--plain > div { position: relative; }
+.maha-studio .maha-intro--plain a { position: absolute; inset-inline-start: 0; top: 0; }
+.maha-studio .maha-intro--plain h1 { margin: 0; padding-inline: 3rem; }
+.maha-studio-tools img { height: clamp(7rem, 25svh, 13rem); }
+.maha-value { display: grid; align-items: center; gap: clamp(.65rem, 2vw, 2rem); }
+.maha-value-guide ol { margin-block: .7rem; }
+.maha-value-action { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
+.maha-value .maha-action { min-height: 2.85rem; padding-inline: 1rem; font-size: 1.15rem; }
+.maha-value-stage { height: clamp(12rem, 36svh, 21rem); }
+.maha-value-stage img { object-fit: contain; }
+.maha-workspace-layout {
+  display: grid;
+  align-items: center;
+  gap: .85rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.maha-workspace-palette { grid-row: 2; }
+.maha-draw-sheet { max-width: min(48rem, max(16rem, calc((var(--stage) - 16rem) * 1.333))); }
+.maha-color-sheet { max-width: min(37rem, max(14rem, calc(var(--stage) - 14rem))); }
+.maha-pencil-tray {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: .25rem;
+  width: min(100%, 26rem);
+  margin-inline: auto;
+  padding: .3rem;
+  border-radius: 1rem;
+  background: #efe8f8;
+}
+.maha-pencil-tray button {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: .65rem;
+}
+.maha-pencil-tray button[aria-checked="true"] { background: #fff; outline: 2px solid #805caf; outline-offset: -2px; }
+.maha-pencil-tray button:focus-visible { outline: 2px solid #41306c; outline-offset: 2px; }
+.maha-pencil {
+  display: block;
+  width: auto;
+  height: clamp(2.55rem, 7svh, 4rem);
+  max-width: 100%;
+  stroke: #2e2247;
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+}
+.maha-pencil-body { fill: var(--pencil-color); stroke: none; }
+.maha-pencil-surface { position: relative; width: 100%; height: 100%; cursor: none; }
+.maha-pencil-surface .cursor-pointer { cursor: none; }
+.maha-pencil-follower {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.maha-pencil-follower .maha-pencil,
+.maha-eraser-follower {
+  position: absolute;
+  width: 1.65rem;
+  max-width: none;
+  height: 5.5rem;
+  left: -.825rem;
+  top: 0;
+  transform-origin: 50% 0;
+  transform: rotate(-142deg);
+  filter: drop-shadow(2px 4px 3px #251b433c);
+}
+.maha-pencil-follower[data-flip="true"] .maha-pencil,
+.maha-pencil-follower[data-flip="true"] .maha-eraser-follower { transform: rotate(142deg); }
+.maha-eraser-follower {
+  height: 2.2rem;
+  border: 1.5px solid #2e2247;
+  border-radius: .4rem;
+  background: linear-gradient(#ffa7bc 55%, #fff1da 55%);
+}
+@media (min-width: 768px) {
+  .maha-value { grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.55fr); }
+  .maha-value-stage { height: clamp(16rem, 58svh, 34rem); }
+  .maha-workspace-layout { grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr) minmax(7rem, 12rem); }
+  .maha-workspace-tools { flex-direction: column; }
+  .maha-workspace-palette { grid-row: auto; }
+  .maha-pencil-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: .55rem; }
+  .maha-pencil-tray button { min-height: 4.15rem; }
+  .maha-pencil-tray .maha-pencil { height: clamp(3rem, 8.5svh, 5rem); }
+  .maha-draw-sheet { max-width: min(48rem, max(18rem, calc((var(--stage) - 9.5rem) * 1.333))); }
+  .maha-color-sheet { max-width: min(37rem, max(16rem, calc(var(--stage) - 7.5rem))); }
+}
+@media (max-width: 639px) {
+  .maha-studio-tools img { height: clamp(4rem, 14svh, 7rem); }
+  .maha-value-guide .maha-intro--plain > div { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .7rem; }
+  .maha-value-guide .maha-intro--plain h1 { margin: 0; }
+  .maha-value-guide .maha-intro--plain p { grid-column: 2; margin-top: .15rem; }
+}
+.maha-garden { padding-block: clamp(.65rem, 2svh, 1.5rem); }
+.maha-garden .maha-intro { padding: clamp(.65rem, 2vw, 1.35rem); }
+.maha-garden .maha-intro h1 { font-size: clamp(1.75rem, 4vw, 3rem); margin-top: .25rem; }
+.maha-garden .maha-intro a { width: 2.5rem; height: 2.5rem; }
+.maha-garden .maha-intro p { margin-top: .2rem; }
+.maha-garden .maha-intro-art { height: clamp(5rem, 16svh, 9rem); }
+.maha-garden-plots { margin-block-start: .7rem; }
+.maha-garden-plots .maha-tile { padding: .55rem; gap: .1rem; }
+.maha-garden-plots img { height: clamp(2.8rem, 10svh, 6rem); }
+@media (max-width: 639px) {
+  .maha-garden-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .maha-garden-plots .maha-tile { padding-inline: .2rem; }
+  .maha-garden-plots strong { font-size: 1rem; line-height: 1.2; }
+  .maha-garden-plots small { font-size: .68rem; }
+}

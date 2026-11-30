@@ -94,23 +94,44 @@ export function ValueHome({ id }: { id: ValueId }) {
   );
 
   return (
-    <section className="maha-interior">
-      <MahaInteriorHeader title={v.name} hint={v.meaning} back="/values" />
-      <ol className="mb-4 mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="مراحل النمو">
-        {stages.map((s, k) => {
-          const done = k < real;
-          const now = k === real;
-          return (
-            <li key={s} className="flex items-center gap-1.5 sm:gap-2">
-              {k ? <span aria-hidden className={cn("h-0.5 w-3 rounded-full sm:w-5", done ? "bg-[#75A77A]" : "bg-[#20302C]/15")} /> : null}
-              <span className={cn("flex items-center gap-1 rounded-full py-1 pe-2.5 ps-1 text-xs font-extrabold sm:text-sm", done ? "bg-[#C9DDB0]/70 text-[#20302C]" : now ? "bg-[#e9defa] text-[#20302C]" : "bg-[#20302C]/5 text-[#504862]")} aria-current={now ? "step" : undefined}>
-                <Image src={toolImg[s]} alt="" width={120} height={120} className={cn("size-6 object-contain", !done && !now && "opacity-40 grayscale")} />
-                {stageInfo[s].verb}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+    <section className="maha-interior maha-value">
+      <div className="maha-value-guide">
+        <MahaInteriorHeader title={v.name} hint={v.meaning} back="/values" />
+        <ol className="mb-4 mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="مراحل النمو">
+          {stages.map((s, k) => {
+            const done = k < real;
+            const now = k === real;
+            return (
+              <li key={s} className="flex items-center gap-1.5 sm:gap-2">
+                {k ? <span aria-hidden className={cn("h-0.5 w-3 rounded-full sm:w-5", done ? "bg-[#75A77A]" : "bg-[#20302C]/15")} /> : null}
+                <span className={cn("flex items-center gap-1 rounded-full py-1 pe-2.5 ps-1 text-xs font-extrabold sm:text-sm", done ? "bg-[#C9DDB0]/70 text-[#20302C]" : now ? "bg-[#e9defa] text-[#20302C]" : "bg-[#20302C]/5 text-[#504862]")} aria-current={now ? "step" : undefined}>
+                  <Image src={toolImg[s]} alt="" width={120} height={120} className={cn("size-6 object-contain", !done && !now && "opacity-40 grayscale")} />
+                  {stageInfo[s].verb}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="maha-value-action">
+          <p className="text-lg font-bold text-[#504862]" aria-live="polite">{guide}</p>
+          {pending ? null : next === "plant" ? (
+            <PrimaryAction href={`/values/${id}/story`} className="maha-action" icon={<Image src={toolImg.plant} alt="" width={120} height={120} className="size-9 object-contain" />}>
+              {stageInfo.plant.label}
+            </PrimaryAction>
+          ) : next ? (
+            <PrimaryAction onClick={start} className="maha-action" icon={<Image src={toolImg[next]} alt="" width={120} height={120} className="size-9 object-contain" />}>
+              {stageInfo[next].label}
+            </PrimaryAction>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href={`/values/${id}/story`} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">اقرأ القصة</Link>
+              <button type="button" onClick={() => setSheet("nurture")} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">ماذا تفعل؟</button>
+              <Link href={`/values/${id}/color`} className="rounded-full bg-[#E9BB68] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_#B98A3C]">لوّن تذكارًا</Link>
+            </div>
+          )}
+        </div>
+
+      </div>
       <div className="maha-value-stage" style={{ "--maha-tint": v.light } as CSSProperties}>
         <Ambience butterflies={1} fall={null} glints={[[22, 40], [78, 55]]} />
         {plantNode}
@@ -118,24 +139,6 @@ export function ValueHome({ id }: { id: ValueId }) {
         <At x={17} y={91} h="50%" className="pointer-events-none">
           {pending === "water" ? <MahaPoseImg pose="water" sizes="240px" /> : grewAt !== null || real === 4 ? <MahaPoseImg pose="cheer" sizes="240px" /> : <Character id="maha" decorative sizes="240px" className="!h-full !w-auto" />}
         </At>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-lg font-bold text-[#504862]" aria-live="polite">{guide}</p>
-        {pending ? null : next === "plant" ? (
-          <PrimaryAction href={`/values/${id}/story`} className="maha-action" icon={<Image src={toolImg.plant} alt="" width={120} height={120} className="size-9 object-contain" />}>
-            {stageInfo.plant.label}
-          </PrimaryAction>
-        ) : next ? (
-          <PrimaryAction onClick={start} className="maha-action" icon={<Image src={toolImg[next]} alt="" width={120} height={120} className="size-9 object-contain" />}>
-            {stageInfo[next].label}
-          </PrimaryAction>
-        ) : (
-          <div className="flex flex-wrap justify-center gap-2">
-            <Link href={`/values/${id}/story`} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">اقرأ القصة</Link>
-            <button type="button" onClick={() => setSheet("nurture")} className="rounded-full bg-[#FFF8EA] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_rgb(32_48_44/0.15)]">ماذا تفعل؟</button>
-            <Link href={`/values/${id}/color`} className="rounded-full bg-[#E9BB68] px-5 py-3 text-lg font-extrabold text-[#20302C] shadow-[0_4px_0_#B98A3C]">لوّن تذكارًا</Link>
-          </div>
-        )}
       </div>
 
       {sheet === "water" ? (

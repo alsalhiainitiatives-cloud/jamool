@@ -8,6 +8,7 @@ import { Celebration, RewardOverlay, RoundBtn, useReward, type RewardResult } fr
 import { cn } from "@/lib/cn";
 import { saveArtwork } from "@/lib/gallery";
 import "./maha-interior.css";
+import { PencilSurface } from "./PencilSurface";
 import { Crayons } from "./Crayons";
 import { MahaIcon } from "./MahaIcons";
 
@@ -89,7 +90,7 @@ export function DrawStudio() {
   return (
     <section className="maha-interior maha-workspace">
       <h1 className="mb-4 text-center text-3xl font-extrabold sm:text-5xl">{"ارسم مع مها"}</h1>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
+      <div className="maha-workspace-layout">
         <div className="maha-workspace-tools flex flex-wrap justify-center gap-2 lg:flex-col">
           <RoundBtn label="مرسم مها" href="/art/studio">
             <Icon name="home" />
@@ -130,40 +131,42 @@ export function DrawStudio() {
         </div>
 
         {/* the canvas */}
-        <div className="mx-auto w-full max-w-[48rem]">
-          <canvas
-            ref={canvas}
-            width={W}
-            height={H}
-            aria-label="لوحة الرسم"
-            className={cn("aspect-[4/3] w-full touch-none maha-paper", erase ? "cursor-cell" : "cursor-crosshair")}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setUndo((u) => [...u.slice(-15), ctx().getImageData(0, 0, W, H)]);
-              const p = point(e);
-              last.current = p;
-              stroke(p, { x: p.x + 0.1, y: p.y + 0.1 });
-            }}
-            onPointerMove={(e) => {
-              if (!last.current) return;
-              const p = point(e);
-              stroke(last.current, p);
-              last.current = p;
-            }}
-            onPointerUp={() => (last.current = null)}
-            onPointerCancel={() => (last.current = null)}
-          />
+        <div className="mx-auto w-full maha-draw-sheet">
+          <PencilSurface color={color} erase={erase}>
+            <canvas
+              ref={canvas}
+              width={W}
+              height={H}
+              aria-label="لوحة الرسم"
+              className="block aspect-[4/3] w-full touch-none maha-paper"
+              onPointerDown={(e) => {
+                if (!e.isPrimary || e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setUndo((u) => [...u.slice(-15), ctx().getImageData(0, 0, W, H)]);
+                const p = point(e);
+                last.current = p;
+                stroke(p, { x: p.x + 0.1, y: p.y + 0.1 });
+              }}
+              onPointerMove={(e) => {
+                if (!e.isPrimary || !last.current) return;
+                const p = point(e);
+                stroke(last.current, p);
+                last.current = p;
+              }}
+              onLostPointerCapture={() => (last.current = null)}
+            />
+          </PencilSurface>
           {/* brush sizes */}
-          <div className="mt-4 flex items-center justify-center gap-3" role="radiogroup" aria-label="حجم الفرشاة">
+          <div className="mt-3 flex items-center justify-center gap-3" role="radiogroup" aria-label="حجم الفرشاة">
             {sizes.map((s, k) => (
-              <button key={s} type="button" role="radio" aria-checked={k === size} aria-label={["رفيع", "متوسط", "عريض"][k]} onClick={() => setSize(k)} className={cn("grid size-14 place-items-center rounded-full border border-[#d8cbe9] transition-all duration-200 ease-[var(--ease-bounce)]", k === size ? "-translate-y-0.5 scale-110 bg-[#e9defa] ring-2 ring-[#805caf]" : "bg-white/85")}>
+              <button key={s} type="button" role="radio" aria-checked={k === size} aria-label={["رفيع", "متوسط", "عريض"][k]} onClick={() => setSize(k)} className={cn("grid size-10 place-items-center rounded-full border border-[#d8cbe9] transition-all duration-200 ease-[var(--ease-bounce)]", k === size ? "-translate-y-0.5 scale-110 bg-[#e9defa] ring-2 ring-[#805caf]" : "bg-white/85")}>
                 <span className="rounded-full border-2 border-[#26213f]" style={{ width: 6 + k * 9, height: 6 + k * 9, background: erase ? "#fff" : color }} />
               </button>
             ))}
           </div>
         </div>
 
-        <div className="lg:self-center">
+        <div className="maha-workspace-palette">
           <Crayons
             value={color}
             onChange={(c) => {

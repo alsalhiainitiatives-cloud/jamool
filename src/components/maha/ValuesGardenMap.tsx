@@ -15,7 +15,7 @@ export function ValuesGardenMap() {
   const total = gardenValues.reduce((count, value) => count + growthLevel(value.id, progress.has), 0);
   const max = gardenValues.length * stages.length;
   return (
-    <section className="maha-interior">
+    <section className="maha-interior maha-garden">
       <MahaInteriorHeader title="حديقة القيم" hint="اختر قيمة واعتنِ بنبتتها." art="garden" />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <label htmlFor="maha-garden-progress" className="font-bold">نمو حديقتي</label>
