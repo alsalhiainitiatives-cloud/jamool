@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { animalSpecies, MAX_COMPANIONS, styles, voices, type CatalogItem, type SceneMedia, type StoryOptions, type ZizouMode, type ZizouStory } from "@/lib/zizou/types";
+import { LaunchPad } from "./LaunchPad";
 import { StoryResult } from "./StoryResult";
 
 import { IdeaCards, IdeaInput } from "./IdeaInput";
@@ -370,31 +371,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   }
 
   if (!journey) {
-    return (
-      <section className="zz-lobby zz-width" aria-labelledby="zizou-title" id="paths">
-        <header className="zz-lobby-heading">
-          <h1 id="zizou-title" ref={lobby} tabIndex={-1}>عالم <span>زيزو</span></h1>
-          <p>اختر كيف تبدأ حكايتك</p>
-        </header>
-        <div className="zz-cards">
-          {routes.map((route) => (
-            <a id={route.anchor} href={`#${route.anchor}`} key={route.mode} className="zz-path" data-mode={route.mode} onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              chooseMode(route.mode, route.anchor);
-            }}>
-              <span className="zz-path-art">
-                <Image src={`/assets/zizou-journey/${route.robot}.webp`} alt="" width={440} height={route.height} sizes="(max-width: 650px) 128px, 275px" />
-              </span>
-              <span className="zz-path-label">
-                <span>{route.label}</span>
-                <span className="zz-path-arrow"><ZizouIcon name="forward" size={20} /></span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
-    );
+    return <LaunchPad heading={lobby} onGreet={() => playGuide("launch")} onChoose={chooseMode} />;
   }
 
   return (

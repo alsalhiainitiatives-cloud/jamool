@@ -1,6 +1,6 @@
 "use client";
 
-import { useInterfaceSound } from "@/lib/interface-sound";
+import { interfaceSoundEnabled, useInterfaceSound } from "@/lib/interface-sound";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { ZizouIcon } from "@/components/zizou/ZizouIcon";
@@ -88,15 +88,15 @@ export function useGuideAudio() {
 
   const play = useCallback((clip: string) => {
     const player = audio.current;
-    if (!player || muted.current || !soundEnabled) return;
+    if (!player || muted.current || !interfaceSoundEnabled()) return;
     const request = ++revision.current;
     player.pause();
-    player.src = `/assets/zizou-journey/${clip}.mp3`;
+    player.src = `/api/zizou/guide/${clip}`;
     void player.play().then(
       () => { if (request === revision.current) setSilent(false); },
       () => { if (request === revision.current) setSilent(true); },
     );
-  }, [soundEnabled]);
+  }, []);
 
   useEffect(() => { if (!soundEnabled) pause(); }, [soundEnabled, pause]);
 
