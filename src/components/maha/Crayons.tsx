@@ -7,7 +7,7 @@ const colorNames = ["أحمر", "برتقالي", "أصفر", "أخضر فاتح
 
 export function ColoredPencil({ color, horizontal = false }: { color: string; horizontal?: boolean }) {
   return (
-    <svg viewBox={horizontal ? "0 0 100 30" : "0 0 30 100"} aria-hidden className="maha-pencil" style={{ "--pencil-color": color } as CSSProperties}>
+    <svg viewBox={horizontal ? "0 0 100 30" : "0 0 30 100"} preserveAspectRatio={horizontal ? "none" : undefined} aria-hidden className="maha-pencil" style={{ "--pencil-color": color } as CSSProperties}>
       <g transform={horizontal ? "translate(100 0) rotate(90)" : undefined}>
         <path className="maha-pencil-body" d="M4 25 Q15 21 26 25 V89 Q26 97 19 97 H11 Q4 97 4 89Z" />
         <path fill="#ffdfac" d="M4 25 14 2Q15 0 16 2L26 25Q15 30 4 25Z" />

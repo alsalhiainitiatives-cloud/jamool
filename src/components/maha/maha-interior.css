@@ -121,32 +121,37 @@
 .maha-value .maha-action { min-height: 2.85rem; padding-inline: 1rem; font-size: 1.15rem; }
 .maha-value-stage { height: clamp(12rem, 36svh, 21rem); }
 .maha-value-stage img { object-fit: contain; }
+.maha-workspace.maha-interior {
+  width: min(100% - clamp(1rem, 3vw, 3rem), 100rem);
+}
 .maha-workspace-layout {
   display: grid;
-  align-items: center;
-  gap: .85rem;
-  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  grid-template-columns: minmax(0, 1fr) clamp(4.4rem, 21vw, 8rem);
 }
-.maha-workspace-palette { grid-row: 2; }
-.maha-draw-sheet { max-width: min(48rem, max(16rem, calc((var(--stage) - 22rem) * 1.333))); }
-.maha-color-sheet { max-width: min(37rem, max(14rem, calc(var(--stage) - 21rem))); }
+.maha-workspace-tools { grid-column: 1 / -1; }
+.maha-workspace-palette { grid-column: 2; grid-row: 2; min-width: 0; }
 .maha-pencil-tray {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .2rem .45rem;
-  width: min(100%, 59rem);
-  margin-inline: auto;
-  padding: .35rem .55rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .12rem;
+  max-height: max(14rem, calc(var(--stage) - 8rem));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ab92c7 transparent;
+  padding: .35rem;
   border: 1px solid #e2d6ef;
-  border-radius: 1.25rem;
-  background: #f2ebf9;
+  border-radius: 1rem;
+  background: linear-gradient(155deg, #faf4ff, #ece2f7);
+  box-shadow: inset 0 1px #fff, 0 4px 0 #e8ddf0;
 }
 .maha-pencil-tray button {
   display: grid;
   place-items: center;
-  min-height: 2.4rem;
-  padding-inline: .3rem;
-  border-radius: .7rem;
+  min-height: 2.25rem;
+  padding-inline: .2rem;
+  border-radius: .6rem;
 }
 .maha-pencil-tray button[aria-checked="true"] {
   background: #fffaf4;
@@ -154,8 +159,8 @@
 }
 .maha-pencil-tray button:focus-visible { outline: 2px solid #41306c; outline-offset: 2px; }
 .maha-pencil-tray .maha-pencil {
-  width: min(100%, 10.5rem);
-  height: auto;
+  width: 100%;
+  height: clamp(1.15rem, 5vw, 2.15rem);
   filter: drop-shadow(0 3px 1px #251b4326);
   transition: transform 200ms ease;
 }
@@ -216,12 +221,14 @@
 @media (min-width: 768px) {
   .maha-value { grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.55fr); }
   .maha-value-stage { height: clamp(16rem, 58svh, 34rem); }
-  .maha-workspace-layout { grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr); }
-  .maha-workspace-tools { flex-direction: column; }
-  .maha-workspace-palette { grid-column: 1 / -1; grid-row: 1; }
-  .maha-pencil-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: .45rem .75rem; }
-  .maha-draw-sheet { max-width: min(48rem, max(17rem, calc((var(--stage) - 18rem) * 1.333))); }
-  .maha-color-sheet { max-width: min(37rem, max(16rem, calc(var(--stage) - 16rem))); }
+  .maha-workspace-layout {
+    grid-template-columns: auto minmax(0, 1fr) clamp(9rem, 17vw, 14rem);
+    gap: clamp(.75rem, 1.4vw, 1.45rem);
+  }
+  .maha-workspace-tools { grid-column: auto; flex-direction: column; }
+  .maha-workspace-palette { grid-column: 3; grid-row: 1; }
+  .maha-draw-sheet { max-width: max(18rem, calc((var(--stage) - 8rem) * 4 / 3)); }
+  .maha-color-sheet { max-width: max(16rem, calc(var(--stage) - 6rem)); }
 }
 @media (max-width: 639px) {
   .maha-studio-tools img { height: clamp(4rem, 14svh, 7rem); }
