@@ -50,8 +50,11 @@
   background: radial-gradient(ellipse, #6c4c7464, transparent 72%);
   filter: blur(5px);
 }
+.zz-cloud-star { position: absolute; pointer-events: none; }
+.zz-cloud-star-near { color: #bd822c; top: 15%; right: 13%; }
+.zz-cloud-star-far { color: #8d74bc; bottom: 16%; left: 11%; }
 .zz-pilot-landing { position: relative; width: 100%; animation: zz-soft-land .98s cubic-bezier(.22,.71,.27,1.12) both; }
-.zz-pilot-vessel { display: block; width: 100%; height: auto; filter: drop-shadow(0 11px 13px #5e466047); }
+.zz-space-cloud { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 13px #6f53932e); animation: zz-cloud-drift 5s ease-in-out 1s infinite; }
 .zz-launch-destinations {
   grid-area: 2 / 1; align-self: center;
   display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
@@ -64,12 +67,12 @@
 }
 .zz-mini-route[data-mode="adaptation"] { --ship-accent: #8b4a23; }
 .zz-mini-route[data-mode="film"] { --ship-accent: #61408e; }
-.zz-mini-vessel {
+.zz-route-art {
   position: relative; display: grid; place-items: center; width: 100%; max-width: 11rem;
-  aspect-ratio: 1.12; transition: transform .28s cubic-bezier(.2,.78,.34,1);
+  aspect-ratio: 1.1; transition: transform .28s cubic-bezier(.2,.78,.34,1);
 }
-.zz-mini-vessel img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 7px 7px #56406039); }
-.zz-mini-route:hover .zz-mini-vessel, .zz-mini-route:focus-visible .zz-mini-vessel { transform: translateY(-.38rem) rotate(-5deg) scale(1.06); }
+.zz-route-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 7px 7px #56406039); }
+.zz-mini-route:hover .zz-route-art, .zz-mini-route:focus-visible .zz-route-art { transform: translateY(-.38rem) rotate(-5deg) scale(1.06); }
 .zz-mini-route strong { font-size: clamp(.86rem,1.85vw,1.25rem); color: var(--ship-accent); }
 .zz-mini-route small { font-size: clamp(.73rem,1.07vw,.9rem); color: #53485d; }
 .zz-launch-library {
@@ -88,16 +91,17 @@
   background: repeating-conic-gradient(from 8deg at 48% 49%, transparent 0deg 14deg,#fffcf69c 15deg,transparent 17deg 29deg);
   mask-image: radial-gradient(ellipse, transparent 12%, #000 72%);
 }
-.zz-launch[data-flight] .zz-pilot-vessel { animation: zz-depart .64s ease-in both; }
-.zz-launch[data-flight="original"] .zz-mini-route[data-mode="original"] .zz-mini-vessel,
-.zz-launch[data-flight="adaptation"] .zz-mini-route[data-mode="adaptation"] .zz-mini-vessel,
-.zz-launch[data-flight="film"] .zz-mini-route[data-mode="film"] .zz-mini-vessel { animation: zz-route-depart .57s ease-in both; }
+.zz-launch[data-flight] .zz-space-cloud { animation: zz-depart .64s ease-in both; }
+.zz-launch[data-flight="original"] .zz-mini-route[data-mode="original"] .zz-route-art,
+.zz-launch[data-flight="adaptation"] .zz-mini-route[data-mode="adaptation"] .zz-route-art,
+.zz-launch[data-flight="film"] .zz-mini-route[data-mode="film"] .zz-route-art { animation: zz-route-depart .57s ease-in both; }
 @keyframes zz-soft-land {
   0% { transform: translate(9%,-63%) scale(.78) rotate(-7deg); opacity: 0; }
   60% { opacity: 1; }
   82% { transform: translateY(2%) rotate(.8deg); }
   100% { transform: none; opacity: 1; }
 }
+@keyframes zz-cloud-drift { 0%, 100% { transform: translateY(0) rotate(-.8deg); } 50% { transform: translate(1.5%, -3%) rotate(1deg); } }
 @keyframes zz-depart { from { transform: none; } to { transform: translate(37%,-57%) scale(.64) rotate(-13deg); opacity: .24; } }
 @keyframes zz-route-depart { 0% { transform: none; } 35% { transform: translate(-4%,6%) rotate(4deg); } 100% { transform: translate(35%,-78%) scale(.7) rotate(-13deg); opacity: .12; } }
 @keyframes zz-warp { 0%,28% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: scale(1.2); } }
@@ -110,7 +114,7 @@
   .zz-launch-library { grid-area: 4/1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zz-pilot-landing, .zz-space-warp, .zz-launch[data-flight] .zz-pilot-vessel, .zz-launch[data-flight] .zz-mini-route .zz-mini-vessel { animation: none; }
+  .zz-pilot-landing, .zz-space-cloud, .zz-space-warp, .zz-launch[data-flight] .zz-space-cloud, .zz-launch[data-flight] .zz-mini-route .zz-route-art { animation: none; }
   .zz-space-warp { display: none; }
-  .zz-mini-vessel, .zz-mini-route:is(:hover,:focus-visible) .zz-mini-vessel { transition: none; transform: none; }
+  .zz-route-art, .zz-mini-route:is(:hover,:focus-visible) .zz-route-art { transition: none; transform: none; }
 }
