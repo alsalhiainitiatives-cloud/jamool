@@ -9,6 +9,7 @@ import { sections } from "@/data/sections";
 import { useProgress } from "@/lib/progress";
 import { setLang, useLang } from "@/lib/prefs";
 import { setInterfaceSound, useInterfaceSound } from "@/lib/interface-sound";
+import { WorldGuideButton } from "./WorldGuideButton";
 import { HeaderSearch } from "./HeaderSearch";
 import "./site-chrome.css";
 
@@ -56,6 +57,7 @@ export function SiteHeader() {
           <button className="chrome-tool chrome-search-toggle" type="button" aria-label="البحث" aria-haspopup="dialog" onClick={(event) => open("search", event.currentTarget)}><WorldIcon name="search" size={22} /><span>البحث</span></button>
           <button className="chrome-tool" type="button" aria-label="الإشعارات" aria-haspopup="dialog" onClick={(event) => open("news", event.currentTarget)}><WorldIcon name="bell" size={22} /></button>
           <button className="chrome-tool" type="button" aria-label={sound ? "اكتم المؤثرات والإرشاد الصوتي" : "فعّل المؤثرات والإرشاد الصوتي"} aria-pressed={!sound} onClick={() => setInterfaceSound(!sound)}><WorldIcon name={sound ? "volume" : "mute"} size={22} /></button>
+          <WorldGuideButton key={pathname} pathname={pathname} sound={sound} />
           <Link href="/room" aria-label="غرفتي" aria-current={pathname === "/room" ? "page" : undefined} className="chrome-tool chrome-room"><WorldIcon name="home" size={22} /><span>غرفتي</span></Link>
           <Link href="/account" className="chrome-login">دخول</Link>
           <button className="chrome-tool chrome-menu" type="button" aria-label="الأقسام والقائمة" aria-haspopup="dialog" onClick={(event) => open("sections", event.currentTarget)}><WorldIcon name="menu" size={23} /></button>

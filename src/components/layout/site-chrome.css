@@ -79,3 +79,26 @@
 @media (max-width: 365px) { .chrome-tools .chrome-login { display: none; } }
 
 .footer-social-pending { color: #e0d6f3; border-style: dashed; background: transparent; }
+
+.chrome-world-guide { display: flex; flex: none; }
+.chrome-guide-message {
+  position: absolute;
+  inset-block-start: calc(100% + .45rem);
+  inset-inline-end: max(.75rem, calc((100vw - 72rem) / 2));
+  display: flex;
+  align-items: start;
+  gap: .65rem;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: .6rem .8rem;
+  border: 1px solid #decfed;
+  border-radius: .8rem;
+  background: #fcf7ff;
+  color: #32234c;
+  box-shadow: 0 6px 20px #25183d26;
+}
+.chrome-guide-message button { flex: none; padding: .35rem; }
+@media (max-width: 425px) {
+  .chrome-bar:has(.chrome-world-guide) { padding-inline: .4rem; }
+  .chrome-bar:has(.chrome-world-guide) .chrome-logo img { height: 2.15rem; }
+  .chrome-tools:has(.chrome-world-guide) .chrome-tool { width: 38px; min-height: 38px; }
+}

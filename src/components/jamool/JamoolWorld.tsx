@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Character } from "@/components/brand/Character";
 import { filters, library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
+import { libraryGuideEvent } from "@/data/world-guides";
 import { cn } from "@/lib/cn";
 import { inProgress, useReading } from "@/lib/reading";
 import { Icon } from "./icons";
@@ -84,7 +85,10 @@ export function JamoolWorld() {
                   aria-pressed={on}
                   aria-label={label}
                   title={label}
-                  onClick={() => setFilter(id)}
+                  onClick={() => {
+                    setFilter(id);
+                    window.dispatchEvent(new CustomEvent(libraryGuideEvent, { detail: id }));
+                  }}
                   className="kid-tab group flex w-full flex-col items-center rounded-xl focus-visible:outline-[#a64c27]"
                 >
                   <span className={cn(
