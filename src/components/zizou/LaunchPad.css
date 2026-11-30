@@ -1,74 +1,116 @@
 .zz-launch {
-  position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 4.6rem);
-  background:
-    radial-gradient(ellipse at 20% 58%, #6945af75, transparent 38%),
-    radial-gradient(ellipse at 76% 38%, #2464a27d, transparent 43%),
-    linear-gradient(146deg,#111437,#161840 52%,#100e2b 95%);
-  color: #fdf6e8;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100svh - 4.6rem);
+  color: var(--zz-ink);
 }
-.zz-launch::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  opacity: .74;
-  background:
-    radial-gradient(circle at 23px 14px,#fff0b2 0 1px,transparent 2px) 0 0/127px 113px,
-    radial-gradient(circle at 58px 69px,#9dcdfd 0 1px,transparent 2px) 0 0/173px 147px;
-  mask-image: radial-gradient(ellipse,#000 30%,#0009);
+.zz-launch-shell {
+  position: relative;
+  width: min(1240px, calc(100% - 2.5rem));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-rows: auto auto auto;
+  gap: .75rem clamp(1rem, 3vw, 3.2rem);
+  min-height: inherit;
+  align-content: center;
+  align-items: center;
+  padding-block: clamp(1.2rem, 5vh, 4rem);
 }
-.zz-launch-shell { position: relative; width: min(1220px,calc(100% - 2rem)); margin-inline: auto; display: grid; grid-template-columns: 1fr .95fr; grid-template-rows: auto auto auto; align-items: center; gap: .35rem 2rem; min-height: inherit; align-content: center; padding-block: clamp(1rem,4vh,2.6rem); }
-.zz-launch-copy { grid-area: 1 / 1; align-self: end; padding-inline-start: clamp(0rem,3vw,2rem); }
-.zz-launch .zz-launch-copy h1 { font-size: clamp(3.45rem,9vw,7rem); font-weight: 900; line-height: 1; color: #fff5e4; text-shadow: 0 8px 24px #0c123b9f; }
-.zz-launch-copy h1 span { color: #ffde86; }
-.zz-launch-question { display: flex; align-items: center; gap: .65rem; margin-top: .8rem; }
-.zz-launch-question p { font-size: clamp(1.2rem,3vw,2rem); color: #ede6ff; }
-.zz-launch-listen { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 1px solid #bba3fa89; border-radius: 50%; background: #242456; color: #ffde86; }
-.zz-launch-listen:hover { background: #484079; }
-.zz-launch-cockpit { grid-area: 1 / 2 / span 2; position: relative; perspective: 1000px; width: 100%; min-width: 0; aspect-ratio: 1.25; display: grid; place-items: center; }
-.zz-space-globe { position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; aspect-ratio: 1; }
-.zz-space-globe-blue { width: clamp(7rem,21vw,20rem); left: -5%; top: 5%; background: radial-gradient(circle at 61% 31%,#c4a8ff 2%,#663eb6 38%,#251e64 72%); box-shadow: inset 0 0 28px #bea3ff,0 0 50px #8868dd83; opacity: .74; }
-.zz-space-globe-blue::after { content: ""; position: absolute; inset: 38% -12%; border: 2px solid #ae94f68c; border-radius: 50%; transform: rotate(-28deg); box-shadow: 0 0 15px #ae94f675; }
-.zz-space-globe-gold { width: clamp(2.9rem,7vw,6rem); right: 6%; bottom: 10%; background: radial-gradient(circle at 35% 26%,#ffe7ad,#ba6384 51%,#523771 80%); box-shadow: 0 0 30px #e78baa9c; }
-.zz-flight-ring { position: absolute; width: 80%; height: 25%; bottom: 10%; border-radius: 50%; border: 1px solid #a9aaff70; transform: rotate(-9deg); background: radial-gradient(ellipse,#8a76ec53,transparent 65%); box-shadow: 0 0 40px #7a64eda0; }
-.zz-pilot-landing { position: relative; width: 94%; aspect-ratio: 1.58; animation: zz-soft-land 1.1s cubic-bezier(.22,.73,.28,1.13) both; }
-.zz-pilot-vessel { width: 100%; height: 100%; position: relative; transform: rotate(-8deg); }
-.zz-pilot-glass { overflow: hidden; position: absolute; z-index: 2; inset: 5% 27% 27%; border-radius: 55% 55% 30% 30% / 75% 75% 22% 22%; border: 3px solid #b6fbff; background: radial-gradient(ellipse at 29% 24%,#c2f6ff,#59aacd 45%,#3e3681 94%); box-shadow: 0 0 33px #71ccffc0,inset 0 5px 13px #d7fbffd9; }
-.zz-pilot-glass img { position: absolute; width: 62%; height: auto; left: 20%; top: 3%; filter: drop-shadow(0 5px 9px #182d688c); }
-.zz-pilot-glass::after { content: ""; position: absolute; inset: 7% 8% auto auto; width: 33%; height: 14%; border-radius: 50%; background: #f2ffffb0; transform: rotate(24deg); filter: blur(2px); }
-.zz-pilot-wing { position: absolute; z-index: 1; inset: 52% 1% 12%; clip-path: polygon(0 41%,10% 0,32% 16%,68% 16%,90% 0,100% 41%,88% 87%,63% 100%,37% 100%,12% 87%); background: linear-gradient(#7c86cf,#263b87 58%,#151844); }
-.zz-pilot-hull { position: absolute; z-index: 3; inset: 52% 10% 12%; border-radius: 46% 46% 56% 56% / 38% 38% 70% 70%; display: flex; justify-content: space-evenly; align-items: center; border: 2px solid #fff1bfbd; background: linear-gradient(168deg,#fff0d2,#f0bd72 26%,#d17c62 58%,#634384 99%); box-shadow: inset 0 5px 7px #fff7d9b0,0 7px #352457,0 20px 27px #110c35ba; }
-.zz-pilot-hull i { width: 10%; height: 21%; border-radius: 50%; background: #d3fbff; box-shadow: 0 0 12px #a0ebff; }
-.zz-pilot-hull i:nth-child(2) { background: #fff2ad; box-shadow: 0 0 13px #ffe095; }
-.zz-pilot-engine { position: absolute; inset: 76% 24% -4%; border-radius: 50%; background: radial-gradient(ellipse,#90cfffba, #9c67ff45 40%,transparent 69%); filter: blur(3px); }
-.zz-launch-destinations { grid-area: 2 / 1; align-self: center; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.25rem,1vw,1rem); text-align: center; padding-block: 1.2rem .35rem; }
-.zz-mini-route { --ship-light: #a1ffdf; --ship-mid: #338d9a; color: #fff8ea; display: grid; justify-items: center; align-content: start; gap: .22rem; min-width: 0; padding: .2rem .15rem .42rem; border-radius: 1rem; }
-.zz-mini-route[data-mode="adaptation"] { --ship-light: #ffe596; --ship-mid: #b16857; }
-.zz-mini-route[data-mode="film"] { --ship-light: #e6bdff; --ship-mid: #7247ac; }
-.zz-mini-vessel { position: relative; display: grid; place-items: center; width: min(100%,8.7rem); aspect-ratio: 1.58; transition: transform .26s ease; filter: drop-shadow(0 7px 8px #08061dcc); }
-.zz-mini-wing { position: absolute; inset: 18% 0 14%; background: linear-gradient(var(--ship-light),var(--ship-mid) 63%,#201c4c 100%); clip-path: polygon(0 56%,12% 31%,34% 35%,43% 0,57% 0,66% 35%,88% 31%,100% 56%,83% 83%,72% 83%,64% 100%,36% 100%,28% 83%,17% 83%); }
-.zz-mini-body { position: relative; z-index: 1; display: grid; place-items: center; width: 42%; height: 75%; border-radius: 50% 50% 35% 35%; color: var(--ship-light); border: 2px solid var(--ship-light); background: linear-gradient(#44497b,#161737 59%); box-shadow: inset 0 5px 8px #c1deff51,0 0 12px color-mix(in srgb,var(--ship-light),transparent 38%); }
-.zz-mini-engine { position: absolute; bottom: -12%; width: 43%; height: 48%; border-radius: 50%; background: radial-gradient(ellipse,var(--ship-light),transparent 69%); opacity: .62; }
-.zz-mini-route:hover .zz-mini-vessel, .zz-mini-route:focus-visible .zz-mini-vessel { transform: translateY(-.35rem) rotate(-4deg); }
-.zz-mini-route strong { font-size: clamp(.84rem,1.65vw,1.25rem); color: var(--ship-light); }
-.zz-mini-route small { font-size: clamp(.71rem,1.05vw,.87rem); color: #e9e3f5; }
-.zz-launch-library { grid-area: 3 / 1 / span 1 / span 2; justify-self: center; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: #e9ddff; margin-block-start: .6rem; font-weight: 750; }
+.zz-launch-copy { grid-area: 1 / 1; align-self: end; }
+.zz-launch .zz-launch-copy h1 {
+  font-size: clamp(3.4rem, 8vw, 6.7rem);
+  font-weight: 900;
+  line-height: 1.03;
+}
+.zz-launch-copy h1 span { color: #5b4097; }
+.zz-launch-question { display: flex; align-items: center; gap: .7rem; margin-top: .8rem; }
+.zz-launch-question p { font-size: clamp(1.1rem, 2.55vw, 1.8rem); color: #4f4568; }
+.zz-launch-listen {
+  display: grid; flex: none; width: 44px; height: 44px; place-items: center;
+  border: 1px solid #d5c4e6; border-radius: 50%; background: #f1e8fc; color: #533a80;
+}
+.zz-launch-listen:hover { background: #e7d8f8; }
+.zz-launch-cockpit {
+  grid-area: 1 / 2 / span 2;
+  position: relative; width: 100%; min-width: 0; aspect-ratio: 1.4;
+  display: grid; place-items: center;
+}
+.zz-launch-cockpit::before, .zz-launch-cockpit::after {
+  content: ""; position: absolute; z-index: -1; left: 50%;
+  border-radius: 50%; pointer-events: none; translate: -50% 0;
+}
+.zz-launch-cockpit::before {
+  inset-block: 6%; width: 99%;
+  background: radial-gradient(ellipse, #d5e9fb 0, #e4e5ff7d 47%, transparent 72%);
+}
+.zz-launch-cockpit::after {
+  width: 69%; height: 12%; bottom: 3%;
+  background: radial-gradient(ellipse, #6c4c7464, transparent 72%);
+  filter: blur(5px);
+}
+.zz-pilot-landing { position: relative; width: 100%; animation: zz-soft-land .98s cubic-bezier(.22,.71,.27,1.12) both; }
+.zz-pilot-vessel { display: block; width: 100%; height: auto; filter: drop-shadow(0 11px 13px #5e466047); }
+.zz-launch-destinations {
+  grid-area: 2 / 1; align-self: center;
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(.35rem,1vw,1.15rem); text-align: center;
+}
+.zz-mini-route {
+  --ship-accent: #17655c;
+  display: grid; justify-items: center; align-content: start; gap: .18rem;
+  min-width: 0; padding: .35rem .18rem .7rem; border-radius: 1rem;
+}
+.zz-mini-route[data-mode="adaptation"] { --ship-accent: #8b4a23; }
+.zz-mini-route[data-mode="film"] { --ship-accent: #61408e; }
+.zz-mini-vessel {
+  position: relative; display: grid; place-items: center; width: 100%; max-width: 11rem;
+  aspect-ratio: 1.12; transition: transform .28s cubic-bezier(.2,.78,.34,1);
+}
+.zz-mini-vessel img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 7px 7px #56406039); }
+.zz-mini-route:hover .zz-mini-vessel, .zz-mini-route:focus-visible .zz-mini-vessel { transform: translateY(-.38rem) rotate(-5deg) scale(1.06); }
+.zz-mini-route strong { font-size: clamp(.86rem,1.85vw,1.25rem); color: var(--ship-accent); }
+.zz-mini-route small { font-size: clamp(.73rem,1.07vw,.9rem); color: #53485d; }
+.zz-launch-library {
+  grid-area: 3 / 1 / span 1 / span 2; justify-self: center;
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+  color: #583f84; margin-block-start: .4rem; font-weight: 750;
+}
 .zz-launch-library:hover { text-decoration: underline; }
-.zz-space-warp { position: absolute; z-index: 4; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 48% 52%,#fffdf8, #bddeff 7%,#6564d0b8 30%,#151d49da); animation: zz-warp .64s ease-in both; }
-.zz-space-warp::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 11deg at 48% 52%,transparent 0deg 10deg,#e7f7ff90 11deg,transparent 12deg 22deg); mask-image: radial-gradient(ellipse,transparent 8%,#000 72%); }
-.zz-launch[data-flight] .zz-pilot-vessel { animation: zz-depart .64s ease-in both; }
-@keyframes zz-soft-land { from { transform: translateY(-65%) scale(.73) rotate(-12deg); opacity: .14; } to { transform: none; opacity: 1; } }
-@keyframes zz-depart { 0% { transform: rotate(-8deg); } 100% { transform: translate(-25%,-70%) scale(.55) rotate(-22deg); opacity: .2; } }
-@keyframes zz-warp { 0%,25% { opacity: 0; transform: scale(.78); } 100% { opacity: 1; transform: scale(1.18); } }
-@media(max-width: 680px) {
-  .zz-launch-shell { grid-template-columns: minmax(0,1fr); justify-items: center; align-content: start; gap: .15rem; text-align: center; }
-  .zz-launch-copy { grid-area: 1/1; padding: 0; }
-  .zz-launch-cockpit { grid-area: 2/1; max-width: 24rem; width: min(91%,23rem); aspect-ratio: 1.55; }
-  .zz-launch-destinations { grid-area: 3/1; width: 100%; padding-top: .72rem; }
-  .zz-launch-library { grid-area: 4/1; }
-  .zz-mini-body svg { width: clamp(15px,4.9vw,24px); }
-  .zz-space-globe-gold { bottom: 37%; }
+.zz-space-warp {
+  position: absolute; z-index: 4; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 48% 49%, #fffdf2, #e1e9ffd6 22%, #d6c7f088 48%, transparent 78%);
+  animation: zz-warp .64s ease-in both;
 }
-@media(prefers-reduced-motion: reduce) {
-  .zz-pilot-landing, .zz-space-warp, .zz-launch[data-flight] .zz-pilot-vessel { animation: none; }
+.zz-space-warp::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-conic-gradient(from 8deg at 48% 49%, transparent 0deg 14deg,#fffcf69c 15deg,transparent 17deg 29deg);
+  mask-image: radial-gradient(ellipse, transparent 12%, #000 72%);
+}
+.zz-launch[data-flight] .zz-pilot-vessel { animation: zz-depart .64s ease-in both; }
+.zz-launch[data-flight="original"] .zz-mini-route[data-mode="original"] .zz-mini-vessel,
+.zz-launch[data-flight="adaptation"] .zz-mini-route[data-mode="adaptation"] .zz-mini-vessel,
+.zz-launch[data-flight="film"] .zz-mini-route[data-mode="film"] .zz-mini-vessel { animation: zz-route-depart .57s ease-in both; }
+@keyframes zz-soft-land {
+  0% { transform: translate(9%,-63%) scale(.78) rotate(-7deg); opacity: 0; }
+  60% { opacity: 1; }
+  82% { transform: translateY(2%) rotate(.8deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes zz-depart { from { transform: none; } to { transform: translate(37%,-57%) scale(.64) rotate(-13deg); opacity: .24; } }
+@keyframes zz-route-depart { 0% { transform: none; } 35% { transform: translate(-4%,6%) rotate(4deg); } 100% { transform: translate(35%,-78%) scale(.7) rotate(-13deg); opacity: .12; } }
+@keyframes zz-warp { 0%,28% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: scale(1.2); } }
+@media (max-width: 680px) {
+  .zz-launch-shell { width: calc(100% - 1.5rem); grid-template-columns: minmax(0,1fr); justify-items: center; align-content: center; gap: .25rem; text-align: center; }
+  .zz-launch-copy { grid-area: 1/1; }
+  .zz-launch-question { justify-content: center; margin-top: .35rem; }
+  .zz-launch-cockpit { grid-area: 2/1; width: min(91%, 24rem); aspect-ratio: 1.43; }
+  .zz-launch-destinations { grid-area: 3/1; width: 100%; }
+  .zz-launch-library { grid-area: 4/1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zz-pilot-landing, .zz-space-warp, .zz-launch[data-flight] .zz-pilot-vessel, .zz-launch[data-flight] .zz-mini-route .zz-mini-vessel { animation: none; }
   .zz-space-warp { display: none; }
-  .zz-mini-vessel { transition: none; }
-  .zz-mini-route:is(:hover,:focus-visible) .zz-mini-vessel { transform: none; }
+  .zz-mini-vessel, .zz-mini-route:is(:hover,:focus-visible) .zz-mini-vessel { transition: none; transform: none; }
 }
