@@ -7,6 +7,7 @@ import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
 import { Celebration, RewardOverlay, RoundBtn, useReward, type RewardResult } from "@/components/jamool/Reward";
 import { cn } from "@/lib/cn";
 import { saveArtwork } from "@/lib/gallery";
+import "./maha-interior.css";
 import { Crayons } from "./Crayons";
 import { MahaIcon } from "./MahaIcons";
 
@@ -86,11 +87,10 @@ export function DrawStudio() {
   };
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha3d/scenes/studio-wide.webp)] bg-cover bg-center">
-      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
-      <div className="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[112rem] items-center gap-4 px-3 py-4 sm:px-6 lg:min-h-[var(--stage)] lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
-        {/* tools */}
-        <div className="flex flex-wrap justify-center gap-3 lg:flex-col">
+    <section className="maha-interior maha-workspace">
+      <h1 className="mb-4 text-center text-3xl font-extrabold sm:text-5xl">{"ارسم مع مها"}</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
+        <div className="maha-workspace-tools flex flex-wrap justify-center gap-2 lg:flex-col">
           <RoundBtn label="مرسم مها" href="/art/studio">
             <Icon name="home" />
           </RoundBtn>
@@ -122,7 +122,7 @@ export function DrawStudio() {
           <RoundBtn label="احفظ في معرضي" onClick={() => keep(png())}>
             <MahaIcon name="save" size={36} />
           </RoundBtn>
-          <button type="button" onClick={() => setMagic({ state: "pick" })} aria-label="عصا مها السحرية" title="عصا مها السحرية" className="grid size-20 place-items-center rounded-full border-[4px] border-[#26213f] bg-[linear-gradient(135deg,#FFD866,#FF9FB8,#8D6BE8)] shadow-[0_5px_0_#26213f] transition-all duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 hover:scale-105 active:translate-y-1 active:shadow-none">
+          <button type="button" onClick={() => setMagic({ state: "pick" })} aria-label="عصا مها السحرية" title="عصا مها السحرية" className="grid size-12 place-items-center sm:size-16 rounded-full border border-[#d8cbe9] bg-[#e9defa] shadow-[0_4px_0_#e6dbf2] transition-all duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 hover:scale-105 active:translate-y-1 active:shadow-none">
             <span className="animate-[wiggle_1.8s_ease-in-out_infinite]">
               <MahaIcon name="magic" size={48} />
             </span>
@@ -130,13 +130,13 @@ export function DrawStudio() {
         </div>
 
         {/* the canvas */}
-        <div className="mx-auto w-full max-w-[min(100%,calc((var(--stage)-8.5rem)*4/3))]">
+        <div className="mx-auto w-full max-w-[48rem]">
           <canvas
             ref={canvas}
             width={W}
             height={H}
             aria-label="لوحة الرسم"
-            className={cn("aspect-[4/3] w-full touch-none rounded-[1.75rem] border-[4px] border-[#26213f] bg-white shadow-[0_10px_0_#26213f,0_30px_60px_-20px_rgb(0_0_0/0.5)]", erase ? "cursor-cell" : "cursor-crosshair")}
+            className={cn("aspect-[4/3] w-full touch-none maha-paper", erase ? "cursor-cell" : "cursor-crosshair")}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               setUndo((u) => [...u.slice(-15), ctx().getImageData(0, 0, W, H)]);
@@ -156,7 +156,7 @@ export function DrawStudio() {
           {/* brush sizes */}
           <div className="mt-4 flex items-center justify-center gap-3" role="radiogroup" aria-label="حجم الفرشاة">
             {sizes.map((s, k) => (
-              <button key={s} type="button" role="radio" aria-checked={k === size} aria-label={["رفيع", "متوسط", "عريض"][k]} onClick={() => setSize(k)} className={cn("grid size-14 place-items-center rounded-full border-[3px] border-[#26213f] transition-all duration-200 ease-[var(--ease-bounce)]", k === size ? "-translate-y-0.5 scale-110 bg-[#FFD866] shadow-[0_4px_0_#26213f]" : "bg-white/85")}>
+              <button key={s} type="button" role="radio" aria-checked={k === size} aria-label={["رفيع", "متوسط", "عريض"][k]} onClick={() => setSize(k)} className={cn("grid size-14 place-items-center rounded-full border border-[#d8cbe9] transition-all duration-200 ease-[var(--ease-bounce)]", k === size ? "-translate-y-0.5 scale-110 bg-[#e9defa] ring-2 ring-[#805caf]" : "bg-white/85")}>
                 <span className="rounded-full border-2 border-[#26213f]" style={{ width: 6 + k * 9, height: 6 + k * 9, background: erase ? "#fff" : color }} />
               </button>
             ))}
@@ -177,7 +177,7 @@ export function DrawStudio() {
       {/* Maha's magic */}
       {magic ? (
         <RewardOverlay>
-          <div className="relative animate-pop overflow-hidden rounded-[2.5rem] border-[5px] border-[#26213f] bg-[linear-gradient(180deg,#FFF3D1,#FFE2A6)] p-6 text-center shadow-[0_10px_0_#26213f]">
+          <div className="relative animate-pop overflow-hidden rounded-[2.5rem] border border-[#d8cbe9] bg-[#f4edf9] p-6 text-center shadow-xl">
             <div className="flex items-end justify-center gap-3">
               <Character id="maha" decorative sizes="200px" className={cn("!h-36 !w-auto", magic.state === "busy" && "animate-[bob_0.8s_ease-in-out_infinite]")} />
               <span className="mb-6 animate-[wiggle_1.2s_ease-in-out_infinite]">
@@ -188,7 +188,7 @@ export function DrawStudio() {
             {magic.state === "pick" ? (
               <div className="mt-4 grid grid-cols-3 gap-3">
                 {styles.map((s) => (
-                  <button key={s.id} type="button" onClick={() => runMagic(s.id)} className="flex flex-col items-center gap-1 rounded-[1.5rem] border-[3px] border-[#26213f] bg-white p-3 shadow-[0_5px_0_#26213f] transition-all duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 active:translate-y-1 active:shadow-none">
+                  <button key={s.id} type="button" onClick={() => runMagic(s.id)} className="flex flex-col items-center gap-1 rounded-[1.5rem] border border-[#d8cbe9] bg-white p-3 shadow-[0_4px_0_#e6dbf2] transition-all duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 active:translate-y-1 active:shadow-none">
                     <span className="text-5xl">{s.pic}</span>
                     <span className="text-lg font-extrabold text-[#2a1d0c]">{s.label}</span>
                   </button>
@@ -199,14 +199,14 @@ export function DrawStudio() {
             {magic.state === "busy" ? (
               <div className="mt-6 flex justify-center gap-2" aria-label="مها ترسم…">
                 {[0, 1, 2].map((k) => (
-                  <span key={k} className="size-5 rounded-full border-[3px] border-[#26213f] bg-[#FFC43D]" style={{ animation: `bob 0.9s ease-in-out ${k * 0.15}s infinite` }} />
+                  <span key={k} className="size-5 rounded-full border border-[#d8cbe9] bg-[#FFC43D]" style={{ animation: `bob 0.9s ease-in-out ${k * 0.15}s infinite` }} />
                 ))}
               </div>
             ) : null}
 
             {magic.state === "done" && magic.image ? (
               <div className="mt-4">
-                <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-[1.25rem] border-[4px] border-[#26213f] bg-white">
+                <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-[1.25rem] border border-[#d8cbe9] bg-white">
                   <Image src={magic.image} alt="رسمتك بعصا مها السحرية" fill unoptimized className="animate-[fadein_0.8s_ease] object-contain" />
                 </div>
                 <div className="mt-4 flex justify-center gap-4">
@@ -251,6 +251,6 @@ export function DrawStudio() {
           />
         </RewardOverlay>
       ) : null}
-    </div>
+    </section>
   );
 }

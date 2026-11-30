@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Character } from "@/components/brand/Character";
 import { WorldControlIcon as Icon } from "@/components/ui/WorldControlIcon";
-import { RoundBtn } from "@/components/jamool/Reward";
 import { drawings, type Drawing } from "@/data/coloring";
 import { cn } from "@/lib/cn";
 import { useGallery } from "@/lib/gallery";
 import { useProgress } from "@/lib/progress";
+import { MahaInteriorHeader } from "./MahaInterior";
 import { LineArt } from "./LineArt";
 import { MahaIcon } from "./MahaIcons";
 
@@ -19,7 +18,7 @@ function preview(d: Drawing) {
 }
 
 /**
- * Pick a picture to colour: big white cards with a thick outline, each
+ * Pick a picture to colour: paper cards, each
  * showing the drawing half-coloured to invite the child in; pages the child
  * finished show their own colours and a star.
  */
@@ -30,35 +29,26 @@ export function ColorGallery() {
   const list = drawings.filter((d) => only === "all" || d.value);
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha3d/scenes/studio-wide.webp)] bg-cover bg-center pb-16">
-      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
-      <div className="relative mx-auto max-w-[96rem] px-4 pt-5 sm:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <RoundBtn label="مرسم مها" href="/art/studio">
-            <Icon name="home" />
-          </RoundBtn>
-          <div className="flex gap-3" role="radiogroup" aria-label="أي الرسومات">
-            {[
-              { id: "all" as const, icon: "crayon" as const, label: "كل الرسومات" },
-              { id: "values" as const, icon: "garden" as const, label: "رسومات القيم" },
-            ].map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={only === f.id} aria-label={f.label} title={f.label} onClick={() => setOnly(f.id)} className={cn("grid size-16 place-items-center rounded-full border-[3px] border-[#26213f] transition-all duration-200 ease-[var(--ease-bounce)]", only === f.id ? "-translate-y-0.5 scale-110 bg-[#FFD866] shadow-[0_4px_0_#26213f]" : "bg-white/85")}>
-                <MahaIcon name={f.icon} size={40} />
-              </button>
-            ))}
-          </div>
-          <span className="relative hidden h-24 w-20 sm:block">
-            <Character id="maha" decorative sizes="160px" className="absolute bottom-0 !h-32 !w-auto" />
-          </span>
+    <section className="maha-interior">
+      <MahaInteriorHeader title="لوّن مع مها" hint="اختر رسمة وأعطها ألوانك." art="studio" back="/art/studio" />
+      <div className="mt-5">
+        <div className="flex gap-3" role="radiogroup" aria-label="أي الرسومات">
+          {[
+            { id: "all" as const, icon: "crayon" as const, label: "كل الرسومات" },
+            { id: "values" as const, icon: "garden" as const, label: "رسومات القيم" },
+          ].map((f) => (
+            <button key={f.id} type="button" role="radio" aria-checked={only === f.id} aria-label={f.label} title={f.label} onClick={() => setOnly(f.id)} className={cn("grid size-14 place-items-center rounded-2xl border border-[#ded5eb] transition-all duration-200 ease-[var(--ease-bounce)]", only === f.id ? "bg-[#e9defa] ring-2 ring-[#805caf]" : "bg-white/85")}>
+              <MahaIcon name={f.icon} size={40} />
+            </button>
+          ))}
         </div>
-
         <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
           {list.map((d, k) => {
             const mine = gallery.find((a) => a.kind === "color" && a.page === d.id);
             const done = p.has(`color:${d.id}`);
             return (
               <li key={d.id} className="animate-rise" style={{ animationDelay: `${k * 50}ms` }}>
-                <Link href={`/art/color/${d.id}`} className="group relative block rounded-[1.75rem] border-[4px] border-[#26213f] bg-white p-4 shadow-[0_7px_0_#26213f] transition-all duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1.5 hover:rotate-[-1deg] active:translate-y-1 active:shadow-[0_2px_0_#26213f]">
+                <Link href={`/art/color/${d.id}`} className="maha-paper group relative block p-3 transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#805caf] sm:p-4">
                   <div className="aspect-square">
                     <LineArt drawing={d} fills={mine?.kind === "color" ? mine.fills : preview(d)} />
                   </div>
@@ -68,7 +58,7 @@ export function ColorGallery() {
                       <Icon name="star" size={46} />
                     </span>
                   ) : null}
-                  <span className="absolute -right-3 -top-3 grid size-12 place-items-center rounded-full border-[3px] border-[#26213f] bg-[#FFD866] opacity-0 shadow-[0_3px_0_#26213f] transition-opacity group-hover:opacity-100">
+                  <span className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-[#e9defa] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     <MahaIcon name="crayon" size={30} />
                   </span>
                 </Link>
@@ -77,6 +67,6 @@ export function ColorGallery() {
           })}
         </ul>
       </div>
-    </div>
+    </section>
   );
 }

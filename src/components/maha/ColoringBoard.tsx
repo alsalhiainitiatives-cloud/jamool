@@ -6,6 +6,7 @@ import { Celebration, RewardOverlay, RoundBtn, useReward, type RewardResult } fr
 import type { Drawing } from "@/data/coloring";
 import { cn } from "@/lib/cn";
 import { saveArtwork, useGallery } from "@/lib/gallery";
+import "./maha-interior.css";
 import { Crayons } from "./Crayons";
 import { LineArt } from "./LineArt";
 import { MahaIcon } from "./MahaIcons";
@@ -78,26 +79,25 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
   );
 
   return (
-    <div className="relative min-h-[var(--stage)] overflow-hidden bg-[#EFE0C2] bg-[url(/assets/maha3d/scenes/studio-wide.webp)] bg-cover bg-center">
-      <span aria-hidden className="absolute inset-0 bg-[#F6EBD5]/80 backdrop-blur-md" />
-      <div className="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[110rem] items-center gap-4 px-3 py-4 sm:px-6 lg:min-h-[var(--stage)] lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
-        {/* tools */}
-        <div className="flex justify-center gap-3 lg:flex-col">{tools}</div>
+    <section className="maha-interior maha-workspace">
+      <h1 className="mb-4 text-center text-3xl font-extrabold sm:text-5xl">{drawing.name}</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 lg:grid-cols-[5rem_minmax(0,1fr)_11rem] lg:gap-8">
+        <div className="maha-workspace-tools flex flex-wrap justify-center gap-2 lg:flex-col">{tools}</div>
 
         {/* the sheet */}
-        <div className="relative mx-auto w-full max-w-[min(100%,calc(var(--stage)-3rem))]">
-          <div className="relative aspect-square rounded-[1.75rem] border-[4px] border-[#26213f] bg-white bg-[linear-gradient(rgb(38_33_63/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(38_33_63/0.06)_1px,transparent_1px)] [background-size:24px_24px] shadow-[0_10px_0_#26213f,0_30px_60px_-20px_rgb(0_0_0/0.5)]">
+        <div className="relative mx-auto w-full max-w-[37rem]">
+          <div className="relative aspect-square maha-paper bg-[linear-gradient(rgb(38_33_63/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(38_33_63/0.06)_1px,transparent_1px)] [background-size:24px_24px]">
             {/* spiral rings */}
             <div aria-hidden className="absolute inset-x-6 -top-4 flex justify-between">
               {Array.from({ length: 14 }, (_, k) => (
-                <span key={k} className="h-7 w-3.5 rounded-full border-[3px] border-[#26213f] bg-[#5FE0F0]" />
+                <span key={k} className="h-7 w-2.5 rounded-full border border-[#c6b5e0] bg-[#ebdffa]" />
               ))}
             </div>
             <div className="absolute inset-[6%]">
               <LineArt drawing={drawing} fills={fills} onRegion={paint} popped={popped} />
             </div>
             {/* how much is coloured */}
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-[3px] border-[#26213f] bg-white px-3 py-1">
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#d8cbe9] bg-white px-3 py-1">
               <span className="relative h-3 w-28 overflow-hidden rounded-full bg-[#E3E0EC]">
                 <span className="absolute inset-y-0 right-0 rounded-full transition-[width] duration-500" style={{ width: `${(filled / total) * 100}%`, background: color }} />
               </span>
@@ -132,6 +132,6 @@ export function ColoringBoard({ drawing, backHref = "/art/color" }: { drawing: D
           />
         </RewardOverlay>
       ) : null}
-    </div>
+    </section>
   );
 }

@@ -88,13 +88,13 @@ type Turn = { dir: 1 | -1; p: number };
  * the book opens where they stopped. Every word can be tapped for its
  * meaning, the story can read itself aloud, and a game waits at the end.
  */
-type StoryBookProps = { story: Story; game?: { title: string; rounds: GameRound[] }; homeHref?: string; worldIcons?: boolean };
+type StoryBookProps = { story: Story; game?: { title: string; rounds: GameRound[] }; homeHref?: string; worldIcons?: boolean; readingSurface?: "garden" };
 
 export function StoryBook({ worldIcons = false, ...props }: StoryBookProps) {
   return <WorldBookIcons.Provider value={worldIcons}><Book {...props} /></WorldBookIcons.Provider>;
 }
 
-function Book({ story, game: gameData = storyGames[story.slug], homeHref = "/stories" }: StoryBookProps) {
+function Book({ story, game: gameData = storyGames[story.slug], homeHref = "/stories", readingSurface }: StoryBookProps) {
   const world = worldByHero[story.hero];
   const wide = useWide();
   const voice = useArabicVoice();
@@ -355,7 +355,7 @@ function Book({ story, game: gameData = storyGames[story.slug], homeHref = "/sto
 
   /* render ----------------------------------------------------------- */
   return (
-    <div ref={shell} className="relative flex min-h-[var(--stage)] flex-col overflow-hidden" style={{ background: `radial-gradient(70% 60% at 50% 40%, ${world.color} 0%, ${world.page} 60%, color-mix(in oklab, ${world.page} 70%, #120a02) 100%)` }}>
+    <div ref={shell} className="relative flex min-h-[var(--stage)] flex-col overflow-hidden" style={{ background: readingSurface === "garden" ? "radial-gradient(ellipse at 50% 44%, #e5f3e9, #fbf7ef 72%)" : `radial-gradient(70% 60% at 50% 40%, ${world.color} 0%, ${world.page} 60%, color-mix(in oklab, ${world.page} 70%, #120a02) 100%)` }}>
       {/* toolbar: icons only */}
       <div className="safe-x relative z-30 flex items-center justify-between gap-3 px-4 pt-4 sm:px-8">
         <RoundBtn label="رجوع" href={homeHref}>

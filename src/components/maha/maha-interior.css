@@ -1,0 +1,99 @@
+.maha-interior {
+  color: #211d3e;
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+.maha-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: center;
+  gap: .5rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  border-radius: clamp(1.25rem, 3vw, 2.5rem);
+  background: #f0eafa;
+}
+.maha-intro--garden { background: #e7f3e9; }
+.maha-intro--plain { display: block; background: transparent; padding: 0; }
+.maha-intro h1 {
+  margin-block-start: .75rem;
+  font-size: clamp(1.85rem, 5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.maha-intro p { margin-block-start: .75rem; color: #504862; font-size: clamp(1rem, 2vw, 1.35rem); }
+.maha-intro-art { width: 100%; height: clamp(8rem, 24vw, 17rem); object-fit: contain; }
+.maha-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.35rem);
+  margin-block-start: clamp(1.25rem, 3vw, 2.5rem);
+}
+.maha-tile {
+  display: grid;
+  gap: .35rem;
+  justify-items: center;
+  text-align: center;
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  padding: clamp(.8rem, 2.6vw, 1.75rem);
+  background: var(--maha-tint, #f2edfa);
+  border: 1px solid #26173d14;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.maha-tile:hover { transform: translateY(-4px); box-shadow: 0 12px 25px -20px #342353; }
+.maha-tile:focus-visible, .maha-value-stage button:focus-visible { outline: 3px solid #7453b4; outline-offset: 3px; }
+.maha-tile img { width: 100%; height: clamp(5rem, 15vw, 9rem); object-fit: contain; }
+.maha-tile strong { font-size: clamp(1.13rem, 2.5vw, 1.7rem); }
+.maha-tile small { color: #4f4860; }
+.maha-workspace { padding-block: clamp(1rem, 3vw, 2.5rem); }
+.maha-paper {
+  background-color: white;
+  border: 1px solid #ded5eb;
+  border-radius: clamp(.9rem, 2vw, 1.5rem);
+  box-shadow: 0 6px 0 #ede6f5, 0 18px 40px -28px #554270;
+}
+.maha-value-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(16rem, 44vw, 33rem);
+  container-type: size;
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at 50% 62%, #fffefa 5%, #ffffff00 67%), var(--maha-tint, #e7f3e9);
+}
+@media (max-width: 639px) {
+  .maha-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .maha-value-stage { border-radius: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maha-tile { transition: none; }
+  .maha-tile:hover { transform: none; }
+}
+.maha-interior .maha-action {
+  background: #e9defa;
+  color: #382563;
+  box-shadow: 0 4px 0 #c9b5e6;
+}
+.maha-garden-plots img { transform: scale(1.2); }
+.maha-growth { appearance: none; background: #dce8de; color: #376c55; }
+.maha-growth::-webkit-progress-bar { background: #dce8de; }
+.maha-growth::-webkit-progress-value { background: #376c55; border-radius: 999px; }
+.maha-growth::-moz-progress-bar { background: #376c55; border-radius: 999px; }
+.maha-workspace-tools :is(a, button) {
+  border: 1px solid #d8cbe9;
+  box-shadow: 0 3px 0 #e6dbf2;
+  border-radius: 1rem;
+}
+.maha-workspace-tools :is(a, button):focus-visible {
+  outline: 3px solid #7453b4;
+  outline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .maha-studio-tools > :last-child {
+    grid-column: 1 / -1;
+    grid-template-columns: 5rem 1fr;
+    align-items: center;
+    text-align: start;
+    justify-items: start;
+  }
+  .maha-workspace-tools :is(a, button) { width: 3rem; height: 3rem; }
+}

@@ -12,7 +12,7 @@ import { PrimaryAction, SoftRound } from "./Scene";
 export function ActivitySheet({ title, onClose, children, color }: { title: string; onClose: () => void; children: ReactNode; color: string }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#20302C]/45 p-3 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="relative w-[min(46rem,100%)] animate-[soft-in_0.45s_var(--ease-soft)_both] rounded-[2rem] bg-[#FFF8EA] p-5 shadow-[0_30px_60px_-20px_rgb(32_48_44/0.6)] sm:p-8">
+      <div className="relative w-[min(46rem,100%)] animate-[soft-in_0.45s_var(--ease-soft)_both] rounded-[2rem] border border-[#e1d6ee] bg-[#fbf8fd] p-5 shadow-[0_30px_60px_-20px_rgb(32_48_44/0.6)] sm:p-8">
         <span aria-hidden className="absolute inset-x-8 top-0 h-1.5 rounded-b-full" style={{ background: color }} />
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-2xl font-extrabold text-[#20302C] sm:text-3xl">{title}</h2>
@@ -63,8 +63,8 @@ export function SequenceActivity({ v, onDone, onClose }: { v: GardenValue; onDon
             <li key={slot} className={cn("flex aspect-[4/5] flex-col items-center justify-center rounded-[1.2rem] border-2 border-dashed p-2 text-center transition-colors", k !== undefined ? "border-transparent" : "border-[#20302C]/15")} style={k !== undefined ? { background: v.light } : undefined}>
               {k !== undefined ? (
                 <span className="flex animate-[soft-in_0.35s_both] flex-col items-center gap-1">
-                  <Image src={seq.steps[k].pic} alt="" width={360} height={360} sizes="120px" className="h-16 w-auto object-contain sm:h-20" />
-                  <span className="text-sm font-extrabold text-[#20302C] sm:text-base">{seq.steps[k].label}</span>
+                  <Image src={seq.steps[k].pic} alt="" width={360} height={360} sizes="120px" className="h-12 w-full object-contain sm:h-20" />
+                  <span className="text-xs font-extrabold text-[#20302C] sm:text-base">{seq.steps[k].label}</span>
                 </span>
               ) : (
                 <span className="text-2xl font-extrabold text-[#20302C]/25">{(slot + 1).toLocaleString("ar-EG")}</span>

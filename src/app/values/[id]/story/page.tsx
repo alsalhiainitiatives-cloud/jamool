@@ -16,5 +16,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ValueStoryPage({ params }: Props) {
   const v = valueById((await params).id);
   if (!v) notFound();
-  return <StoryBook worldIcons story={v.story} game={v.game} homeHref={`/values/${v.id}`} />;
+  return <StoryBook worldIcons readingSurface="garden" story={v.story} game={v.game} homeHref={`/values/${v.id}`} />;
 }
