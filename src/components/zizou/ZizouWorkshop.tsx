@@ -419,7 +419,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
         </header>
         {status === "ready" && story ? (
           <>
-            <StoryResult key={resultVersion} story={story} media={media} mode={options.mode} layout={layout} demo={demo} onRetry={(index) => {
+            <StoryResult key={resultVersion} story={story} media={media} mode={options.mode} layout={layout} demo={demo} heroName={options.hero} onRetry={(index) => {
               if (!active.current) return;
               setProblem("");
               void generateScene(active.current, index, !media[index].image, !media[index].audio);

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { Logo } from "@/components/brand/Logo";
 import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { filmFormat, renderFilm } from "@/lib/zizou/film";
 import { BookActions } from "./BookActions";
@@ -9,13 +10,14 @@ import "./StoryReader.css";
 import type { PageLayout } from "./LookPicker";
 import type { SceneMedia, ZizouMode, ZizouStory } from "@/lib/zizou/types";
 
-export function StoryResult({ story, media, mode, layout, demo, readOnly = false, onRetry }: {
+export function StoryResult({ story, media, mode, layout, demo, readOnly = false, heroName, onRetry }: {
   story: ZizouStory;
   media: SceneMedia[];
   mode: ZizouMode;
   layout: PageLayout;
   demo: boolean;
   readOnly?: boolean;
+  heroName?: string;
   onRetry?: (index: number) => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -37,6 +39,12 @@ export function StoryResult({ story, media, mode, layout, demo, readOnly = false
   const [scale, setScale] = useState(1);
   const [focusMode, setFocusMode] = useState(false);
   const [outgoing, setOutgoing] = useState<number>();
+  const hero = nameWords(heroName ?? "");
+  const titleWords = nameWords(story.title);
+  const nameOnCover = hero.length > 0 && titleWords.some((_, index) =>
+    hero.every((word, offset) => titleWords[index + offset] === word)
+  );
+  const coverTitle = nameOnCover ? "حكاية من عالم زيزو" : story.title;
   const scene = story.scenes[index];
   const sceneMedia = media[index];
   const ready = media.filter(({ image, audio }) => image && audio).length;
@@ -170,7 +178,7 @@ export function StoryResult({ story, media, mode, layout, demo, readOnly = false
       {speechError && <p className="zz-action-note" role="status">تعذّر تشغيل الراوي على هذا الجهاز.</p>}
       {opened ? (
         <div className="zz-reader">
-          <h2 className="sr-only">{story.title}</h2>
+          <h2 className="sr-only">{coverTitle}</h2>
           <div ref={book} className="zz-book" data-turn={direction} tabIndex={0} aria-label="صفحتا المشهد"
             onPointerDown={(event) => { if (event.pointerType === "touch") pointer.current = { x: event.clientX, y: event.clientY }; }}
             onPointerCancel={() => { pointer.current = null; }}
@@ -201,6 +209,7 @@ export function StoryResult({ story, media, mode, layout, demo, readOnly = false
               </div>
             )}
           </div>
+          {story.attribution && <p className="zz-reader-credit">عن «{story.attribution.title}» بقلم {story.attribution.author}</p>}
           {sceneMedia?.audio && <audio key={index} ref={audio} src={sceneMedia.audio} preload="none" onPlay={() => setSpeaking(true)} onPause={() => setSpeaking(false)} onEnded={() => setSpeaking(false)} onError={() => setSpeechError(true)} />}
           <nav className="zz-page-nav" aria-label="مشاهد القصة">
             <Tool icon="back" label="السابق" onClick={() => turn(index - 1)} disabled={index === 0} />
@@ -216,11 +225,9 @@ export function StoryResult({ story, media, mode, layout, demo, readOnly = false
         <button ref={cover} className="zz-cover-art" type="button" aria-label="افتح الكتاب" aria-describedby="zz-cover-title" onClick={() => setOpened(true)}>
           {media[0]?.image && <Image unoptimized src={media[0].image} alt="" fill sizes="(max-width: 620px) 82vw, 30rem" />}
           <span className="zz-cover-title">
-            <span>{demo ? "معاينة · عالم زيزو" : "حكايات جمّول · عالم زيزو"}</span>
-            <strong id="zz-cover-title">{story.title}</strong>
-            {story.attribution && <small>عن «{story.attribution.title}» بقلم {story.attribution.author}</small>}
+            <strong id="zz-cover-title">{coverTitle}</strong>
           </span>
-          <span className="zz-cover-open"><ZizouIcon name="story" size={25} /></span>
+          <span className="zz-cover-logo"><Logo height={62} /></span>
         </button>
       )}
       {mode === "film" && !demo && (
@@ -241,4 +248,10 @@ function Tool({ icon, label, onClick, disabled }: {
   icon: Parameters<typeof ZizouIcon>[0]["name"]; label: string; onClick: () => void; disabled?: boolean;
 }) {
   return <button className="zz-book-action" type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}><ZizouIcon name={icon} size={22} /></button>;
+}
+
+
+function nameWords(value: string) {
+  return value.normalize("NFKD").replace(/[\p{M}ـ]/gu, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
+    .toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
