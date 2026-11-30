@@ -125,3 +125,5 @@
 .zz-journey .zz-form-footer { margin-top: .65rem; }
 .zz-journey .zz-btn-primary { min-height: 48px; border-radius: .92rem; padding-inline: 1.2rem; background: #67409a; box-shadow: 0 4px 0 #452971; }
 .zz-journey .zz-btn-primary:hover:not(:disabled) { background: #7550ab; }
+
+.zz-page:has(.zz-launch) > .zz-bottom { display: none; }

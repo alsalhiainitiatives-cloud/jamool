@@ -130,7 +130,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     }
   }, []);
 
-  const reset = useCallback((mode: ZizouMode) => {
+  const reset = useCallback((mode: ZizouMode, keepGuide = false) => {
     active.current?.controller.abort();
     active.current = null;
     pending.current.clear();
@@ -141,7 +141,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     setProblem("");
     setStep(0);
     setFurthest(0);
-    pauseGuide();
+    if (!keepGuide) pauseGuide();
     setPhotos({});
     pendingPhotos.current.clear();
     setPhotoLoads([]);
@@ -162,6 +162,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
       setJourney(Boolean(route));
       if (!route) {
         reset("original");
+        playGuide("launch");
         return;
       }
       reset(route.mode);
@@ -174,10 +175,10 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
     return () => window.removeEventListener("hashchange", applyHash);
   }, [loadCatalog, moveFocus, playGuide, reset]);
 
-  function chooseMode(mode: ZizouMode, anchor: string) {
-    reset(mode);
+  function chooseMode(mode: ZizouMode, anchor: string, fromLaunch = false) {
+    reset(mode, fromLaunch);
     setJourney(true);
-    playGuide(stationFor(0, mode).audio);
+    if (!fromLaunch) playGuide(stationFor(0, mode).audio);
     if (window.location.hash !== `#${anchor}`) {
       window.history.pushState(null, "", `#${anchor}`);
     }
@@ -188,6 +189,7 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   function leaveJourney() {
     reset("original");
     setJourney(false);
+    playGuide("launch");
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     requestAnimationFrame(() => {
       lobby.current?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -371,7 +373,9 @@ export function ZizouWorkshop({ enabled }: { enabled: boolean }) {
   }
 
   if (!journey) {
-    return <LaunchPad heading={lobby} onGreet={() => playGuide("launch")} onChoose={chooseMode} />;
+    return <LaunchPad heading={lobby} onGreet={() => playGuide("launch")}
+      onDepart={(mode, anchor) => playGuide(`route-${anchor}`, stationFor(0, mode).audio)}
+      onArrive={(mode, anchor) => chooseMode(mode, anchor, true)} />;
   }
 
   return (

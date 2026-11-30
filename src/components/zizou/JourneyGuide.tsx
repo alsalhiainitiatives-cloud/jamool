@@ -86,16 +86,26 @@ export function useGuideAudio() {
     audio.current?.pause();
   }, []);
 
-  const play = useCallback((clip: string) => {
+  const play = useCallback((clip: string, next?: string) => {
     const player = audio.current;
     if (!player || muted.current || !interfaceSoundEnabled()) return;
     const request = ++revision.current;
-    player.pause();
-    player.src = `/api/zizou/guide/${clip}`;
-    void player.play().then(
-      () => { if (request === revision.current) setSilent(false); },
-      () => { if (request === revision.current) setSilent(true); },
-    );
+
+    function start(source: string, follow?: string) {
+      if (!player || request !== revision.current || !interfaceSoundEnabled()) return;
+      player.pause();
+      player.onended = follow ? () => start(follow) : null;
+      player.src = `/assets/zizou-journey/${source}.mp3`;
+      void player.play().then(
+        () => { if (request === revision.current) setSilent(false); },
+        () => {
+          if (request !== revision.current) return;
+          if (follow) start(follow);
+          else setSilent(true);
+        },
+      );
+    }
+    start(clip, next);
   }, []);
 
   useEffect(() => { if (!soundEnabled) pause(); }, [soundEnabled, pause]);
