@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ZizouIcon } from "@/components/zizou/ZizouIcon";
 import { arabicError, useSession } from "@/lib/creative/api";
 import { storyServiceUnavailable, submitStoryBook, type RequestKind, type StoryTicket } from "@/lib/zizou/books";
@@ -11,12 +11,13 @@ import type { PageLayout } from "./LookPicker";
 const actionText = { publish: "اطلب النشر", print: "اطلب الطباعة" };
 const statusText = { pending: "قيد المراجعة", approved: "مقبول", rejected: "لم يُقبل" };
 
-export function BookActions({ story, media, layout, demo, readOnly }: {
-  story: ZizouStory; media: SceneMedia[]; layout: PageLayout; demo: boolean; readOnly?: boolean;
+export function BookActions({ story, media, layout, demo, readOnly, children }: {
+  story: ZizouStory; media: SceneMedia[]; layout: PageLayout; demo: boolean; readOnly?: boolean; children?: ReactNode;
 }) {
   const ready = story.scenes.every((_, index) => Boolean(media[index]?.image));
   return (
     <section className="zz-book-actions" aria-label="خيارات الكتاب">
+      {children}
       <DownloadBook story={story} media={media} layout={layout} ready={ready} />
       {!readOnly && <RequestBook story={story} media={media} layout={layout} ready={ready && !demo} demo={demo} />}
       {!ready && <p className="zz-action-note">تتاح خيارات الكتاب بعد اكتمال الرسوم.</p>}
@@ -51,8 +52,8 @@ function DownloadBook({ story, media, layout, ready }: {
 
   return (
     <>
-      <button className="zz-book-action zz-action-pdf" type="button" disabled={!ready || busy} onClick={download}>
-        <ZizouIcon name="download" size={23} /> {busy ? "نجهّز الكتاب…" : "تحميل PDF"}
+      <button className="zz-book-action zz-action-pdf" type="button" disabled={!ready || busy} aria-label="تحميل PDF" title={busy ? "نجهّز الكتاب…" : "تحميل PDF"} onClick={download}>
+        <ZizouIcon name="download" size={23} /> {busy && <span className="sr-only" role="status">نجهّز الكتاب…</span>}
       </button>
       {error && <p className="zz-problem zz-action-note" role="alert">تعذّر تجهيز الملف. جرّب التنزيل مرة أخرى.</p>}
     </>
@@ -95,13 +96,13 @@ function RequestBook({ story, media, layout, ready, demo }: {
   return (
     <>
       {(["print", "publish"] as const).map((item) => (
-        <button key={item} className={`zz-book-action zz-action-${item}`} type="button" disabled={!ready || sending || Boolean(tickets[item])} aria-expanded={kind === item} onClick={() => {
+        <button key={item} className={`zz-book-action zz-action-${item}`} type="button" disabled={!ready || sending || Boolean(tickets[item])} aria-label={actionText[item]} title={tickets[item] ? statusText[tickets[item].state] : actionText[item]} aria-expanded={kind === item} onClick={() => {
           setKind(item);
           setConsent(false);
           setMessage("");
         }}>
           <ZizouIcon name={item === "print" ? "print" : "upload"} size={23} />
-          {tickets[item] ? `${actionText[item]} · ${statusText[tickets[item].state]}` : actionText[item]}
+          {tickets[item] && <span className="sr-only">{statusText[tickets[item].state]}</span>}
         </button>
       ))}
       {demo && <p className="zz-action-note">طلبات الطباعة والنشر متاحة للحكايات المنشأة في عالم زيزو.</p>}
