@@ -53,7 +53,7 @@
 .zz-cloud-star { position: absolute; pointer-events: none; }
 .zz-cloud-star-near { color: #bd822c; top: 15%; right: 13%; }
 .zz-cloud-star-far { color: #8d74bc; bottom: 16%; left: 11%; }
-.zz-pilot-landing { position: relative; width: 100%; animation: zz-soft-land .98s cubic-bezier(.22,.71,.27,1.12) both; }
+.zz-pilot-landing { position: relative; width: min(78%, 25rem); animation: zz-soft-land .98s cubic-bezier(.22,.71,.27,1.12) both; }
 .zz-space-cloud { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 13px #6f53932e); animation: zz-cloud-drift 5s ease-in-out 1s infinite; }
 .zz-launch-destinations {
   grid-area: 2 / 1; align-self: center;
@@ -109,7 +109,8 @@
   .zz-launch-shell { width: calc(100% - 1.5rem); grid-template-columns: minmax(0,1fr); justify-items: center; align-content: center; gap: .25rem; text-align: center; }
   .zz-launch-copy { grid-area: 1/1; }
   .zz-launch-question { justify-content: center; margin-top: .35rem; }
-  .zz-launch-cockpit { grid-area: 2/1; width: min(91%, 24rem); aspect-ratio: 1.43; }
+  .zz-launch-cockpit { grid-area: 2/1; width: min(92%, 23rem); aspect-ratio: 1.3; }
+  .zz-pilot-landing { width: min(60%, 14rem); }
   .zz-launch-destinations { grid-area: 3/1; width: 100%; }
   .zz-launch-library { grid-area: 4/1; }
 }
