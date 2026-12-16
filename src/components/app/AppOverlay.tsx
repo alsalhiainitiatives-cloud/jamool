@@ -25,7 +25,7 @@ export function AppOverlay() {
   const path = loc || seen;
   const router = useRouter();
   const inApp = path.startsWith("/app");
-  const own = path === "/app" || path === "/app/library" || path === "/app/me";
+  const own = path === "/app" || path === "/app/library" || path === "/app/me" || path === "/app/account";
   const page = inApp && !own ? path.slice(4).replace(/\/$/, "") || "/" : null;
   const hub = page !== null && HUBS.includes(page);
 

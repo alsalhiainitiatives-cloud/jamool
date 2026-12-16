@@ -362,7 +362,36 @@ function Compass({ on }: { on: boolean }) {
   );
 }
 
-const own = { home: Home, letters: Letters, game: Game, palette: Palette, tree: Tree, quran: Quran, robot: Robot, trophy: Trophy, star: Star, numbers: Numbers, mic: Mic, brush: Brush, easel: Easel, wand: Wand, shield: Shield, puzzle: Puzzle, smile: Smile, gift: Gift, bulb: Bulb, friends: Friends, compass: Compass } as const;
+
+function Search({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#7FD3FF", REST], s: ["#2F7BEA", SHADE], y: ["#FFC43D", REST] }}>
+      <g className="ka-wiggle" style={{ transformOrigin: "34px 34px" }}>
+        <path d="M50 50 L68 68" stroke={INK} strokeWidth="13" strokeLinecap="round" />
+        <path d="M50 50 L68 68" stroke="var(--y)" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="34" cy="34" r="22" fill="var(--s)" transform="translate(3 3)" />
+        <circle cx="34" cy="34" r="22" fill="var(--a)" {...o} />
+        <path d="M23 30 q3 -9 12 -10" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" fill="none" opacity=".9" />
+      </g>
+    </Svg>
+  );
+}
+
+function Bell({ on }: { on: boolean }) {
+  const d = "M40 10 C26 10 20 21 20 33 V44 L12 56 H68 L60 44 V33 C60 21 54 10 40 10Z";
+  return (
+    <Svg on={on} c={{ a: ["#FFC43D", REST], s: ["#B8860B", SHADE], r: ["#F0563A", REST] }}>
+      <g className="ka-wiggle" style={{ transformOrigin: "40px 10px" }}>
+        <path d={d} fill="var(--s)" transform="translate(3 3)" />
+        <path d={d} fill="var(--a)" {...o} />
+        <path d="M32 62 a8 8 0 0 0 16 0" fill="var(--r)" {...o} />
+        <path d="M28 24 q2 -7 9 -9" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" fill="none" opacity=".85" />
+      </g>
+    </Svg>
+  );
+}
+
+const own = { home: Home, letters: Letters, game: Game, palette: Palette, tree: Tree, quran: Quran, robot: Robot, trophy: Trophy, star: Star, numbers: Numbers, mic: Mic, brush: Brush, easel: Easel, wand: Wand, shield: Shield, puzzle: Puzzle, smile: Smile, gift: Gift, bulb: Bulb, friends: Friends, compass: Compass, search: Search, bell: Bell } as const;
 const kid = { heart: "all", book: "story", popcorn: "video", headphones: "audio", photos: "photos" } as const;
 export type KIconId = keyof typeof own | keyof typeof kid;
 

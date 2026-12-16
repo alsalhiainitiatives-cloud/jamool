@@ -7,7 +7,8 @@ import { appHref } from "@/lib/app-href";
 import { useProgress } from "@/lib/progress";
 import { stories } from "@/data/stories";
 import { KI, type KIconId } from "./KIcons";
-import { Avatar, PlayTri, digits } from "./parts";
+import { Avatar, PlayTri } from "./parts";
+import { TopActions } from "./TopActions";
 import { buddyInfo, readRecent, useProfile } from "./state";
 
 const quick: { tab: string; label: string; icon: KIconId }[] = [
@@ -40,10 +41,7 @@ export function HomeView() {
             <b>{profile.name || b.name}</b>
           </span>
         </Link>
-        <Link href="/app/me" className="k-pill k-stars" aria-label={`نجومي: ${p.stars}`}>
-          <KI id="star" size={30} />
-          {digits(p.stars)}
-        </Link>
+        <TopActions />
       </header>
 
       <Link href={href} className="k-big" style={{ ["--k-glow" as string]: b.deep }}>

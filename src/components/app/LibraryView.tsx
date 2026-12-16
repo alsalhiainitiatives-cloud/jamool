@@ -14,6 +14,7 @@ import { surahs, toIndic } from "@/data/surahs";
 import { valueLessons } from "@/data/values";
 import { KI, type KIconId } from "./KIcons";
 import { Chevron } from "./parts";
+import { TopActions } from "./TopActions";
 
 /**
  * "Library": every section of the platform is a tab; each section has its own
@@ -119,6 +120,7 @@ export function LibraryView() {
         <div className="k-stars-bg" aria-hidden />
         <h1>المكتبة</h1>
         <p>اختر قسمًا وابدأ</p>
+        <div className="k-libtop"><TopActions tone="dark" /></div>
       </header>
 
       <div className="k-sectabs" role="tablist" aria-label="أقسام المنصة" ref={strip}>

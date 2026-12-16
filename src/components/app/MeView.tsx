@@ -8,6 +8,7 @@ import { characterImages, type CharacterId } from "@/lib/brand-assets";
 import { resetProgress, useProgress } from "@/lib/progress";
 import { badges } from "@/data/badges";
 import { KI } from "./KIcons";
+import { useSession } from "@/lib/app-auth";
 import { Tick, digits } from "./parts";
 import { buddyInfo, ageChoices, clearProfile, saveProfile, useProfile } from "./state";
 
@@ -17,6 +18,7 @@ export function MeView() {
   const { profile } = useProfile();
   const p = useProgress();
   const [confirm, setConfirm] = useState(false);
+  const session = useSession();
   if (!profile) return null;
   const b = buddyInfo[profile.buddy];
   const img = characterImages[profile.buddy];
@@ -84,6 +86,10 @@ export function MeView() {
       <section className="k-sec">
         <h2 className="k-h">للكبار</h2>
         <div className="k-list">
+          <Link href="/app/account" className="k-row">
+            <span className="ic"><Icon name="friends" size={32} /></span>
+            <span>{session ? "حسابي" : "تسجيل الدخول / حساب جديد"}<small>{session ? session.user.email || session.user.phone || "مسجّل الدخول" : "بالبريد أو Google أو X أو الجوال"}</small></span>
+          </Link>
           <Link href="/app/parents" className="k-row">
             <span className="ic"><Icon name="shield" size={32} /></span>
             <span>ركن أولياء الأمور<small>الخصوصية والمتابعة</small></span>

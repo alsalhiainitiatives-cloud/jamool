@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://bbpbixhfklnxvfevnpol.supabase.co";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_k_Wo9RsDeiHmlIO-PwZ4fg_K5djssEZ";
 export const BUCKET = "jamool-entries";
+export const SUPABASE = { URL, KEY };
 
 let client: SupabaseClient | null = null;
 export function db() {
