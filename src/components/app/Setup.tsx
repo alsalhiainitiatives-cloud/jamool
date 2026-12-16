@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { brand, characterImages, type CharacterId } from "@/lib/brand-assets";
+import { characterImages, type CharacterId } from "@/lib/brand-assets";
 import { ageChoices, buddyInfo, saveProfile, type AgeChoice } from "./state";
 
 const ids: CharacterId[] = ["maha", "thaloob", "jamool", "zizou", "noor"];
@@ -11,8 +11,8 @@ const ids: CharacterId[] = ["maha", "thaloob", "jamool", "zizou", "noor"];
  * Three calm steps, one idea each: hello, who are you, who is your buddy.
  * (The old intro had four crowded slides.)
  */
-export function Onboarding() {
-  const [step, setStep] = useState(0);
+export function Setup() {
+  const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [age, setAge] = useState<AgeChoice>("6-8");
   const [buddy, setBuddy] = useState<CharacterId>("jamool");
@@ -22,26 +22,8 @@ export function Onboarding() {
 
   return (
     <div className="k-onb">
-      {step === 0 ? (
-        <button className="skip" onClick={() => finish(true)}>
-          تخطّي
-        </button>
-      ) : null}
-
       <div className="k-onb-stage">
         <div className="k-stars-bg" aria-hidden />
-        {step === 0 ? (
-          <Image className="k-splash-logo" src={brand.logo.src} alt="جمّول" width={brand.logo.width} height={brand.logo.height} priority />
-        ) : null}
-
-        {step === 0 ? (
-          <div className="k-lineup">
-            {(["maha", "thaloob", "jamool", "zizou", "noor"] as CharacterId[]).map((id) => (
-              <Image key={id} src={characterImages[id].src} alt="" width={characterImages[id].width} height={characterImages[id].height} priority sizes="160px" />
-            ))}
-          </div>
-        ) : null}
-
         {step === 1 ? (
           <div className="k-pickbig" style={{ height: 210 }}>
             <Image src={characterImages[buddy].src} alt="" width={characterImages[buddy].width} height={characterImages[buddy].height} priority />
@@ -57,22 +39,10 @@ export function Onboarding() {
 
       <div className="k-onb-panel">
         <div className="k-steps" aria-hidden>
-          {[0, 1, 2].map((i) => (
+          {[1, 2].map((i) => (
             <i key={i} className={i === step ? "on" : ""} />
           ))}
         </div>
-
-        {step === 0 ? (
-          <>
-            <div>
-              <h1>أهلًا بك في عالم جمّول!</h1>
-              <p>قصص وألعاب وحروف ومغامرات، كلّها في مكان واحد.</p>
-            </div>
-            <button className="k-btn block" onClick={() => setStep(1)}>
-              هيا نبدأ
-            </button>
-          </>
-        ) : null}
 
         {step === 1 ? (
           <>

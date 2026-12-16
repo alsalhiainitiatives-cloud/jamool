@@ -1,19 +1,16 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
 
 /**
- * The website's header and footer. The kids' app (`/app`) is a full-screen
- * experience of its own, so it hides them.
+ * The website's header and footer. Inside the kids' app (html[data-app="1"])
+ * they are hidden by CSS, so the very same platform pages can be shown as
+ * the app's sections without a flash and without a second copy of them.
  */
 export function SiteChrome({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
-  const inApp = usePathname()?.startsWith("/app") ?? false;
   return (
     <>
-      {inApp ? null : header}
+      <div className="site-chrome" style={{ display: "contents" }}>{header}</div>
       <main id="main">{children}</main>
-      {inApp ? null : footer}
+      <div className="site-chrome" style={{ display: "contents" }}>{footer}</div>
     </>
   );
 }

@@ -1,27 +1,55 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import Image from "next/image";
-import { brand } from "@/lib/brand-assets";
-import { Onboarding } from "./Onboarding";
+import { useEffect, useState, type ReactNode } from "react";
+import { Setup } from "./Setup";
+import { Splash } from "./Splash";
+import { Welcome } from "./Welcome";
 import { useProfile } from "./state";
 
-/** Shows the first-run steps until the child has a profile, then the app. */
+const SPLASH = "jamool.app.splash";
+const WELCOMED = "jamool.app.welcomed";
+
+/** Splash → welcome tour (first run) → who are you (first run) → the app. */
 export function AppGate({ children }: { children: ReactNode }) {
   const { ready, profile } = useProfile();
+  const [splash, setSplash] = useState<"show" | "bye" | "off">("show");
+  const [welcomed, setWelcomed] = useState<boolean | null>(null);
+
   useEffect(() => {
     try {
       window.sessionStorage.setItem("jamool.app-mode", "1");
+      document.documentElement.dataset.app = "1";
+      setWelcomed(window.localStorage.getItem(WELCOMED) === "1");
+      if (window.sessionStorage.getItem(SPLASH) === "1") return setSplash("off");
+      window.sessionStorage.setItem(SPLASH, "1");
+    } catch {
+      setWelcomed(true);
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = window.setTimeout(() => setSplash("bye"), reduce ? 900 : 2200);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (splash !== "bye") return;
+    const t = window.setTimeout(() => setSplash("off"), 420);
+    return () => window.clearTimeout(t);
+  }, [splash]);
+
+  const finishTour = () => {
+    try {
+      window.localStorage.setItem(WELCOMED, "1");
     } catch {
       /* ignore */
     }
-  }, []);
-  if (!ready)
-    return (
-      <div className="k-wake">
-        <Image src={brand.logo.src} alt="جمّول" width={brand.logo.width} height={brand.logo.height} priority />
-      </div>
-    );
-  if (!profile) return <Onboarding />;
-  return <>{children}</>;
+    setWelcomed(true);
+  };
+
+  const body = !ready || welcomed === null ? null : profile ? children : welcomed ? <Setup /> : <Welcome onDone={finishTour} />;
+  return (
+    <>
+      {body}
+      {splash !== "off" || !ready ? <Splash leaving={splash === "bye"} onTap={() => setSplash("bye")} /> : null}
+    </>
+  );
 }

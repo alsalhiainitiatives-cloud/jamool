@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AppGate } from "@/components/app/AppGate";
 import "@/components/jamool/kid-tabs.css";
 import "@/components/app/app.css";
+import "@/components/app/welcome.css";
 
 export const metadata: Metadata = {
   title: { default: "تطبيق جمّول", template: "%s | تطبيق جمّول" },

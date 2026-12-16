@@ -8,7 +8,8 @@ import "@/components/animation/puppet.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteChrome } from "@/components/layout/SiteChrome";
-import { AppBackPill } from "@/components/app/AppBackPill";
+import { AppOverlay } from "@/components/app/AppOverlay";
+import "@/components/app/app-shell.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { IconFeedback } from "@/components/ui/IconFeedback";
 
@@ -41,7 +42,14 @@ export const viewport: Viewport = { themeColor: "#FFF4DE" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${hekaya.variable} ${thmanyah.variable}`}>
+    <html lang="ar" dir="rtl" className={`${hekaya.variable} ${thmanyah.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(sessionStorage.getItem('jamool.app-mode')==='1'||location.pathname.indexOf('/app')===0)document.documentElement.dataset.app='1'}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         <a
           href="#main"
@@ -54,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
             {children}
           </SiteChrome>
-          <AppBackPill />
+          <AppOverlay />
         </ToastProvider>
       </body>
     </html>

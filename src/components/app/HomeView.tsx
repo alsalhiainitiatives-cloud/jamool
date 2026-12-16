@@ -9,20 +9,12 @@ import { KI, type KIconId } from "./KIcons";
 import { Avatar, PlayTri, Tick, digits } from "./parts";
 import { buddyInfo, readRecent, useProfile } from "./state";
 
-const cats: { tab: string; label: string; icon: KIconId }[] = [
-  { tab: "all", label: "المقترحة", icon: "heart" },
-  { tab: "story", label: "قصص", icon: "book" },
-  { tab: "video", label: "فيديو", icon: "popcorn" },
-  { tab: "audio", label: "استماع", icon: "headphones" },
-  { tab: "photos", label: "صور", icon: "photos" },
-];
-
-const worlds: { href: string; title: string; sub: string; art: "jamool" | "noor" | "thaloob" | "maha" | "zizou"; icon: KIconId; c1: string; c2: string }[] = [
-  { href: "/app/library", title: "القصص والفيديو", sub: "اقرأ وشاهد واستمع", art: "jamool", icon: "book", c1: "#FFC24D", c2: "#E8861A" },
-  { href: "/app/learn", title: "الحروف والأرقام", sub: "تعلّم باللعب", art: "noor", icon: "letters", c1: "#A58AF5", c2: "#6B45D2" },
-  { href: "/app/play", title: "الألعاب", sub: "تحدّيات ممتعة", art: "thaloob", icon: "game", c1: "#FF8265", c2: "#DC4A2E" },
-  { href: "/art/draw", title: "الرسم والتلوين", sub: "ارسم ما تحب", art: "maha", icon: "palette", c1: "#3FD0BF", c2: "#12968A" },
-  { href: "/ai", title: "زيزو الذكي", sub: "اسأل واكتشف", art: "zizou", icon: "robot", c1: "#62B6FF", c2: "#2B78E0" },
+const worlds: { id: "jamool" | "thaloob" | "zizou" | "noor" | "maha"; title: string; sub: string; icon: KIconId; c1: string; c2: string }[] = [
+  { id: "jamool", title: "عالم جمّول", sub: "قصص وفيديو وحروف", icon: "book", c1: "#FFC24D", c2: "#E8861A" },
+  { id: "thaloob", title: "عالم ثعلوب", sub: "ألعاب ومسابقات", icon: "game", c1: "#FF8265", c2: "#DC4A2E" },
+  { id: "zizou", title: "عالم زيزو", sub: "قصتك بطلها أنت", icon: "robot", c1: "#62B6FF", c2: "#2B78E0" },
+  { id: "noor", title: "عالم نور", sub: "قصار السور والحروف", icon: "quran", c1: "#A58AF5", c2: "#6B45D2" },
+  { id: "maha", title: "عالم مها", sub: "رسم وتلوين وقيم", icon: "palette", c1: "#3FD0BF", c2: "#12968A" },
 ];
 
 /** A dotted trail that winds from stone to stone. */
@@ -56,10 +48,10 @@ export function HomeView() {
   const playedGame = ["treasure:", "mathtug:", "thaaloob-run:"].some((x) => p.countPrefix(x) > 0);
 
   const steps: { href: string; title: string; sub: string; icon: KIconId; c: string; done: boolean }[] = [
-    { href: `/app/story/${nextStory.slug}`, title: "حكاية اليوم", sub: nextStory.title, icon: "book", c: "#8D6BE8", done: doneStories > 0 },
-    { href: "/app/learn", title: "حرف جديد", sub: "تعلّم وانطق", icon: "letters", c: "#F5A63A", done: p.countPrefix("learn:") > 0 },
-    { href: "/app/play", title: "لعبة ممتعة", sub: "تحدَّ نفسك", icon: "game", c: "#2F7BEA", done: playedGame },
-    { href: "/art/draw", title: "وقت الرسم", sub: "ارسم ما تحب", icon: "palette", c: "#F0563A", done: p.countPrefix("art:") + p.countPrefix("color:") > 0 },
+    { href: `/stories/${nextStory.slug}`, title: "حكاية اليوم", sub: nextStory.title, icon: "book", c: "#8D6BE8", done: doneStories > 0 },
+    { href: "/noor/letters", title: "حرف جديد", sub: "تعلّم وانطق", icon: "letters", c: "#F5A63A", done: p.countPrefix("learn:") > 0 },
+    { href: "/games", title: "لعبة ممتعة", sub: "تحدَّ نفسك", icon: "game", c: "#2F7BEA", done: playedGame },
+    { href: "/art", title: "وقت الرسم", sub: "ارسم ما تحب", icon: "palette", c: "#F0563A", done: p.countPrefix("art:") + p.countPrefix("color:") > 0 },
     { href: "/values", title: "حديقة القيم", sub: "قيمة جميلة", icon: "tree", c: "#5DAA3A", done: p.countPrefix("harvest:") + p.countPrefix("storygame:value-") > 0 },
   ];
   const nowIdx = steps.findIndex((s) => !s.done);
@@ -89,7 +81,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <Link href={recent?.href ?? `/app/story/${nextStory.slug}`} className="k-continue">
+      <Link href={recent?.href ?? `/stories/${nextStory.slug}`} className="k-continue">
         <span className="thumb" style={{ ["--f" as string]: thumb.sky, ["--t" as string]: thumb.ground }}>
           {thumb.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -105,15 +97,6 @@ export function HomeView() {
         </span>
         <span className="go"><PlayTri size={24} color="#ffc43d" /></span>
       </Link>
-
-      <div className="k-cats" aria-label="ماذا تحب أن تفعل؟">
-        {cats.map((c) => (
-          <Link key={c.tab} href={`/app/library?tab=${c.tab}`} className="k-cat">
-            <KI id={c.icon} size={58} />
-            {c.label}
-          </Link>
-        ))}
-      </div>
 
       <section className="k-sec" aria-labelledby="path-h">
         <h2 id="path-h" className="k-h">رحلة اليوم</h2>
@@ -136,21 +119,20 @@ export function HomeView() {
       </section>
 
       <section className="k-sec" aria-labelledby="worlds-h">
-        <h2 id="worlds-h" className="k-h">اختر عالمك</h2>
+        <h2 id="worlds-h" className="k-h">عوالم جمّول</h2>
         <div className="k-worlds">
           {worlds.map((w) => (
-            <Link key={w.href} href={w.href} className="k-world" style={{ ["--c1" as string]: w.c1, ["--c2" as string]: w.c2 }}>
+            <Link key={w.id} href={`/app/library?world=${w.id}`} className="k-world" style={{ ["--c1" as string]: w.c1, ["--c2" as string]: w.c2 }}>
               <span className="badge"><KI id={w.icon} size={32} /></span>
-              <Image className="art" src={characterImages[w.art].src} alt="" width={characterImages[w.art].width} height={characterImages[w.art].height} sizes="140px" />
+              <Image className="art" src={characterImages[w.id].src} alt="" width={characterImages[w.id].width} height={characterImages[w.id].height} sizes="140px" />
               <b>{w.title}</b>
               <span className="t">{w.sub}</span>
             </Link>
           ))}
-          <Link href="/noor" className="k-world" style={{ ["--c1" as string]: "#37C9B6", ["--c2" as string]: "#0E8378" }}>
-            <span className="badge"><KI id="quran" size={32} /></span>
-            <Image className="art" src={characterImages.noor.src} alt="" width={characterImages.noor.width} height={characterImages.noor.height} sizes="140px" />
-            <b>قصار السور</b>
-            <span className="t">استمع واحفظ</span>
+          <Link href="/app/library" className="k-world k-all">
+            <span className="badge"><KI id="heart" size={32} /></span>
+            <b>كل الأقسام</b>
+            <span className="t">افتح المكتبة</span>
           </Link>
         </div>
       </section>

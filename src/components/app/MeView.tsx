@@ -88,10 +88,20 @@ export function MeView() {
             <span className="ic"><Icon name="shield" size={32} /></span>
             <span>ركن أولياء الأمور<small>الخصوصية والمتابعة</small></span>
           </Link>
-          <Link href="/" className="k-row">
+          <button
+            className="k-row"
+            onClick={() => {
+              try {
+                window.sessionStorage.removeItem("jamool.app-mode");
+              } catch {
+                /* ignore */
+              }
+              window.location.assign("/");
+            }}
+          >
             <span className="ic"><Icon name="home" size={32} /></span>
-            <span>موقع جمّول<small>كل أقسام المنصة</small></span>
-          </Link>
+            <span>موقع جمّول<small>الخروج من التطبيق إلى الموقع</small></span>
+          </button>
           {!confirm ? (
             <button className="k-row" onClick={() => setConfirm(true)}>
               <span className="ic"><Icon name="erase" size={32} /></span>
