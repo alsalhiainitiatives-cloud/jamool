@@ -1,4 +1,4 @@
-.pv { min-height: 100dvh; display: grid; grid-template-columns: 1fr 360px; background: radial-gradient(1100px 600px at 40% -10%, #3a4c9c 0, transparent 70%), linear-gradient(#222f78, #151d45); color: #fff4de; font-family: var(--font-platform), sans-serif; font-weight: 700; }
+.pv { min-height: 100dvh; display: grid; grid-template-columns: 360px 1fr; background: radial-gradient(1100px 600px at 40% -10%, #3a4c9c 0, transparent 70%), linear-gradient(#222f78, #151d45); color: #fff4de; font-family: var(--font-platform), sans-serif; font-weight: 700; }
 .pv-stage { display: grid; place-items: center; padding: 30px; min-width: 0; }
 .pv-fit { position: relative; transition: width 0.4s, height 0.4s; }
 .pv-dev { position: absolute; top: 0; left: 0; transform-origin: top left; background: #0b0f26; box-shadow: 0 0 0 2px #3a3f63 inset, 0 0 0 1px #000, 0 50px 90px -30px rgb(0 0 0 / 0.8); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -7,7 +7,7 @@
 .pv-dev.land .cam { top: 50%; left: 22px; transform: translateY(-50%); width: 32px; height: 112px; }
 .pv-dev.tablet .cam { width: 10px; height: 10px; border-radius: 50%; top: 8px; }
 .pv-dev.tablet.land .cam { top: 50%; left: 8px; width: 10px; height: 10px; }
-.pv-side { order: 2; padding: 30px 26px; background: rgb(21 29 69 / 0.7); border-inline-start: 1px solid rgb(255 255 255 / 0.1); display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 100dvh; position: sticky; top: 0; }
+.pv-side { padding: 30px 26px; background: rgb(21 29 69 / 0.7); border-inline-end: 1px solid rgb(255 255 255 / 0.1); display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 100dvh; position: sticky; top: 0; }
 .pv-side .logo { width: 150px; height: auto; margin: 0 auto 4px; }
 .pv-side h1 { margin: 0; font-size: 1.9rem; line-height: 1.25; color: #ffc43d; }
 .pv-side p { margin: 0 0 8px; font-size: 0.95rem; line-height: 1.7; color: #cfd3f7; font-weight: 600; }
@@ -18,4 +18,4 @@
 .pv-side button.on { background: #ffc43d; color: #1f2a5c; border-color: #ffc43d; }
 .pv-side button bdi { font-size: 0.95rem; opacity: 0.85; font-weight: 600; }
 .pv-side small { margin-top: 10px; font-size: 0.85rem; line-height: 1.7; color: #8f97d6; font-weight: 600; }
-@media (max-width: 1100px) { .pv { grid-template-columns: 1fr 300px; } }
+@media (max-width: 1100px) { .pv { grid-template-columns: 300px 1fr; } }

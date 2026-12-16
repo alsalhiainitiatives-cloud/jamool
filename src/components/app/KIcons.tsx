@@ -164,7 +164,205 @@ function Star({ on }: { on: boolean }) {
   );
 }
 
-const own = { home: Home, letters: Letters, game: Game, palette: Palette, tree: Tree, quran: Quran, robot: Robot, trophy: Trophy, star: Star } as const;
+
+const tx = { fontFamily: "var(--font-platform), sans-serif", fontWeight: 900, textAnchor: "middle" as const, fill: INK };
+
+function Numbers({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#F0563A", REST], b: ["#FFC43D", REST], c: ["#1E9E96", REST] }}>
+      <g className="ka-tilt">
+        <rect x="6" y="30" width="36" height="36" rx="9" transform="rotate(-10 24 48)" fill="var(--a)" {...o} />
+        <text x="24" y="60" fontSize="28" transform="rotate(-10 24 48)" {...tx}>٣</text>
+        <rect x="36" y="22" width="38" height="38" rx="9" transform="rotate(8 55 41)" fill="var(--b)" {...o} />
+        <text x="55" y="53" fontSize="32" transform="rotate(8 55 41)" {...tx}>٢</text>
+        <rect x="28" y="50" width="30" height="26" rx="8" fill="var(--c)" {...o} />
+        <text x="43" y="71" fontSize="22" {...tx}>١</text>
+      </g>
+      <Spark x={14} y={16} s={0.8} cls="ka-twinkle2" />
+    </Svg>
+  );
+}
+
+function Mic({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#8D6BE8", REST], s: ["#5A3BB8", SHADE], y: ["#FFC43D", REST] }}>
+      <g className="ka-bob">
+        <rect x="28" y="8" width="24" height="40" rx="12" fill="var(--s)" transform="translate(3 3)" />
+        <path d="M18 36 a22 22 0 0 0 44 0" fill="none" {...o} />
+        <path d="M40 58 V68 M28 69 H52" fill="none" {...o} />
+        <rect x="28" y="8" width="24" height="40" rx="12" fill="var(--a)" {...o} />
+        <path d="M28 22 H36 M28 30 H36" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".85" />
+      </g>
+      <path className="ka-wave" d="M66 20 q6 8 0 16" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <path className="ka-wave2" d="M72 14 q10 14 0 28" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <Spark x={12} y={14} s={0.8} />
+    </Svg>
+  );
+}
+
+function Brush({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#F0563A", REST], y: ["#FFC43D", REST], g: ["#B9B4CC", SHADE], b: ["#2F7BEA", REST] }}>
+      <g className="ka-wiggle">
+        <g transform="rotate(38 40 40)">
+          <rect x="34" y="6" width="12" height="36" rx="6" fill="var(--y)" {...o} />
+          <rect x="32.5" y="40" width="15" height="9" rx="2.5" fill="var(--g)" {...o} />
+          <path d="M33 49 H47 C47 62 42 69 40 72 C38 69 33 62 33 49Z" fill="var(--a)" {...o} />
+        </g>
+      </g>
+      <path d="M10 64 c0 -7 9 -9 12 -4 c4 2 4 10 -3 10 c-6 3 -9 -1 -9 -6z" fill="var(--b)" {...o} strokeWidth="3" />
+      <Spark x={64} y={12} s={0.8} />
+    </Svg>
+  );
+}
+
+function Easel({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#FFFFFF", REST], y: ["#FFC43D", REST], g: ["#5DAA3A", REST], b: ["#7FD3FF", REST], w: ["#C98A5A", SHADE] }}>
+      <path d="M40 48 L20 72 M40 48 L60 72 M40 48 V72" fill="none" {...o} stroke="var(--w)" strokeWidth="5" />
+      <path d="M40 48 L20 72 M40 48 L60 72 M40 48 V72" fill="none" {...o} strokeWidth="1" opacity="0" />
+      <rect x="12" y="8" width="56" height="42" rx="6" fill="var(--w)" transform="translate(3 3)" />
+      <rect x="12" y="8" width="56" height="42" rx="6" fill="var(--b)" {...o} />
+      <circle cx="54" cy="20" r="6" fill="var(--y)" {...o} strokeWidth="2.6" />
+      <path d="M13 46 L29 28 L41 40 L49 33 L67 46 V47 a3 3 0 0 1 -3 3 H16 a3 3 0 0 1 -3 -3z" fill="var(--g)" {...o} strokeWidth="2.8" />
+      <Spark x={66} y={8} s={0.8} />
+    </Svg>
+  );
+}
+
+function Wand({ on }: { on: boolean }) {
+  const star = "M0 -15 l4.2 9.4 10.2 1.2 -7.6 6.9 2.1 10.1 -8.9 -5.1 -8.9 5.1 2.1 -10.1 -7.6 -6.9 10.2 -1.2z";
+  return (
+    <Svg on={on} c={{ a: ["#8D6BE8", REST], y: ["#FFC43D", REST], c: ["#18A7C9", REST] }}>
+      <path d="M14 68 L46 36" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
+      <path d="M14 68 L46 36" stroke="var(--a)" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <g className="ka-beat" style={{ transformOrigin: "54px 28px" }}>
+        <path d={star} transform="translate(54 28) scale(1.1)" fill="var(--y)" {...o} strokeWidth="2.8" />
+      </g>
+      <Spark x={22} y={22} s={0.9} cls="ka-twinkle2" />
+      <Spark x={68} y={56} s={0.8} />
+      <circle cx="30" cy="12" r="3" fill="var(--c)" stroke={INK} strokeWidth="2" />
+    </Svg>
+  );
+}
+
+function Shield({ on }: { on: boolean }) {
+  const d = "M40 8 L66 18 V40 C66 56 54 66 40 72 C26 66 14 56 14 40 V18Z";
+  return (
+    <Svg on={on} c={{ a: ["#2F7BEA", REST], s: ["#1A4FA6", SHADE], g: ["#5DAA3A", REST] }}>
+      <g className="ka-beat" style={{ transformOrigin: "40px 40px" }}>
+        <path d={d} fill="var(--s)" transform="translate(3 3)" />
+        <path d={d} fill="var(--a)" {...o} />
+        <path d="M27 41 l9 9 l17 -19" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M27 41 l9 9 l17 -19" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </Svg>
+  );
+}
+
+function Puzzle({ on }: { on: boolean }) {
+  const d = "M16 24 H34 a6 6 0 1 1 12 0 H64 V42 a6 6 0 1 0 0 12 V68 H46 a6 6 0 1 0 -12 0 H16 V54 a6 6 0 1 1 0 -12Z";
+  return (
+    <Svg on={on} c={{ a: ["#8D6BE8", REST], s: ["#5A3BB8", SHADE] }}>
+      <g className="ka-tilt">
+        <path d={d} fill="var(--s)" transform="translate(3 3)" />
+        <path d={d} fill="var(--a)" {...o} />
+        <path d="M24 32 H32" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" opacity=".8" />
+      </g>
+      <Spark x={66} y={12} s={0.8} />
+    </Svg>
+  );
+}
+
+function Smile({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#FFC43D", REST], s: ["#B8860B", SHADE], r: ["#FF9FB8", REST] }}>
+      <g className="ka-wiggle">
+        <circle cx="40" cy="40" r="28" fill="var(--s)" transform="translate(3 3)" />
+        <circle cx="40" cy="40" r="28" fill="var(--a)" {...o} />
+        <circle cx="30" cy="34" r="3.6" fill={INK} />
+        <circle cx="50" cy="34" r="3.6" fill={INK} />
+        <path d="M27 46 q13 14 26 0" fill="none" {...o} />
+        <circle cx="23" cy="45" r="4.4" fill="var(--r)" opacity=".9" />
+        <circle cx="57" cy="45" r="4.4" fill="var(--r)" opacity=".9" />
+      </g>
+      <Spark x={68} y={12} s={0.8} />
+    </Svg>
+  );
+}
+
+function Gift({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#F0563A", REST], r: ["#2F7BEA", REST], y: ["#FFC43D", REST], s: ["#B8301A", SHADE] }}>
+      <g className="ka-bob">
+        <path d="M40 28 C28 8 12 14 22 25 Z" fill="var(--y)" {...o} />
+        <path d="M40 28 C52 8 68 14 58 25 Z" fill="var(--y)" {...o} />
+        <rect x="14" y="36" width="52" height="34" rx="5" fill="var(--s)" transform="translate(3 3)" />
+        <rect x="14" y="36" width="52" height="34" rx="5" fill="var(--a)" {...o} />
+        <rect x="9" y="26" width="62" height="13" rx="4" fill="var(--r)" {...o} />
+        <path d="M40 26 V70" {...o} stroke="var(--y)" strokeWidth="8" />
+        <path d="M40 26 V70" fill="none" stroke={INK} strokeWidth="1.2" opacity="0" />
+      </g>
+      <Spark x={68} y={12} s={0.8} />
+    </Svg>
+  );
+}
+
+function Bulb({ on }: { on: boolean }) {
+  const d = "M40 9 C24 9 16 21 16 32 C16 41 22 45 26 51 V56 H54 V51 C58 45 64 41 64 32 C64 21 56 9 40 9Z";
+  return (
+    <Svg on={on} c={{ a: ["#FFC43D", REST], s: ["#B8860B", SHADE], g: ["#B9B4CC", SHADE] }}>
+      <g className="ka-beat" style={{ transformOrigin: "40px 32px" }}>
+        <path d={d} fill="var(--s)" transform="translate(3 3)" />
+        <path d={d} fill="var(--a)" {...o} />
+        <path d="M33 44 L36 34 L40 40 L44 34 L47 44" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M26 24 q3 -8 10 -10" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" fill="none" opacity=".85" />
+      </g>
+      <rect x="28" y="56" width="24" height="8" rx="3.5" fill="var(--g)" {...o} />
+      <rect x="32" y="64" width="16" height="7" rx="3.5" fill="var(--g)" {...o} />
+      <Spark x={68} y={14} s={0.8} />
+      <Spark x={12} y={20} s={0.7} cls="ka-twinkle2" />
+    </Svg>
+  );
+}
+
+function Friends({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#FFC43D", REST], b: ["#7FD3FF", REST], r: ["#FF9FB8", REST] }}>
+      <g className="ka-wiggle">
+        <circle cx="29" cy="42" r="19" fill="var(--b)" {...o} />
+        <circle cx="52" cy="38" r="19" fill="var(--a)" {...o} />
+        <circle cx="23" cy="38" r="2.8" fill={INK} />
+        <circle cx="35" cy="38" r="2.8" fill={INK} />
+        <path d="M22 48 q7 8 14 0" fill="none" {...o} strokeWidth="3" />
+        <circle cx="46" cy="34" r="2.8" fill={INK} />
+        <circle cx="58" cy="34" r="2.8" fill={INK} />
+        <path d="M45 44 q7 8 14 0" fill="none" {...o} strokeWidth="3" />
+      </g>
+      <Spark x={66} y={10} s={0.8} />
+    </Svg>
+  );
+}
+
+function Compass({ on }: { on: boolean }) {
+  return (
+    <Svg on={on} c={{ a: ["#1E9E96", REST], s: ["#0F6A64", SHADE], r: ["#F0563A", REST], w: ["#FFF6E3", REST] }}>
+      <circle cx="40" cy="40" r="29" fill="var(--s)" transform="translate(3 3)" />
+      <circle cx="40" cy="40" r="29" fill="var(--a)" {...o} />
+      <circle cx="40" cy="40" r="20" fill="var(--w)" {...o} strokeWidth="2.8" />
+      <g className="ka-wiggle" style={{ transformOrigin: "40px 40px" }}>
+        <g transform="rotate(40 40 40)">
+          <path d="M40 22 L46 40 H34Z" fill="var(--r)" {...o} strokeWidth="2.6" />
+          <path d="M40 58 L46 40 H34Z" fill="#fff" {...o} strokeWidth="2.6" />
+        </g>
+      </g>
+      <circle cx="40" cy="40" r="2.6" fill={INK} />
+      <Spark x={68} y={10} s={0.8} />
+    </Svg>
+  );
+}
+
+const own = { home: Home, letters: Letters, game: Game, palette: Palette, tree: Tree, quran: Quran, robot: Robot, trophy: Trophy, star: Star, numbers: Numbers, mic: Mic, brush: Brush, easel: Easel, wand: Wand, shield: Shield, puzzle: Puzzle, smile: Smile, gift: Gift, bulb: Bulb, friends: Friends, compass: Compass } as const;
 const kid = { heart: "all", book: "story", popcorn: "video", headphones: "audio", photos: "photos" } as const;
 export type KIconId = keyof typeof own | keyof typeof kid;
 

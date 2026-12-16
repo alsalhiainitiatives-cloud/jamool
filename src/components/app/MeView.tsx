@@ -84,7 +84,7 @@ export function MeView() {
       <section className="k-sec">
         <h2 className="k-h">للكبار</h2>
         <div className="k-list">
-          <Link href="/app/p/parents" className="k-row">
+          <Link href="/app/parents" className="k-row">
             <span className="ic"><Icon name="shield" size={32} /></span>
             <span>ركن أولياء الأمور<small>الخصوصية والمتابعة</small></span>
           </Link>

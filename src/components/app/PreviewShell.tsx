@@ -15,7 +15,7 @@ const jumps: { label: string; path: string; reset?: "tour" | "splash" }[] = [
   { label: "الرئيسية", path: "/app" },
   { label: "المكتبة", path: "/app/library" },
   { label: "الملف الشخصي", path: "/app/me" },
-  { label: "ولي الأمر", path: "/app/p/parents" },
+  { label: "ولي الأمر", path: "/app/parents" },
 ];
 
 type Mode = "pending" | "app" | "preview";

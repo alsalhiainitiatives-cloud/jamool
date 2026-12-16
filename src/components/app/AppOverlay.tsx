@@ -25,7 +25,8 @@ export function AppOverlay() {
   const path = loc || seen;
   const router = useRouter();
   const inApp = path.startsWith("/app");
-  const page = path.startsWith("/app/p/") ? path.slice(6).replace(/\/$/, "") : null;
+  const own = path === "/app" || path === "/app/library" || path === "/app/me";
+  const page = inApp && !own ? path.slice(4).replace(/\/$/, "") || "/" : null;
   const hub = page !== null && HUBS.includes(page);
 
   useEffect(() => {
@@ -41,9 +42,11 @@ export function AppOverlay() {
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const u = new URL(a.href, window.location.href);
       if (u.origin !== window.location.origin || u.pathname.startsWith("/app") || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+      const to = appHref(u.pathname);
+      if (to === u.pathname) return;
       e.preventDefault();
       e.stopPropagation();
-      router.push(appHref(u.pathname) + u.search + u.hash);
+      router.push(to + u.search + u.hash);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
