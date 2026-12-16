@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useState } from "react";
 import { brand, characterImages, type CharacterId } from "@/lib/brand-assets";
-import { Hills } from "./parts";
 import { ageChoices, buddyInfo, saveProfile, type AgeChoice } from "./state";
 
 const ids: CharacterId[] = ["maha", "thaloob", "jamool", "zizou", "noor"];
@@ -24,14 +23,13 @@ export function Onboarding() {
   return (
     <div className="k-onb">
       {step === 0 ? (
-        <button className="k-btn ghost skip" style={{ minHeight: 46, padding: "0 20px", fontSize: "1.1rem" }} onClick={() => finish(true)}>
+        <button className="skip" onClick={() => finish(true)}>
           تخطّي
         </button>
       ) : null}
 
       <div className="k-onb-stage">
-        <div className="k-cloud c1" aria-hidden />
-        <div className="k-cloud c2" aria-hidden />
+        <div className="k-stars-bg" aria-hidden />
         {step === 0 ? (
           <Image className="k-splash-logo" src={brand.logo.src} alt="جمّول" width={brand.logo.width} height={brand.logo.height} priority />
         ) : null}
@@ -55,7 +53,6 @@ export function Onboarding() {
             <Image src={characterImages[buddy].src} alt={buddyInfo[buddy].name} width={characterImages[buddy].width} height={characterImages[buddy].height} priority />
           </div>
         ) : null}
-        <Hills />
       </div>
 
       <div className="k-onb-panel">

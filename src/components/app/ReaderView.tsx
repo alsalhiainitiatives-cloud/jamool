@@ -7,8 +7,9 @@ import { characterImages } from "@/lib/brand-assets";
 import { completeActivity } from "@/lib/progress";
 import { useArabicSpeech } from "@/lib/speech";
 import type { Story } from "@/data/stories";
-import { Confetti, StarIcon, digits } from "./parts";
-import { buddyInfo, rememberRecent } from "./state";
+import { KI } from "./KIcons";
+import { Confetti, digits } from "./parts";
+import { rememberRecent } from "./state";
 
 export function ReaderView({ story }: { story: Story }) {
   const [i, setI] = useState(0);
@@ -16,7 +17,6 @@ export function ReaderView({ story }: { story: Story }) {
   const speech = useArabicSpeech();
   const last = story.pages.length;
   const atEnd = i === last;
-  const b = buddyInfo[story.hero];
   const hero = characterImages[story.hero];
 
   useEffect(() => {
@@ -38,19 +38,19 @@ export function ReaderView({ story }: { story: Story }) {
   };
 
   return (
-    <div className="k-read" style={{ ["--soft" as string]: b.soft, ["--c" as string]: b.color, ["--cd" as string]: b.deep, ["--sky" as string]: story.cover.sky, ["--ground" as string]: story.cover.ground, ["--orb" as string]: story.cover.orb }}>
+    <div className="k-read" style={{ ["--sky" as string]: story.cover.sky, ["--ground" as string]: story.cover.ground, ["--orb" as string]: story.cover.orb }}>
       <Confetti run={burst} />
       <div className="k-read-top">
-        <Link href="/app/library" className="k-round" aria-label="إغلاق القصة">
-          <Icon name="close" size={30} />
+        <Link href="/app/library" className="k-round glass" aria-label="إغلاق القصة">
+          <Icon name="close" size={28} />
         </Link>
         <div className="k-prog" aria-label={`الصفحة ${digits(Math.min(i + 1, last))} من ${digits(last)}`}>
           {story.pages.map((_, k) => (
             <i key={k} className={k <= i ? "on" : ""} />
           ))}
         </div>
-        <button className="k-round" onClick={() => (speech.speaking ? speech.stop() : atEnd ? speech.speak(story.lesson) : speech.speak(story.pages[i]))} disabled={!speech.available} aria-label={speech.speaking ? "إيقاف القراءة" : "اقرأ لي"} title={speech.available ? "" : "لا يتوفر صوت عربي على هذا الجهاز"}>
-          <Icon name={speech.speaking ? "mute" : "speaker"} size={32} />
+        <button className="k-round glass" onClick={() => (speech.speaking ? speech.stop() : atEnd ? speech.speak(story.lesson) : speech.speak(story.pages[i]))} disabled={!speech.available} aria-label={speech.speaking ? "إيقاف القراءة" : "اقرأ لي"} title={speech.available ? "" : "لا يتوفر صوت عربي على هذا الجهاز"}>
+          <Icon name={speech.speaking ? "mute" : "speaker"} size={30} />
         </button>
       </div>
 
@@ -72,13 +72,13 @@ export function ReaderView({ story }: { story: Story }) {
           <div className="k-end">
             <h1>{story.title}</h1>
             <div className="k-earn" aria-label="حصلت على نجمتين">
-              <StarIcon size={64} />
-              <StarIcon size={64} />
+              <KI id="star" size={72} anim />
+              <KI id="star" size={72} anim />
             </div>
             <div className="lesson">{story.lesson}</div>
             <Link href="/app/library" className="k-btn block">قصة أخرى</Link>
             <button className="k-btn ghost block" onClick={() => setI(0)}>
-              <Icon name="replay" size={34} /> اقرأ من جديد
+              <Icon name="replay" size={30} /> اقرأ من جديد
             </button>
           </div>
         ) : (

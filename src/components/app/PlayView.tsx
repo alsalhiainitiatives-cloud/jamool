@@ -1,23 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { characterImages } from "@/lib/brand-assets";
 import { games, gameHref } from "@/data/games";
 import { PlayTri } from "./parts";
+import { PageHead } from "./PageHead";
+import { KI } from "./KIcons";
 import { rememberRecent } from "./state";
 
 export function PlayView() {
   const ready = games.filter((g) => g.status === "ready");
   const soon = games.filter((g) => g.status !== "ready");
   return (
-    <div className="k-screen" style={{ ["--k-accent" as string]: "#3E8EF7", ["--k-accent-deep" as string]: "#1C5FB0" }}>
-      <header className="k-head">
-        <div className="dots" />
-        <h1>ألعاب</h1>
-        <p>العب وتعلّم مع ثعلوب</p>
-        <Image className="mascot" src={characterImages.thaloob.src} alt="" width={characterImages.thaloob.width} height={characterImages.thaloob.height} sizes="120px" />
-      </header>
+    <div className="k-screen" >
+      <PageHead icon="game" title="ألعاب" sub="العب وتعلّم مع ثعلوب" mascot="thaloob" glow="#2f6fe0" />
 
       <div className="k-games">
         {ready.map((g) => (
@@ -28,10 +23,10 @@ export function PlayView() {
                 <img src={g.cover} alt="" loading="lazy" />
               ) : null}
               {g.isNew ? <span className="tag">جديد</span> : null}
-              <span className="playb"><PlayTri /></span>
+              <b className="ttl">{g.title}</b>
+              <span className="playb"><PlayTri size={26} color="#1f2a5c" /></span>
             </div>
             <div className="meta">
-              <b>{g.title}</b>
               <span>{g.ages}</span>
               <div className="k-skills">
                 {g.skills.slice(0, 3).map((s) => (
@@ -50,8 +45,7 @@ export function PlayView() {
             {soon.map((g) => (
               <div key={g.slug} className="k-row" style={{ opacity: 0.75 }}>
                 <span className="ic">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/assets/icons/games.webp" alt="" width={32} height={32} />
+                  <KI id="game" size={34} on={false} />
                 </span>
                 <span>
                   {g.title}

@@ -3,42 +3,40 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Icon, type IconName } from "@/components/jamool/icons";
+import { useSearchParams } from "next/navigation";
 import { characterImages } from "@/lib/brand-assets";
 import { useProgress } from "@/lib/progress";
 import { library, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
-import { Hills } from "./parts";
+import { KI, type KIconId } from "./KIcons";
+import { PageHead } from "./PageHead";
 
-const tabs: { id: LibraryFilter; label: string }[] = [
-  { id: "all", label: "الكل" },
-  { id: "story", label: "قصص" },
-  { id: "video", label: "فيديو" },
-  { id: "audio", label: "استماع" },
-  { id: "photos", label: "صور" },
+const tabs: { id: LibraryFilter; label: string; icon: KIconId }[] = [
+  { id: "all", label: "المقترحة", icon: "heart" },
+  { id: "story", label: "قصص", icon: "book" },
+  { id: "video", label: "فيديو", icon: "popcorn" },
+  { id: "audio", label: "استماع", icon: "headphones" },
+  { id: "photos", label: "صور", icon: "photos" },
 ];
-const kindIcon: Record<LibraryItem["kind"], IconName> = { story: "book", video: "play", audio: "speaker", photos: "slides" };
+const kindIcon: Record<LibraryItem["kind"], KIconId> = { story: "book", video: "popcorn", audio: "headphones", photos: "photos" };
 
 /** Stories read in the app itself; the rest open in their own full-screen players. */
 const hrefFor = (it: LibraryItem) => (it.kind === "story" ? `/app/story/${it.href.split("/").pop()}` : it.href);
 const doneKey = (it: LibraryItem) => (it.kind === "story" ? `story:${it.href.split("/").pop()}` : it.kind === "video" ? "watch:" : it.kind === "audio" ? `listen:${it.story}` : "photos:");
 
 export function LibraryView() {
-  const [tab, setTab] = useState<LibraryFilter>("all");
+  const q = useSearchParams().get("tab");
+  const [tab, setTab] = useState<LibraryFilter>(tabs.some((t) => t.id === q) ? (q as LibraryFilter) : "all");
   const p = useProgress();
   const items = library.filter((it) => tab === "all" || it.kind === tab);
 
   return (
-    <div className="k-screen" style={{ ["--k-accent" as string]: "#8D6BE8", ["--k-accent-deep" as string]: "#5E3FB8" }}>
-      <header className="k-head">
-        <div className="dots" />
-        <h1>المكتبة</h1>
-        <p>حكايات وفيديوهات تنتظرك</p>
-        <Image className="mascot" src={characterImages.jamool.src} alt="" width={characterImages.jamool.width} height={characterImages.jamool.height} sizes="120px" />
-      </header>
+    <div className="k-screen">
+      <PageHead icon="book" title="المكتبة" sub="حكايات وفيديوهات تنتظرك" mascot="jamool" glow="#6b45d2" />
 
-      <div className="k-seg" role="tablist" aria-label="نوع المحتوى">
+      <div className="k-cats" role="tablist" aria-label="نوع المحتوى" style={{ paddingTop: 18 }}>
         {tabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+          <button key={t.id} role="tab" className="k-cat" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+            <KI id={t.icon} on={tab === t.id} size={58} anim={tab === t.id} />
             {t.label}
           </button>
         ))}
@@ -58,7 +56,7 @@ export function LibraryView() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className="hero" src={characterImages[it.hero].src} alt="" loading="lazy" />
                 )}
-                <span className="kind"><Icon name={kindIcon[it.kind]} size={28} /></span>
+                <span className="kind"><KI id={kindIcon[it.kind]} size={30} /></span>
                 <span className="badge">{it.badge}</span>
               </div>
               <div className="cap">{it.title}</div>
@@ -66,7 +64,6 @@ export function LibraryView() {
           );
         })}
       </div>
-      <div style={{ position: "relative", height: 110, marginTop: 18 }}><Hills /></div>
     </div>
   );
 }

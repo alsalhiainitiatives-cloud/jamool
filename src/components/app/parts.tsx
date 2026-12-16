@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { characterImages, type CharacterId } from "@/lib/brand-assets";
+import { KI } from "./KIcons";
 import { buddyInfo } from "./state";
 
 /** Bright, friendly sticker colours (fill, shadow) used round-robin. */
@@ -22,13 +23,7 @@ export const tone = (i: number) => {
 export const digits = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
 export function StarIcon({ size = 30, off }: { size?: number; off?: boolean }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden style={off ? { filter: "grayscale(1)", opacity: 0.4 } : undefined}>
-      <path d="M32 7l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 45.7l-15.2 8.1 2.9-16.9-12.3-12 17-2.5z" fill="#d99a06" transform="translate(0 3)" />
-      <path d="M32 5l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 43.7l-15.2 8.1 2.9-16.9-12.3-12 17-2.5z" fill="#FFC43D" stroke="#26213f" strokeWidth="3.4" strokeLinejoin="round" />
-      <path d="M24 20l4-6" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" opacity=".8" />
-    </svg>
-  );
+  return <KI id="star" on={!off} size={size} />;
 }
 
 export function Tick({ color = "#3FA538", size = 20 }: { color?: string; size?: number }) {
@@ -83,19 +78,6 @@ export function Confetti({ run }: { run: number }) {
       {bits.map((b) => (
         <i key={b.id} style={{ left: `${b.left}%`, animationDelay: `${b.delay}s`, ["--c" as string]: b.c, ["--r" as string]: `${b.r}deg` }} />
       ))}
-    </div>
-  );
-}
-
-/** Soft rolling hills under a hero. */
-export function Hills() {
-  return (
-    <div className="k-hills" aria-hidden>
-      <svg viewBox="0 0 520 128" preserveAspectRatio="none">
-        <path d="M0 62C90 22 170 28 250 56s170 20 270-16v88H0z" fill="#8ee06f" />
-        <path d="M0 88C80 58 170 66 260 90s170 8 260-22v60H0z" fill="#6fd25a" />
-        <path d="M0 112c120-24 250-24 520 0v16H0z" fill="#4fba46" />
-      </svg>
     </div>
   );
 }

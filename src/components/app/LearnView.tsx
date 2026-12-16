@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/jamool/icons";
-import { characterImages } from "@/lib/brand-assets";
 import { completeActivity, useProgress } from "@/lib/progress";
 import { useArabicSpeech } from "@/lib/speech";
 import { artSrc, letterArt, letterForms, letters, numbers } from "@/data/letters";
+import { PageHead } from "./PageHead";
 import { Confetti, Tick, tone } from "./parts";
 import { rememberRecent } from "./state";
 
@@ -61,14 +60,9 @@ export function LearnView() {
   const c = open !== null ? tone(open) : {};
 
   return (
-    <div className="k-screen" style={{ ["--k-accent" as string]: "#F5A63A", ["--k-accent-deep" as string]: "#C9780E" }}>
+    <div className="k-screen" >
       <Confetti run={burst} />
-      <header className="k-head">
-        <div className="dots" />
-        <h1>تعلّم</h1>
-        <p>المسّ الحرف لتسمع صوته</p>
-        <Image className="mascot" src={characterImages.noor.src} alt="" width={characterImages.noor.width} height={characterImages.noor.height} sizes="120px" />
-      </header>
+      <PageHead icon="letters" title="تعلّم" sub="المس الحرف لتسمع صوته" mascot="noor" glow="#1e8fa6" />
 
       <div className="k-seg" role="tablist" aria-label="ماذا تتعلّم؟">
         <button role="tab" aria-selected={mode === "letters"} onClick={() => setMode("letters")}>الحروف</button>
@@ -79,7 +73,7 @@ export function LearnView() {
         {(mode === "letters" ? letters.map((l) => l.char) : numbers.map((n) => n.indic)).map((g, i) => (
           <button key={g + i} className={`k-letter ${mode === "numbers" ? "num" : ""}`} style={tone(i)} onClick={() => show(i)} aria-label={mode === "letters" ? letters[i].name : numbers[i].name}>
             {g}
-            {p.has(idOf(i)) ? <span className="ok"><Tick size={16} /></span> : null}
+            {p.has(idOf(i)) ? <span className="ok"><Tick color="#fff" size={13} /></span> : null}
           </button>
         ))}
       </div>
@@ -121,7 +115,7 @@ export function LearnView() {
               <button className="k-round big" onClick={() => go(-1)} disabled={open === 0} aria-label="السابق">
                 <Icon name="prev" size={46} />
               </button>
-              <button className="k-round big green" onClick={() => say(open!)} aria-label="استمع" disabled={!speech.available} title={speech.available ? "" : "لا يتوفر صوت عربي على هذا الجهاز"}>
+              <button className="k-round big sun" onClick={() => say(open!)} aria-label="استمع" disabled={!speech.available} title={speech.available ? "" : "لا يتوفر صوت عربي على هذا الجهاز"}>
                 <Icon name="speaker" size={48} />
               </button>
               <button className="k-round big" onClick={() => go(1)} aria-label="التالي">

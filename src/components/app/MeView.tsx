@@ -7,7 +7,8 @@ import { Icon } from "@/components/jamool/icons";
 import { characterImages, type CharacterId } from "@/lib/brand-assets";
 import { resetProgress, useProgress } from "@/lib/progress";
 import { badges } from "@/data/badges";
-import { Tick, StarIcon, digits } from "./parts";
+import { KI } from "./KIcons";
+import { Tick, digits } from "./parts";
 import { buddyInfo, ageChoices, clearProfile, saveProfile, useProfile } from "./state";
 
 const ids: CharacterId[] = ["jamool", "thaloob", "zizou", "noor", "maha"];
@@ -22,10 +23,13 @@ export function MeView() {
   const earned = badges.filter((x) => p.countPrefix(x.prefix) >= x.count);
 
   return (
-    <div className="k-screen" style={{ ["--k-accent" as string]: b.color, ["--k-accent-deep" as string]: b.deep }}>
-      <header className="k-head" style={{ paddingBottom: 110 }}>
-        <div className="dots" />
-        <h1>أنا</h1>
+    <div className="k-screen">
+      <header className="k-head" style={{ minHeight: 168, ["--k-glow" as string]: b.deep }}>
+        <div className="k-stars-bg" aria-hidden />
+        <div className="ic">
+          <span className="badge"><KI id="star" size={44} /></span>
+          <h1>أنا</h1>
+        </div>
       </header>
 
       <div className="k-profile">
@@ -37,9 +41,9 @@ export function MeView() {
       </div>
 
       <div className="k-stat">
-        <div><b>{digits(p.stars)}</b><small>نجمة</small></div>
-        <div><b>{digits(p.ids.length)}</b><small>إنجاز</small></div>
-        <div><b>{digits(earned.length)}</b><small>شارة</small></div>
+        <div><KI id="star" size={44} /><b>{digits(p.stars)}</b><small>نجمة</small></div>
+        <div><KI id="heart" size={44} /><b>{digits(p.ids.length)}</b><small>إنجاز</small></div>
+        <div><KI id="trophy" size={44} /><b>{digits(earned.length)}</b><small>شارة</small></div>
       </div>
 
       <section className="k-sec">
@@ -69,7 +73,7 @@ export function MeView() {
             const on = p.countPrefix(x.prefix) >= x.count;
             return (
               <div key={x.id} className={`k-badge ${on ? "" : "off"}`}>
-                <span className="m"><StarIcon size={40} /></span>
+                <span className="m"><KI id="trophy" size={46} on={on} /></span>
                 {x.name}
               </div>
             );
