@@ -7,6 +7,8 @@ import "@/components/ui/cartoon-icons.css";
 import "@/components/animation/puppet.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import { AppBackPill } from "@/components/app/AppBackPill";
 import { ToastProvider } from "@/components/ui/Toast";
 import { IconFeedback } from "@/components/ui/IconFeedback";
 
@@ -49,9 +51,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <ToastProvider>
           <IconFeedback />
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
+          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
+            {children}
+          </SiteChrome>
+          <AppBackPill />
         </ToastProvider>
       </body>
     </html>
