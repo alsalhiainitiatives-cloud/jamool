@@ -159,3 +159,39 @@
 @keyframes sp-dot { 40% { transform: translateY(-8px); } }
 @keyframes sp-bob { 50% { transform: translateY(-8px); } }
 
+
+/* ---------------------------------------------------------- cinematic film */
+.k-film { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #f6d98a; color: #fff; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.k-film .bg { position: absolute; inset: -8%; background-size: cover; background-position: center; filter: blur(34px) saturate(1.1); transform: scale(1.1); }
+.k-film .vid { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; }
+.k-film .vid.contain { object-fit: contain; }
+.k-film .vid.cover { object-fit: cover; }
+.k-film .top { position: absolute; z-index: 4; inset-inline: 0; top: 0; padding: calc(env(safe-area-inset-top) + 10px) 14px 0; display: grid; gap: 10px; pointer-events: none; }
+.k-film .bar { display: flex; gap: 4px; direction: ltr; }
+.k-film .bar i { position: relative; flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.38); overflow: hidden; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18); }
+.k-film .bar b { position: absolute; inset: 0; background: linear-gradient(90deg, #fff3c4, #ffc43d); transform-origin: left; transform: scaleX(0); }
+.k-film .ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: auto; }
+.k-film .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; min-width: 38px; padding: 0 14px; border-radius: 999px; background: rgb(20 24 56 / 0.42); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: inherit; font-size: 0.98rem; font-weight: 700; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22) inset; transition: transform 0.2s, background 0.2s; }
+.k-film .pill:active { transform: scale(0.94); }
+.k-film .pill.snd { padding: 0 10px; }
+.k-film .pill.snd.nudge { background: #ffc43d; color: #1f2a5c; box-shadow: none; animation: film-nudge 1.4s ease-in-out infinite; }
+.k-film .skip span { font-size: 1.2rem; line-height: 1; transform: scaleX(-1); }
+.k-film .cap { position: absolute; z-index: 3; inset-inline: 22px; bottom: calc(env(safe-area-inset-bottom) + 150px); margin: 0; text-align: center; font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 800; line-height: 1.5; color: #fff; text-shadow: 0 2px 10px rgb(20 14 40 / 0.9), 0 0 3px rgb(20 14 40 / 0.9); pointer-events: none; }
+.k-film .bigplay { position: absolute; z-index: 5; inset: 0; margin: auto; width: 104px; height: 104px; border-radius: 50%; background: #ffc43d; color: #1f2a5c; display: grid; place-items: center; box-shadow: 0 18px 40px -10px rgb(31 42 92 / 0.6), 0 0 0 10px rgb(255 255 255 / 0.35); }
+.k-film .bigplay svg { margin-inline-start: -4px; transform: scaleX(-1); }
+.k-film .loadnote { position: absolute; z-index: 4; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom) + 90px); text-align: center; font-weight: 800; font-size: 1.1rem; text-shadow: 0 2px 8px rgb(20 14 40 / 0.8); }
+.k-film .go { position: absolute; z-index: 5; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom) + 34px); display: grid; justify-items: center; gap: 8px; animation: film-rise 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.k-film .gobtn { min-width: min(78vw, 360px); padding: 18px 34px; border-radius: 999px; background: linear-gradient(#ffd45e, #ffb81f); color: #1f2a5c; font: inherit; font-size: 1.55rem; font-weight: 900; box-shadow: 0 8px 0 #c98a00, 0 18px 34px -8px rgb(31 42 92 / 0.55); animation: film-pulse 2.2s ease-in-out 0.9s infinite; }
+.k-film .gobtn:active { transform: translateY(5px); box-shadow: 0 3px 0 #c98a00, 0 10px 20px -8px rgb(31 42 92 / 0.55); }
+.k-film .go small { font-size: 0.95rem; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgb(20 14 40 / 0.85); }
+.k-film .flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, #fff6cf 0, #ffd66b 45%, #ffc43d 100%); }
+.k-film.leaving .flash { animation: film-flash 0.52s ease-in both; }
+.k-film .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@keyframes film-flash { to { opacity: 1; } }
+@keyframes film-rise { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes film-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes film-nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@media (prefers-reduced-motion: reduce) {
+  .k-film .go, .k-film .gobtn, .k-film .pill.snd.nudge { animation: none; }
+  .k-film.leaving .flash { animation-duration: 0.01s; }
+}

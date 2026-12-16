@@ -4,16 +4,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Setup } from "./Setup";
 import { Splash } from "./Splash";
 import { Welcome } from "./Welcome";
+import { CinematicOnboarding } from "./CinematicOnboarding";
 import { useProfile } from "./state";
 
 const SPLASH = "jamool.app.splash";
 const WELCOMED = "jamool.app.welcomed";
 
-/** Splash → welcome tour (first run) → who are you (first run) → the app. */
+/** Splash → opening film (first run; slide tour if it can't play) → who are you (first run) → the app. */
 export function AppGate({ children }: { children: ReactNode }) {
   const { ready, profile } = useProfile();
   const [splash, setSplash] = useState<"show" | "bye" | "off">("show");
   const [welcomed, setWelcomed] = useState<boolean | null>(null);
+  const [slides, setSlides] = useState(false);
 
   useEffect(() => {
     try {
@@ -45,7 +47,8 @@ export function AppGate({ children }: { children: ReactNode }) {
     setWelcomed(true);
   };
 
-  const body = !ready || welcomed === null ? null : profile ? children : welcomed ? <Setup /> : <Welcome onDone={finishTour} />;
+  const tour = slides ? <Welcome onDone={finishTour} /> : <CinematicOnboarding active={splash !== "show"} onDone={finishTour} onFail={() => setSlides(true)} />;
+  const body = !ready || welcomed === null ? null : profile ? children : welcomed ? <Setup /> : tour;
   return (
     <>
       {body}

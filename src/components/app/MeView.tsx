@@ -90,6 +90,10 @@ export function MeView() {
             <span className="ic"><Icon name="friends" size={32} /></span>
             <span>{session ? "حسابي" : "تسجيل الدخول / حساب جديد"}<small>{session ? session.user.email || session.user.phone || "مسجّل الدخول" : "بالبريد أو Google أو X أو الجوال"}</small></span>
           </Link>
+          <Link href="/app/tour" className="k-row">
+            <span className="ic"><Icon name="play" size={32} /></span>
+            <span>إعادة مشاهدة جولة جمّول<small>الفيلم التعريفي بالشخصيات الخمس</small></span>
+          </Link>
           <Link href="/app/parents" className="k-row">
             <span className="ic"><Icon name="shield" size={32} /></span>
             <span>ركن أولياء الأمور<small>الخصوصية والمتابعة</small></span>
