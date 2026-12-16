@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { PreviewShell } from "@/components/app/PreviewShell";
+import "@/components/app/preview.css";
 import { AppGate } from "@/components/app/AppGate";
 import "@/components/jamool/kid-tabs.css";
 import "@/components/app/app.css";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#8fd6ff",
+  themeColor: "#1f2a5c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -22,10 +24,12 @@ export const viewport: Viewport = {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="k-app">
-      <div className="k-frame">
-        <AppGate>{children}</AppGate>
+    <PreviewShell>
+      <div className="k-app">
+        <div className="k-frame">
+          <AppGate>{children}</AppGate>
+        </div>
       </div>
-    </div>
+    </PreviewShell>
   );
 }

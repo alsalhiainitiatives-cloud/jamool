@@ -3,41 +3,53 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import { appHref } from "@/lib/app-href";
 import { AppNav } from "./AppNav";
 import { Icon } from "@/components/jamool/icons";
 
 const subscribe = () => () => {};
-const inAppMode = () => {
-  try {
-    return window.sessionStorage.getItem("jamool.app-mode") === "1";
-  } catch {
-    return false;
-  }
-};
+const here = () => window.location.pathname;
 
 /** Section landing pages of the platform: the app's tab bar stays under them. */
 const HUBS = ["/stories", "/learn", "/noor", "/games", "/art", "/values", "/competitions", "/ai", "/thaloob", "/explore", "/achievements"];
 
 /**
- * Inside the app, the real platform pages are shown without the website's
- * header and footer. Hub pages keep the app's tab bar; deeper pages (a story,
- * a game, the drawing studio) get a small back and home pair instead, so
- * full-screen activities stay uncluttered.
+ * The platform's pages are served inside the app under /app/p/*, without the
+ * website's header and footer. Every link inside them is kept inside the app,
+ * hub pages keep the tab bar, and deeper pages (a story, a game, the studio)
+ * get a small back and home pair so full-screen activities stay uncluttered.
  */
 export function AppOverlay() {
-  const path = usePathname() ?? "";
+  const seen = usePathname() ?? "";
+  const loc = useSyncExternalStore(subscribe, here, () => "");
+  const path = loc || seen;
   const router = useRouter();
-  const flagged = useSyncExternalStore(subscribe, inAppMode, () => false);
   const inApp = path.startsWith("/app");
-  const active = flagged || inApp;
-  const hub = !inApp && HUBS.includes(path.replace(/\/$/, ""));
+  const page = path.startsWith("/app/p/") ? path.slice(6).replace(/\/$/, "") : null;
+  const hub = page !== null && HUBS.includes(page);
 
   useEffect(() => {
-    document.documentElement.dataset.app = active ? "1" : "";
+    document.documentElement.dataset.app = inApp ? "1" : "";
     document.documentElement.classList.toggle("has-appnav", hub);
-  }, [active, hub]);
+  }, [inApp, hub]);
 
-  if (!active || inApp) return null;
+  useEffect(() => {
+    if (page === null) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const u = new URL(a.href, window.location.href);
+      if (u.origin !== window.location.origin || u.pathname.startsWith("/app") || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      router.push(appHref(u.pathname) + u.search + u.hash);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [page, router]);
+
+  if (page === null) return null;
   if (hub) return <AppNav />;
   return (
     <div className="k-floatnav" role="navigation" aria-label="العودة">

@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{if(sessionStorage.getItem('jamool.app-mode')==='1'||location.pathname.indexOf('/app')===0)document.documentElement.dataset.app='1'}catch(e){}",
+            __html: "try{if(location.pathname.indexOf('/app')===0)document.documentElement.dataset.app='1'}catch(e){}",
           }}
         />
       </head>
