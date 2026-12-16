@@ -10,7 +10,7 @@ import { badges } from "@/data/badges";
 import { KI } from "./KIcons";
 import { useSession } from "@/lib/app-auth";
 import { Tick, digits } from "./parts";
-import { buddyInfo, ageChoices, clearProfile, saveProfile, useProfile } from "./state";
+import { buddyInfo, clearProfile, saveProfile, useProfile } from "./state";
 
 const ids: CharacterId[] = ["jamool", "thaloob", "zizou", "noor", "maha"];
 
@@ -19,7 +19,6 @@ export function MeView() {
   const p = useProgress();
   const [confirm, setConfirm] = useState(false);
   const session = useSession();
-  if (!profile) return null;
   const b = buddyInfo[profile.buddy];
   const img = characterImages[profile.buddy];
   const earned = badges.filter((x) => p.countPrefix(x.prefix) >= x.count);
@@ -39,7 +38,7 @@ export function MeView() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img.src} alt={b.name} width={img.width} height={img.height} />
         </div>
-        <h2>{profile.name || "صديقي"}</h2>
+        <h2>{session?.user.user_metadata?.full_name || "ضيف جمّول"}</h2>
       </div>
 
       <div className="k-stat">
@@ -55,14 +54,6 @@ export function MeView() {
             <button key={id} className="k-pick" aria-pressed={profile.buddy === id} aria-label={buddyInfo[id].name} onClick={() => saveProfile({ ...profile, buddy: id })} style={{ ["--c1" as string]: buddyInfo[id].soft, ["--c2" as string]: buddyInfo[id].color }}>
               <Image src={characterImages[id].src} alt="" width={characterImages[id].width} height={characterImages[id].height} sizes="100px" />
               {profile.buddy === id ? <span><Tick color="#fff" size={16} /></span> : null}
-            </button>
-          ))}
-        </div>
-        <div className="k-ages" role="group" aria-label="العمر" style={{ marginTop: 6 }}>
-          {ageChoices.map((a) => (
-            <button key={a.value} className="k-age" style={{ fontSize: "1.5rem", padding: "10px 4px" }} aria-pressed={profile.age === a.value} onClick={() => saveProfile({ ...profile, age: a.value })}>
-              {a.label}
-              <small>سنوات</small>
             </button>
           ))}
         </div>

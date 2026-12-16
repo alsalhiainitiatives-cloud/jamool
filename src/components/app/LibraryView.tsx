@@ -14,6 +14,8 @@ import { surahs, toIndic } from "@/data/surahs";
 import { valueLessons } from "@/data/values";
 import { KI, type KIconId } from "./KIcons";
 import { TopActions } from "./TopActions";
+import { Avatar } from "./parts";
+import { useProfile } from "./state";
 
 /**
  * "Library": every section of the platform is a tab; each section has its own
@@ -99,6 +101,7 @@ const subsFor = (id: string): Sub[] => {
 };
 
 export function LibraryView() {
+  const { profile } = useProfile();
   const q = useSearchParams().get("tab");
   const [tab, setTab] = useState<string>(sections.some((s) => s.id === q) ? (q as string) : "stories");
   const [subId, setSubId] = useState<string | null>(null);
@@ -117,9 +120,16 @@ export function LibraryView() {
     <div className="k-screen k-lib">
       <header className="k-libhead">
         <div className="k-stars-bg" aria-hidden />
-        <h1>المكتبة</h1>
-        <p>اختر قسمًا وابدأ</p>
-        <div className="k-libtop"><TopActions tone="dark" /></div>
+        <div className="bar">
+          <Link href="/app/me" className="who" aria-label="ملفّي">
+            <span className="ring"><Avatar id={profile.buddy} size={50} /></span>
+            <span className="ttl">
+              <h1>المكتبة</h1>
+              <p>اختر قسمًا وابدأ</p>
+            </span>
+          </Link>
+          <TopActions tone="dark" />
+        </div>
       </header>
 
       <div className="k-sectabs" role="tablist" aria-label="أقسام المنصة" ref={strip}>

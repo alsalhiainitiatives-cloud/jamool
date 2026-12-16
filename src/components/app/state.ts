@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The child's profile for the app: a name, an age band and a buddy. It lives
+ * The app's local settings: the favourite friend (buddy). No name or age is asked; guests simply enter. It lives
  * only in this browser (localStorage); nothing is sent anywhere.
  */
 import { useSyncExternalStore } from "react";
@@ -60,11 +60,15 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** `ready` is false on the server and during hydration, so nothing flashes. */
-export function useProfile(): { ready: boolean; profile: Profile | null } {
+/** Entering as a guest needs no name and no age: the favourite friend is the only (optional) choice. */
+export const GUEST: Profile = { name: "", age: "6-8", buddy: "jamool" };
+
+/** `ready` is false on the server and during hydration, so nothing flashes. `profile` is always set (guest by default). */
+export function useProfile(): { ready: boolean; profile: Profile; stored: boolean } {
   const snap = useSyncExternalStore(subscribe, readRaw, () => SERVER as string | null);
-  if (snap === SERVER) return { ready: false, profile: null };
-  return { ready: true, profile: parse(snap) };
+  if (snap === SERVER) return { ready: false, profile: GUEST, stored: false };
+  const p = parse(snap);
+  return { ready: true, profile: p ?? GUEST, stored: !!p };
 }
 
 /* Last thing the child opened, so Home can say "pick up where you left off". */
