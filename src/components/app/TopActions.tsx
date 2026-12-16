@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { characterImages } from "@/lib/brand-assets";
 import { appHref } from "@/lib/app-href";
@@ -16,6 +16,7 @@ import { stories } from "@/data/stories";
 import { surahs } from "@/data/surahs";
 import { valueLessons } from "@/data/values";
 import { badges } from "@/data/badges";
+import { VoiceMic } from "@/components/jamool/VoiceMic";
 import { KI, type KIconId } from "./KIcons";
 
 /* ---------------------------------------------------------------- search */
@@ -65,10 +66,16 @@ function SearchSheet({ onClose }: { onClose: () => void }) {
           <h2>ابحث في جمّول</h2>
           <button className="k-roundx" onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
-        <label className="box">
-          <KI id="search" size={34} />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب أو قُل ما تريد" enterKeyHint="search" type="search" />
-        </label>
+        <form className="box" role="search" onSubmit={(e) => e.preventDefault()}>
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في عالم جمّول" enterKeyHint="search" type="search" aria-label="ابحث في عالم جمّول" />
+          <VoiceMic onText={(t) => setQ(t.replace(/[.،؟!]/g, ""))} label="ابحث بصوتك" className="mic size-12 bg-white shadow-sm" />
+          <button type="submit" className="go" aria-label="بحث">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5L21 21" />
+            </svg>
+          </button>
+        </form>
         {hits.length === 0 ? (
           <div className="empty">
             <Image src={fox.src} alt="" width={fox.width} height={fox.height} sizes="120px" />
@@ -117,18 +124,19 @@ function markRead(ids: string[]) {
   readers.forEach((l) => l());
 }
 
-type Note = { id: string; icon: KIconId; title: string; text: string; href?: string };
+type Note = { id: string; icon: KIconId; tone: string; title: string; text: string; when: string; href?: string; cta?: string };
 
 function useNotes(): Note[] {
   const p = useProgress();
   const session = useSession();
   const next = stories.find((s) => !p.has(`story:${s.slug}`)) ?? stories[0];
   const earned = badges.filter((x) => p.countPrefix(x.prefix) >= x.count);
-  const notes: Note[] = [{ id: "welcome", icon: "star", title: "أهلًا بك في جمّول!", text: "قصص وألعاب وحروف ورسم في مكان واحد." }];
-  notes.push({ id: `story:${next.slug}`, icon: "book", title: "حكاية اليوم جاهزة", text: next.title, href: `/stories/${next.slug}` });
-  if (p.stars > 0) notes.push({ id: `stars:${Math.floor(p.stars / 5)}`, icon: "trophy", title: `جمعتَ ${p.stars} نجمة`, text: "أحسنت! واصل اللعب لتجمع المزيد." });
-  earned.slice(0, 3).forEach((b) => notes.push({ id: `badge:${b.id}`, icon: "trophy", title: `شارة جديدة: ${b.name}`, text: "تجدها في صفحة «أنا».", href: "/app/me" }));
-  if (session === null) notes.push({ id: "login", icon: "shield", title: "احفظ تقدّمك", text: "يمكن لوليّ الأمر تسجيل الدخول لمتابعة الحساب.", href: "/app/account" });
+  const notes: Note[] = [];
+  if (session === null) notes.push({ id: "login", icon: "shield", tone: "#4C6FFF", title: "احفظ تقدّمك", text: "سجّل الدخول لتبقى نجومك وإنجازاتك محفوظة على كل أجهزتك.", when: "للأسرة", href: "/app/account", cta: "تسجيل الدخول" });
+  notes.push({ id: `story:${next.slug}`, icon: "book", tone: "#F5A63A", title: "حكاية اليوم جاهزة", text: next.title, when: "اليوم", href: `/stories/${next.slug}`, cta: "اقرأ الآن" });
+  earned.slice(0, 3).forEach((b) => notes.push({ id: `badge:${b.id}`, icon: "trophy", tone: "#E9A400", title: `شارة جديدة: ${b.name}`, text: "أحسنت! تجد كل شاراتك في صفحة «أنا».", when: "إنجاز", href: "/app/me", cta: "عرض الشارات" }));
+  if (p.stars > 0) notes.push({ id: `stars:${Math.floor(p.stars / 5)}`, icon: "star", tone: "#FF8A3D", title: `جمعتَ ${p.stars} نجمة`, text: "واصل اللعب والتعلّم لتجمع المزيد.", when: "تقدّمك" });
+  notes.push({ id: "welcome", icon: "heart", tone: "#E5604D", title: "أهلًا بك في منصة جمّول", text: "قصص وألعاب وحروف ورسم في مكان واحد آمن للأطفال.", when: "ترحيب" });
   return notes;
 }
 
@@ -136,37 +144,50 @@ function Notes({ onClose }: { onClose: () => void }) {
   const notes = useNotes();
   const router = useRouter();
   const read = useSyncExternalStore(subRead, readSnap, () => "").split(",");
-  useEffect(() => {
-    const t = window.setTimeout(() => markRead(notes.map((n) => n.id)), 1200);
-    return () => window.clearTimeout(t);
-  }, [notes]);
+  const latest = useRef(notes);
+  latest.current = notes;
+  useEffect(() => () => markRead(latest.current.map((n) => n.id)), []);
+  const fresh = notes.filter((n) => !read.includes(n.id));
+  const old = notes.filter((n) => read.includes(n.id));
+  const row = (n: Note, isNew: boolean) => {
+    const go = () => { if (n.href) { onClose(); router.push(appHref(n.href)); } };
+    return (
+      <li key={n.id} className={isNew ? "n new" : "n"} style={{ ["--c" as string]: n.tone }}>
+        <span className="ic"><KI id={n.icon} size={34} /></span>
+        <div className="tx">
+          <div className="top"><b>{n.title}</b><time>{n.when}</time></div>
+          <p>{n.text}</p>
+          {n.href ? <button type="button" className="cta" onClick={go}>{n.cta ?? "افتح"}</button> : null}
+        </div>
+      </li>
+    );
+  };
   return (
     <div className="k-overlay k-top-sheet" role="dialog" aria-modal="true" aria-label="الإشعارات" onClick={onClose}>
-      <div className="k-sheet k-find" onClick={(e) => e.stopPropagation()}>
-        <div className="head">
-          <h2>الإشعارات</h2>
+      <div className="k-sheet k-notes" onClick={(e) => e.stopPropagation()}>
+        <div className="nhead">
+          <span className="bellbig"><KI id="bell" size={40} /></span>
+          <div>
+            <h2>الإشعارات</h2>
+            <p>{fresh.length ? `${fresh.length} جديد` : "أنت على اطّلاع بكل شيء"}</p>
+          </div>
           <button className="k-roundx" onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
-        <ul className="hits notes">
-          {notes.map((n) => {
-            const body = (
-              <>
-                <span className="ic"><KI id={n.icon} size={40} /></span>
-                <span className="tx">{n.title}<small>{n.text}</small></span>
-                {!read.includes(n.id) ? <i className="new" aria-label="جديد" /> : null}
-              </>
-            );
-            return (
-              <li key={n.id}>
-                {n.href ? (
-                  <Link href={appHref(n.href)} onClick={(e) => { e.preventDefault(); onClose(); router.push(appHref(n.href!)); }}>{body}</Link>
-                ) : (
-                  <div className="row">{body}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="nbody">
+          {fresh.length ? (
+            <>
+              <h3>جديد</h3>
+              <ul>{fresh.map((n) => row(n, true))}</ul>
+            </>
+          ) : null}
+          {old.length ? (
+            <>
+              <h3>سابقًا</h3>
+              <ul>{old.map((n) => row(n, false))}</ul>
+            </>
+          ) : null}
+        </div>
+        {fresh.length ? <button className="markall" onClick={() => markRead(notes.map((n) => n.id))}>تعليم الكل كمقروء</button> : null}
       </div>
     </div>
   );

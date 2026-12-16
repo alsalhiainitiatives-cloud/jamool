@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { illustrations } from "@/lib/brand-assets";
-import { authError, resetPassword, sendPhoneCode, signIn, signInWithSocial, signOut, signUp, useSession, verifyPhoneCode, useProviders, type Social } from "@/lib/app-auth";
+import { authError, resetPassword, sendPhoneCode, signIn, signInWithSocial, signOut, signUpFull, useSession, verifyPhoneCode, useProviders, type Social } from "@/lib/app-auth";
 import { KI } from "./KIcons";
 
 type Mode = "in" | "up" | "reset";
@@ -39,6 +39,9 @@ export function AccountScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<"parent" | "school">("parent");
+  const [org, setOrg] = useState("");
+  const [again, setAgain] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -63,14 +66,25 @@ export function AccountScreen() {
     }
   };
 
-  const social = (p: Social) => run(() => signInWithSocial(p));
+  const social = (p: Social) =>
+    run(async () => {
+      const on = p === "google" ? prov.google : prov.x;
+      if (prov.loaded && !on) {
+        setMsg({ ok: false, text: `الدخول بحساب ${p === "google" ? "Google" : "X"} غير متاح حاليًا. استخدم البريد الإلكتروني أو رقم الجوال.` });
+        return;
+      }
+      await signInWithSocial(p);
+    });
   const submitEmail = () =>
     run(async () => {
       if (mode === "in") await signIn(email.trim(), password);
       else if (mode === "up") {
-        if (name.trim().length < 2) return setMsg({ ok: false, text: "أدخل اسم صاحب الحساب." });
+        if (name.trim().length < 2) return setMsg({ ok: false, text: "أدخل الاسم الكامل." });
+        if (kind === "school" && org.trim().length < 2) return setMsg({ ok: false, text: "أدخل اسم المؤسسة التعليمية." });
+        if (password.length < 8) return setMsg({ ok: false, text: "كلمة المرور ٨ خانات على الأقل." });
+        if (password !== again) return setMsg({ ok: false, text: "كلمتا المرور غير متطابقتين." });
         if (!accepted) return setMsg({ ok: false, text: "وافق على الشروط وسياسة الخصوصية للمتابعة." });
-        const r = await signUp(email.trim(), password, name.trim());
+        const r = await signUpFull({ kind, fullName: name.trim(), org: org.trim(), phone, email: email.trim(), password });
         if (r.needsConfirm) setMsg({ ok: true, text: "تحقّق من بريدك بحثًا عن رسالة تأكيد الحساب، ثم عد لتسجيل الدخول." });
       } else {
         await resetPassword(email.trim());
@@ -128,7 +142,7 @@ export function AccountScreen() {
       <div className="k-authcard">
         <span className="chip">للكبار</span>
         <h2>{title}</h2>
-        <p className="muted">لوليّ الأمر أو الجهة التعليمية، والطفل يستكشف دون حساب.</p>
+        <p className="muted">للأسرة أو للمؤسسة التعليمية.</p>
 
         {mode !== "reset" ? (
           <div className="seg" role="group" aria-label="نوع العملية">
@@ -139,13 +153,12 @@ export function AccountScreen() {
 
         {mode !== "reset" ? (
           <div className="social">
-            <button className="g" disabled={busy || !prov.google} onClick={() => social("google")}><GoogleG />المتابعة بحساب Google{prov.loaded && !prov.google ? <em>قريبًا</em> : null}</button>
-            <button className="x" disabled={busy || !prov.x} onClick={() => social("x")}><XMark />المتابعة بحساب X{prov.loaded && !prov.x ? <em>قريبًا</em> : null}</button>
-            <button className="p" aria-pressed={way === "phone"} disabled={busy || (prov.loaded && !prov.phone)} onClick={() => { setWay(way === "phone" ? "email" : "phone"); setMsg(undefined); }}>
+            <button className="g" disabled={busy} onClick={() => social("google")}><GoogleG />المتابعة بحساب Google</button>
+            <button className="x" disabled={busy} onClick={() => social("x")}><XMark />المتابعة بحساب X</button>
+            <button className="p" aria-pressed={way === "phone"} disabled={busy} onClick={() => { setWay(way === "phone" ? "email" : "phone"); setMsg(undefined); }}>
               <PhoneMark />
               {way === "phone" ? "العودة إلى البريد الإلكتروني" : "المتابعة برقم الجوال"}
             </button>
-            {prov.loaded && (!prov.google || !prov.x) ? <p className="muted soon">تسجيل Google وX يعمل بعد ربط الحسابين في إعدادات الخادم؛ البريد والجوال متاحان الآن.</p> : null}
             <div className="or"><span>{way === "phone" ? "برقم الجوال" : "أو بالبريد الإلكتروني"}</span></div>
           </div>
         ) : null}
@@ -168,9 +181,35 @@ export function AccountScreen() {
         ) : (
           <form className="form" onSubmit={(e) => { e.preventDefault(); void submitEmail(); }} aria-busy={busy}>
             {up ? (
+              <div className="kinds" role="group" aria-label="نوع الحساب">
+                <button type="button" aria-pressed={kind === "parent"} onClick={() => setKind("parent")}>
+                  <KI id="home" size={38} on={kind === "parent"} />
+                  <b>ولي أمر / فرد</b>
+                  <small>لأطفالي</small>
+                </button>
+                <button type="button" aria-pressed={kind === "school"} onClick={() => setKind("school")}>
+                  <KI id="book" size={38} on={kind === "school"} />
+                  <b>مؤسسة تعليمية</b>
+                  <small>لطلابنا</small>
+                </button>
+              </div>
+            ) : null}
+            {up ? (
               <label>
-                <span>اسم صاحب الحساب</span>
+                <span>الاسم الكامل</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={100} required />
+              </label>
+            ) : null}
+            {up && kind === "school" ? (
+              <label>
+                <span>اسم المؤسسة التعليمية</span>
+                <input value={org} onChange={(e) => setOrg(e.target.value)} autoComplete="organization" maxLength={120} required />
+              </label>
+            ) : null}
+            {up ? (
+              <label>
+                <span>رقم الجوال</span>
+                <input dir="ltr" inputMode="tel" autoComplete="tel" placeholder="05xxxxxxxx" value={phone} onChange={(e) => setPhone(e.target.value)} required />
               </label>
             ) : null}
             <label>
@@ -184,21 +223,29 @@ export function AccountScreen() {
                   <input dir="ltr" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={up ? "new-password" : "current-password"} minLength={up ? 8 : undefined} required />
                   <button type="button" onClick={() => setShow(!show)}>{show ? "إخفاء" : "إظهار"}</button>
                 </div>
-                {up ? <small>٨ أحرف على الأقل.</small> : null}
+                {up ? <small>٨ خانات على الأقل.</small> : null}
+              </label>
+            ) : null}
+            {up ? (
+              <label>
+                <span>تأكيد كلمة المرور</span>
+                <input dir="ltr" type={show ? "text" : "password"} value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" required />
               </label>
             ) : null}
             {up ? (
               <label className="consent">
                 <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-                <span>أؤكّد أنني وليّ أمر أو ممثّل جهة، وأوافق على <Link href="/app/terms">الشروط</Link> و<Link href="/app/privacy">الخصوصية</Link>.</span>
+                <span>أؤكّد أنني ولي أمر أو ممثّل جهة تعليمية، وأوافق على <Link href="/app/terms">شروط الاستخدام</Link> و<Link href="/app/privacy">سياسة الخصوصية</Link>.</span>
               </label>
             ) : null}
             {msg ? <p className="msg" data-ok={msg.ok} role={msg.ok ? "status" : "alert"}>{msg.text}</p> : null}
+            {up ? <p className="free">لا يلزم اشتراك مدفوع، تبدأ بالمزايا المجانية.</p> : null}
             <button className="k-authbtn" type="submit" disabled={busy}>{busy ? "لحظة…" : mode === "in" ? "تسجيل الدخول" : up ? "إنشاء الحساب" : "أرسل رابط الاستعادة"}</button>
             {mode === "in" ? <button type="button" className="link" onClick={() => { setMode("reset"); setMsg(undefined); }}>نسيت كلمة المرور؟</button> : null}
             {mode === "reset" ? <button type="button" className="link" onClick={() => { setMode("in"); setMsg(undefined); }}>العودة لتسجيل الدخول</button> : null}
           </form>
         )}
+        <p className="guest">يمكن للطفل الاستكشاف دون حساب مستقل. <Link href="/app">تصفّح كزائر</Link></p>
       </div>
     </div>
   );

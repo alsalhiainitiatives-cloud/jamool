@@ -1,1 +1,6 @@
-export { default, metadata } from "@/app/noor/tardeed/page";
+import { redirect } from "next/navigation";
+import { HUB_TO_APP } from "@/lib/app-href";
+
+export default function Page() {
+  redirect(HUB_TO_APP["noor/tardeed"]);
+}

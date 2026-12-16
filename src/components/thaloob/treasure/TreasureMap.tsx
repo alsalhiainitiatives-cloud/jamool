@@ -86,7 +86,7 @@ export function TreasureMap() {
                 key={l.id}
                 type="button"
                 onClick={() => setPick(l.id)}
-                onDoubleClick={() => isOpen && (window.location.href = `/games/treasure/${l.id}`)}
+                onDoubleClick={() => isOpen && (window.location.href = `${window.location.pathname.startsWith("/app") ? "/app" : ""}/games/treasure/${l.id}`)}
                 aria-pressed={pick === l.id}
                 aria-label={`${l.title}${done ? "، أكملته" : isOpen ? "، متاح" : "، مغلق"}`}
                 className={cn("tq-node", done && "is-done", isOpen && !done && "is-open", !isOpen && "is-locked", pick === l.id && "is-picked")}

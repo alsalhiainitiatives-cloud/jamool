@@ -13,7 +13,6 @@ import { sections } from "@/data/sections";
 import { surahs, toIndic } from "@/data/surahs";
 import { valueLessons } from "@/data/values";
 import { KI, type KIconId } from "./KIcons";
-import { Chevron } from "./parts";
 import { TopActions } from "./TopActions";
 
 /**
@@ -136,10 +135,6 @@ export function LibraryView() {
         <div>
           <h2>{sec.name}</h2>
           <p>{sec.tagline}</p>
-          <Link href={appHref(sec.href)} className="k-open">
-            افتح القسم
-            <Chevron size={16} />
-          </Link>
         </div>
         <Image src={mascot.src} alt="" width={mascot.width} height={mascot.height} sizes="120px" />
       </section>

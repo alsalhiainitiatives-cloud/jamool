@@ -7,7 +7,7 @@
  * dashboard; until then the call fails and we say so in plain Arabic.
  */
 import { useEffect, useState } from "react";
-import { arabicError, db, signIn, signOut, signUp, resetPassword, useSession, SUPABASE } from "@/lib/creative/api";
+import { arabicError, db, saveAccount, signIn, signOut, signUp, resetPassword, useSession, SUPABASE, type AccountKind } from "@/lib/creative/api";
 
 export { signIn, signOut, signUp, resetPassword, useSession };
 
@@ -72,4 +72,26 @@ export async function sendPhoneCode(phone: string) {
 export async function verifyPhoneCode(phone: string, token: string) {
   const r = await db().auth.verifyOtp({ phone: toE164(phone), token, type: "sms" });
   if (r.error) throw r.error;
+}
+
+export type NewAccount = { kind: AccountKind; fullName: string; org: string; phone: string; email: string; password: string };
+
+/** Creates a parent/individual or institution account with the contact details. */
+export async function signUpFull(a: NewAccount) {
+  const phone = a.phone.trim() ? toE164(a.phone) : "";
+  const redirect = `${window.location.origin}/app/account`;
+  const r = await db().auth.signUp({
+    email: a.email,
+    password: a.password,
+    options: { data: { full_name: a.fullName, phone, account_kind: a.kind, org_name: a.org || null }, emailRedirectTo: redirect },
+  });
+  if (r.error) throw r.error;
+  if (r.data.session && r.data.user) {
+    try {
+      await saveAccount({ id: r.data.user.id, kind: a.kind, display_name: a.fullName, org_name: a.org || null, city: null });
+    } catch {
+      /* the profile row can be completed later from the website account page */
+    }
+  }
+  return { needsConfirm: !r.data.session };
 }

@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { appHref } from "@/lib/app-href";
 import { AppNav } from "./AppNav";
 import { Icon } from "@/components/jamool/icons";
 
 const subscribe = () => () => {};
 const here = () => window.location.pathname;
-
-/** Section landing pages of the platform: the app's tab bar stays under them. */
-const HUBS = ["/stories", "/learn", "/noor", "/games", "/art", "/values", "/competitions", "/ai", "/thaloob", "/explore", "/achievements"];
 
 /**
  * The platform's pages are served inside the app under /app/p/*, without the
@@ -27,12 +24,22 @@ export function AppOverlay() {
   const inApp = path.startsWith("/app");
   const own = path === "/app" || path === "/app/library" || path === "/app/me" || path === "/app/account";
   const page = inApp && !own ? path.slice(4).replace(/\/$/, "") || "/" : null;
-  const hub = page !== null && HUBS.includes(page);
+  const hub = false;
+  const wasApp = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.app = inApp ? "1" : "";
     document.documentElement.classList.toggle("has-appnav", hub);
   }, [inApp, hub]);
+
+  // Code that navigates by itself (a game, a train, a redirect) must never leave the app.
+  useEffect(() => {
+    if (inApp) { wasApp.current = true; return; }
+    if (!wasApp.current) return;
+    const to = appHref(path + window.location.search);
+    if (to !== path + window.location.search) router.replace(to);
+    else if (path === "/") router.replace("/app");
+  }, [inApp, path, router]);
 
   useEffect(() => {
     if (page === null) return;
@@ -46,7 +53,7 @@ export function AppOverlay() {
       if (to === u.pathname) return;
       e.preventDefault();
       e.stopPropagation();
-      router.push(to + u.search + u.hash);
+      router.push(to.includes("?") ? to : to + u.search + u.hash);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
