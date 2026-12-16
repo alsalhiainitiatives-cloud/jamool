@@ -2,161 +2,145 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { characterImages, type CharacterId } from "@/lib/brand-assets";
+import { useEffect, useState } from "react";
+import { characterImages } from "@/lib/brand-assets";
 import { appHref } from "@/lib/app-href";
 import { useProgress } from "@/lib/progress";
 import { useSession } from "@/lib/app-auth";
-import { characters } from "@/data/characters";
-import { sections } from "@/data/sections";
 import { stories } from "@/data/stories";
 import { KI, type KIconId } from "./KIcons";
 import { Avatar, PlayTri } from "./parts";
 import { TopActions } from "./TopActions";
 import { buddyInfo, readRecent, useProfile } from "./state";
 
-const ORDER: CharacterId[] = ["jamool", "noor", "thaloob", "maha", "zizou"];
-const sectionIcon: Record<string, KIconId> = { stories: "book", learn: "letters", surahs: "quran", games: "game", art: "palette", ai: "robot", values: "tree", competitions: "trophy" };
+const quick: { tab: string; label: string; icon: KIconId }[] = [
+  { tab: "stories", label: "قصص", icon: "book" },
+  { tab: "games", label: "ألعاب", icon: "game" },
+  { tab: "art", label: "رسم", icon: "palette" },
+  { tab: "learn", label: "حروف", icon: "letters" },
+];
 
-/** Each hero opens the sections they guide; the first one is the main door. */
-const worlds = ORDER.map((id) => {
-  const c = characters.find((x) => x.id === id)!;
-  return { ...c, color: buddyInfo[id].color, deep: buddyInfo[id].deep, soft: buddyInfo[id].soft, secs: sections.filter((s) => s.guide === id) };
-});
+/** Progress-id prefixes that count for each stop of the daily trip. */
+const STOPS: { key: string; label: string; icon: KIconId; tint: string; prefixes: string[]; href: (nextStory: string) => string }[] = [
+  { key: "story", label: "اقرأ قصة", icon: "book", tint: "#ff8a5c", prefixes: ["story:"], href: (s) => `/app/stories/${s}` },
+  { key: "game", label: "العب لعبة", icon: "game", tint: "#4aa8ff", prefixes: ["mathtug:", "challenge:"], href: () => "/app/library?tab=games" },
+  { key: "values", label: "حديقة القيم", icon: "tree", tint: "#46c27a", prefixes: ["value:"], href: () => "/app/library?tab=values" },
+  { key: "learn", label: "حروف وأرقام", icon: "letters", tint: "#b07cff", prefixes: ["harf:", "adad:", "learn:"], href: () => "/app/library?tab=learn" },
+  { key: "art", label: "ارسم وكوّن", icon: "palette", tint: "#ffb21f", prefixes: ["art:"], href: () => "/app/library?tab=art" },
+];
 
-/**
- * Walk into a world: the hero's colour blooms from the tapped button across the
- * whole screen, the library opens underneath, and the colour melts away.
- */
-function enterWorld(from: HTMLElement, color: string, go: () => void) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return go();
-  const r = from.getBoundingClientRect();
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
-  const far = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  el.style.cssText = `position:fixed;z-index:70;left:${cx}px;top:${cy}px;width:${far * 2}px;height:${far * 2}px;margin:${-far}px 0 0 ${-far}px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6cf 0,${color} 38%,${color} 100%);transform:scale(0.02);opacity:1;transition:transform 480ms cubic-bezier(.5,0,.2,1)`;
-  document.body.appendChild(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => (el.style.transform = "scale(1)")));
-  window.setTimeout(go, 420);
-  window.setTimeout(() => {
-    el.style.transition = "opacity 420ms ease";
-    el.style.opacity = "0";
-  }, 760);
-  window.setTimeout(() => el.remove(), 1250);
+const DAILY_KEY = "jamool.app.daily.v1";
+const today = () => new Date().toLocaleDateString("en-CA");
+
+/** Remembers which activities were already done when today began, so only new ones count. */
+function useDailyBase(ids: string[]) {
+  const [base, setBase] = useState<string[] | null>(null);
+  useEffect(() => {
+    let rec: { date: string; base: string[] } | null = null;
+    try {
+      rec = JSON.parse(window.localStorage.getItem(DAILY_KEY) || "null");
+    } catch {
+      rec = null;
+    }
+    if (!rec || rec.date !== today()) {
+      rec = { date: today(), base: ids };
+      try {
+        window.localStorage.setItem(DAILY_KEY, JSON.stringify(rec));
+      } catch {
+        /* private mode: the journey simply restarts each visit */
+      }
+    }
+    setBase(rec.base);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return base;
 }
 
-function Showcase() {
-  const router = useRouter();
-  const rail = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
+/** "Start your daily trip": a winding road of five stops through the whole platform. */
+function DailyJourney({ nextStory }: { nextStory: string }) {
+  const p = useProgress();
+  const base = useDailyBase(p.ids);
+  const seen = new Set(base ?? p.ids);
+  const done = STOPS.map((s) => p.ids.some((id) => !seen.has(id) && s.prefixes.some((x) => id.startsWith(x))));
+  const count = done.filter(Boolean).length;
+  const cur = done.indexOf(false); // the stop to do now (-1 = all done)
+  const all = cur === -1;
 
-  // which card is centred, and how far each is from the centre (drives scale and parallax)
-  const measure = useCallback(() => {
-    const el = rail.current;
-    if (!el) return;
-    const box = el.getBoundingClientRect();
-    const mid = box.left + box.width / 2;
-    let best = 0;
-    let bestD = Infinity;
-    Array.from(el.children).forEach((c, i) => {
-      const r = (c as HTMLElement).getBoundingClientRect();
-      const d = (r.left + r.width / 2 - mid) / r.width;
-      (c as HTMLElement).style.setProperty("--p", Math.max(-1.5, Math.min(1.5, d)).toFixed(3));
-      if (Math.abs(d) < bestD) {
-        bestD = Math.abs(d);
-        best = i;
-      }
-    });
-    setAt(best);
-  }, []);
-
-  useEffect(() => {
-    const el = rail.current;
-    if (!el) return;
-    let raf = 0;
-    const on = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(measure);
-    };
-    measure();
-    el.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-    };
-  }, [measure]);
-
-  const to = (i: number) => (rail.current?.children[i] as HTMLElement | undefined)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  const open = (el: HTMLElement, w: (typeof worlds)[number], tab: string) => enterWorld(el, w.color, () => router.push(`/app/library?tab=${tab}`));
-  const w = worlds[at];
+  // zig-zag road: x% of each node, evenly spaced rows
+  const xs = [74, 28, 72, 30, 70];
+  const rowH = 104;
+  const H = STOPS.length * rowH + 140;
+  const pts = xs.map((x, i) => [x, 76 + i * rowH] as const);
+  const d = pts.reduce((acc, [x, y], i) => {
+    if (i === 0) return `M ${x} ${y}`;
+    const [px, py] = pts[i - 1];
+    const my = (py + y) / 2;
+    return `${acc} C ${px} ${my}, ${x} ${my}, ${x} ${y}`;
+  }, "");
+  const total = 4 * 135;
 
   return (
-    <section className="k-show" style={{ ["--hc" as string]: w.color, ["--hd" as string]: w.deep, ["--hs" as string]: w.soft }} aria-label="أصدقاء جمّول">
-      <div className="k-rail" ref={rail}>
-        {worlds.map((x, i) => {
-          const img = characterImages[x.id];
+    <section className="k-trip" aria-label="رحلتك اليومية">
+      <div className="head">
+        <div>
+          <h2>{all ? "أنجزت رحلتك اليوم!" : "ابدأ رحلتك اليومية"}</h2>
+          <p>{all ? "عُد غدًا لرحلة جديدة" : `${count} من ${STOPS.length} محطات`}</p>
+        </div>
+        <div className="meter" aria-hidden>
+          {STOPS.map((s, i) => (
+            <i key={s.key} className={done[i] ? "on" : ""} />
+          ))}
+        </div>
+      </div>
+
+      <div className="road" style={{ height: H }}>
+        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden>
+          <path d={d} className="bed" vectorEffect="non-scaling-stroke" />
+          <path d={d} className="dash" vectorEffect="non-scaling-stroke" />
+          <path d={d} className="fill" vectorEffect="non-scaling-stroke" pathLength={total} style={{ strokeDasharray: total, strokeDashoffset: total * (1 - Math.max(0, cur === -1 ? STOPS.length - 1 : cur) / (STOPS.length - 1)) }} />
+        </svg>
+
+        {STOPS.map((s, i) => {
+          const isDone = done[i];
+          const isNow = i === cur;
+          const [x, y] = pts[i];
           return (
-            <article key={x.id} className={`k-wc${i === at ? " on" : ""}`} style={{ ["--c" as string]: x.color, ["--d" as string]: x.deep, ["--s" as string]: x.soft }} onClick={() => (i === at ? undefined : to(i))}>
-              <div className="scene">
-                <Image src={`/assets/scenes/${x.id}.webp`} alt="" fill sizes="340px" priority={i < 2} />
-              </div>
-              <div className="veil" aria-hidden />
-              <div className="k-stars-bg" aria-hidden />
-              <div className="txt">
-                <span className="role">{x.role}</span>
-                <h2>{x.name}</h2>
-                <p>{x.kind}</p>
-              </div>
-              <Image className="hero" src={img.src} alt={x.alt} width={img.width} height={img.height} sizes="320px" priority={i < 2} />
-              <button
-                type="button"
-                className="cta"
-                tabIndex={i === at ? 0 : -1}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (i !== at) return to(i);
-                  open(e.currentTarget, x, x.secs[0]?.id ?? "stories");
-                }}
-              >
-                ادخل عالم {x.name}
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg>
-              </button>
-            </article>
+            <Link
+              key={s.key}
+              href={appHref(s.href(nextStory))}
+              className={`stop${isDone ? " done" : ""}${isNow ? " now" : ""}`}
+              style={{ left: `${x}%`, top: y, ["--t" as string]: s.tint }}
+            >
+              <span className="orb">
+                <KI id={s.icon} size={isNow ? 50 : 42} />
+                {isDone && (
+                  <span className="tick" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
+                  </span>
+                )}
+              </span>
+              <span className="lbl">{s.label}</span>
+              {isNow && <span className="go">هيا!</span>}
+            </Link>
           );
         })}
-      </div>
 
-      <div className="k-dots" role="tablist" aria-label="الشخصيات">
-        {worlds.map((x, i) => (
-          <button key={x.id} role="tab" aria-selected={i === at} aria-label={x.name} onClick={() => to(i)} style={{ ["--c" as string]: x.color }} />
-        ))}
-      </div>
-
-      <div className="k-doors" key={w.id}>
-        <p>{w.blurb}</p>
-        <div className="row">
-          {w.secs.map((s) => (
-            <button key={s.id} type="button" onClick={(e) => open(e.currentTarget, w, s.id)}>
-              <span className="ic"><KI id={sectionIcon[s.id] ?? "star"} size={38} /></span>
-              {s.name}
-            </button>
-          ))}
+        <div className={`chest${all ? " open" : ""}`} style={{ top: 76 + STOPS.length * rowH - 30 }} aria-label={all ? "حصلت على الكنز" : "كنز اليوم"}>
+          <KI id="gift" size={64} />
+          <span>{all ? "كنزك اليوم!" : "الكنز ينتظرك"}</span>
         </div>
       </div>
     </section>
   );
 }
 
-/** First screen after the film: a greeting, the five friends to meet, today's adventure. */
+/** One calm screen: a greeting, today's adventure, the daily trip, four doors. */
 export function HomeView() {
   const { profile } = useProfile();
   const session = useSession();
   const p = useProgress();
+  const b = buddyInfo[profile.buddy];
+  const img = characterImages[profile.buddy];
   const h = new Date().getHours();
   const hi = h < 12 ? "صباح الخير" : h < 18 ? "مرحبًا" : "مساء الخير";
   const meta = session?.user.user_metadata as { full_name?: string } | undefined;
@@ -178,16 +162,29 @@ export function HomeView() {
         <TopActions />
       </header>
 
-      <Showcase />
-
-      <Link href={href} className="k-today">
-        <span className="pl"><PlayTri size={24} color="#1f2a5c" /></span>
-        <span className="tt">
+      <Link href={href} className="k-big" style={{ ["--k-glow" as string]: b.deep }}>
+        <div className="k-stars-bg" aria-hidden />
+        <div className="tx">
           <small>{recent ? "أكمل من حيث توقّفت" : "مغامرة اليوم"}</small>
           <strong>{recent?.title ?? next.title}</strong>
-        </span>
-        <KI id="star" size={40} />
+          <span className="go">
+            <PlayTri size={22} color="#1f2a5c" />
+            ابدأ
+          </span>
+        </div>
+        <Image className="buddy" src={img.src} alt="" width={img.width} height={img.height} priority sizes="220px" />
       </Link>
+
+      <DailyJourney nextStory={next.slug} />
+
+      <nav className="k-quick" aria-label="أقسام سريعة">
+        {quick.map((q) => (
+          <Link key={q.tab} href={`/app/library?tab=${q.tab}`}>
+            <span className="tile"><KI id={q.icon} size={50} /></span>
+            {q.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
