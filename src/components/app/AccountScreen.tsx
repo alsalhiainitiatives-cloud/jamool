@@ -134,8 +134,8 @@ export function AccountScreen() {
       <header className="k-authtop">
         {back}
 <div className="art" aria-hidden>
-          {([["family", "/assets/illustrations/family.webp", "#f8ae35"], ["school", "/assets/illustrations/school.webp", "#fef1e2"]] as const).map(([k, src, bg]) => (
-            <span key={k} className={who === k ? "on" : ""} style={{ background: bg }}>
+          {([["family", "/assets/illustrations/family-cut.webp"], ["school", "/assets/illustrations/school-cut.webp"]] as const).map(([k, src]) => (
+            <span key={k} className={who === k ? "on" : ""}>
               <Image src={src} alt="" fill sizes="440px" priority={k === "family"} />
             </span>
           ))}

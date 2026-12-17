@@ -29,8 +29,10 @@ export function AppOverlay() {
 
   useEffect(() => {
     document.documentElement.dataset.app = inApp ? "1" : "";
+    document.documentElement.dataset.page = inApp && !own ? "1" : "";
+    document.documentElement.dataset.framed = window.self !== window.top ? "1" : "";
     document.documentElement.classList.toggle("has-appnav", hub);
-  }, [inApp, hub]);
+  }, [inApp, hub, own]);
 
   // Code that navigates by itself (a game, a train, a redirect) must never leave the app.
   useEffect(() => {
@@ -62,7 +64,7 @@ export function AppOverlay() {
   if (page === null) return null;
   if (hub) return <AppNav />;
   return (
-    <div className="k-floatnav" role="navigation" aria-label="العودة">
+    <div className={`k-floatnav${/^\/noor\/(tardeed|tasmee|letters|numbers)/.test(page) ? " has-own" : ""}`} role="navigation" aria-label="العودة">
       <button type="button" className="k-round" onClick={() => router.back()} aria-label="رجوع">
         <Icon name="next" size={30} />
       </button>

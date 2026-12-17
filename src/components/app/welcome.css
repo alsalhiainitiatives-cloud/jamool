@@ -166,7 +166,7 @@
 .k-film .vid { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; }
 .k-film .vid.contain { object-fit: contain; }
 .k-film .vid.cover { object-fit: cover; }
-.k-film .top { position: absolute; z-index: 4; inset-inline: 0; top: 0; padding: calc(env(safe-area-inset-top) + 10px) 14px 0; display: grid; gap: 10px; pointer-events: none; }
+.k-film .top { position: absolute; z-index: 4; inset-inline: 0; top: 0; padding: calc(var(--sat) + 10px) 14px 0; display: grid; gap: 10px; pointer-events: none; }
 .k-film .bar { display: flex; gap: 4px; direction: ltr; }
 .k-film .bar i { position: relative; flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.38); overflow: hidden; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18); }
 .k-film .bar b { position: absolute; inset: 0; background: linear-gradient(90deg, #fff3c4, #ffc43d); transform-origin: left; transform: scaleX(0); }

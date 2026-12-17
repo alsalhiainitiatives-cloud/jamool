@@ -19,8 +19,6 @@ export const HUB_TO_APP: Record<string, string> = {
   achievements: "/app/me",
   "noor/letters": "/app/library?tab=learn",
   "noor/numbers": "/app/library?tab=learn",
-  "noor/tardeed": "/app/library?tab=surahs",
-  "noor/tasmee": "/app/library?tab=surahs",
 };
 
 /** Platform page → the same page inside the kids' app; anything else is left alone. */

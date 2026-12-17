@@ -16,7 +16,6 @@ import { TopActions } from "./TopActions";
 import { Avatar } from "./parts";
 import { useProfile } from "./state";
 import { useProgress } from "@/lib/progress";
-import { SurahGalaxy } from "@/components/surahs/SurahGalaxy";
 
 /**
  * "Library": every section of the platform is a tab; each section has its own
@@ -27,7 +26,7 @@ import { SurahGalaxy } from "@/components/surahs/SurahGalaxy";
 type Card = { title: string; tag?: string; href: string; icon: KIconId; from: string; to: string; img?: string; hero?: CharacterId };
 type Tile = { label: string; big: string; img?: string; href: string; pid?: string };
 type IconCard = { title: string; sub: string; icon: KIconId; href: string };
-type View = { kind: "galaxy"; mode: "tardeed" | "tasmee" } | { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
+type View = { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
 type Sub = { id: string; label: string; icon: KIconId; view: View };
 
 const sectionIcon: Record<string, KIconId> = { stories: "book", learn: "letters", surahs: "quran", games: "game", art: "palette", ai: "robot", values: "tree", competitions: "trophy" };
@@ -63,8 +62,10 @@ const subsFor = (id: string): Sub[] => {
       ];
     case "surahs":
       return [
-        { id: "tardeed", label: "ترديد الآيات", icon: "quran", view: { kind: "galaxy", mode: "tardeed" } },
-        { id: "tasmee", label: "تسميع الآيات", icon: "mic", view: { kind: "galaxy", mode: "tasmee" } },
+        { id: "modes", label: "قصار السور", icon: "quran", view: { kind: "icons", items: [
+          { title: "ترديد الآيات", sub: "استمع وردّد", icon: "quran", href: "/noor/tardeed" },
+          { title: "تسميع الآيات", sub: "سمّع ما حفظت", icon: "mic", href: "/noor/tasmee" },
+        ] } },
       ];
     case "games":
       return [
@@ -153,7 +154,7 @@ export function LibraryView() {
         <Image src={mascot.src} alt="" width={mascot.width} height={mascot.height} sizes="120px" />
       </section>
 
-      <div className="k-cats" role="tablist" aria-label="أقسام فرعية">
+      <div className="k-cats" role="tablist" aria-label="أقسام فرعية" hidden={subs.length < 2}>
         {subs.map((f) => (
           <button key={f.id} className="k-cat" role="tab" aria-selected={sub.id === f.id} onClick={() => setSubId(f.id)}>
             <KI id={f.icon} on={sub.id === f.id} size={42} />
@@ -182,10 +183,6 @@ export function LibraryView() {
               <span className="cap">{c.title}</span>
             </Link>
           ))}
-        </div>
-      ) : sub.view.kind === "galaxy" ? (
-        <div className="k-galaxy">
-          <SurahGalaxy mode={sub.view.mode} />
         </div>
       ) : sub.view.kind === "tiles" ? (
         <div className="k-tiles">
