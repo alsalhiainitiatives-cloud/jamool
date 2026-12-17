@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { illustrations } from "@/lib/brand-assets";
 import { authError, resetPassword, sendPhoneCode, signIn, signInWithSocial, signOut, signUpFull, useSession, verifyPhoneCode, useProviders, type Social } from "@/lib/app-auth";
 import { KI } from "./KIcons";
+import { HomeScene } from "./HomeScene";
 
 type Mode = "in" | "up" | "reset";
 type Way = "email" | "phone";
@@ -132,8 +133,8 @@ export function AccountScreen() {
 
   return (
     <div className="k-screen k-auth">
-      <header className="k-authhead">
-        <div className="k-stars-bg" aria-hidden />
+      <header className="k-authhead k-scenic">
+        <HomeScene tod="day" />
         {back}
         <h1>{mode === "in" ? "تسجيل الدخول" : up ? "حساب جديد" : "استعادة الحساب"}</h1>
         <Image src={illustrations.friendsGroup.src} alt="" width={illustrations.friendsGroup.width} height={illustrations.friendsGroup.height} sizes="320px" className="art" priority />

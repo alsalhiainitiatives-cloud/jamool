@@ -159,21 +159,23 @@ export function LibraryView() {
       </div>
 
       {sub.view.kind === "media" ? (
-        <div className="k-cards">
+        <div className="k-cards shelf">
           {sub.view.cards.map((c, i) => (
-            <Link key={c.title + i} href={appHref(c.href)} className="k-card">
-              <div className="pic" style={{ ["--f" as string]: c.from, ["--t" as string]: c.to }}>
-                {c.img ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="cover" src={c.img} alt="" loading="lazy" />
-                ) : c.hero ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="hero" src={characterImages[c.hero].src} alt="" loading="lazy" />
-                ) : null}
-                <span className="kind"><KI id={c.icon} size={30} /></span>
-                {c.tag ? <span className="badge">{c.tag}</span> : null}
+            <Link key={c.title + i} href={appHref(c.href)} className="k-shelf">
+              <div className="slot">
+                <div className="bk" style={{ ["--f" as string]: c.from, ["--t" as string]: c.to }}>
+                  {c.img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="cover" src={c.img} alt="" loading="lazy" />
+                  ) : c.hero ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="hero" src={characterImages[c.hero].src} alt="" loading="lazy" />
+                  ) : null}
+                  {c.tag ? <span className="tag">{c.tag}</span> : null}
+                </div>
+                <i className="plank" aria-hidden />
               </div>
-              <div className="cap">{c.title}</div>
+              <span className="cap">{c.title}</span>
             </Link>
           ))}
         </div>

@@ -12,13 +12,7 @@ import { KI, type KIconId } from "./KIcons";
 import { Avatar, PlayTri } from "./parts";
 import { TopActions } from "./TopActions";
 import { buddyInfo, readRecent, useProfile } from "./state";
-
-const quick: { tab: string; label: string; icon: KIconId }[] = [
-  { tab: "stories", label: "قصص", icon: "book" },
-  { tab: "games", label: "ألعاب", icon: "game" },
-  { tab: "art", label: "رسم", icon: "palette" },
-  { tab: "learn", label: "حروف", icon: "letters" },
-];
+import { Bush, HomeScene, Tree, todOf } from "./HomeScene";
 
 /** Progress-id prefixes that count for each stop of the daily trip. */
 const STOPS: { key: string; label: string; icon: KIconId; tint: string; prefixes: string[]; href: (nextStory: string) => string }[] = [
@@ -100,6 +94,9 @@ function DailyJourney({ nextStory }: { nextStory: string }) {
           <path d={d} className="fill" vectorEffect="non-scaling-stroke" pathLength={total} style={{ strokeDasharray: total, strokeDashoffset: total * (1 - Math.max(0, cur === -1 ? STOPS.length - 1 : cur) / (STOPS.length - 1)) }} />
         </svg>
 
+                <svg className="side l" width="70" height="110" viewBox="-30 -100 60 110" aria-hidden><Tree x={0} y={0} a="#ff9d6c" b="#ffc58a" /></svg>
+        <svg className="side r" width="60" height="100" viewBox="-30 -100 60 110" aria-hidden><Tree x={0} y={0} s={0.9} a="#ffd36a" b="#ffe9a0" flip /></svg>
+        <svg className="side b1" width="46" height="34" viewBox="-24 -30 48 34" aria-hidden><Bush x={0} y={0} /></svg>
         {STOPS.map((s, i) => {
           const isDone = done[i];
           const isNow = i === cur;
@@ -148,9 +145,12 @@ export function HomeView() {
   const next = stories.find((s) => !p.has(`story:${s.slug}`)) ?? stories[0];
   const recent = readRecent();
   const href = appHref(recent?.href ?? `/stories/${next.slug}`);
+  const [tod, setTod] = useState<"day" | "dusk" | "night">("day");
+  useEffect(() => setTod(todOf(new Date().getHours())), []);
 
   return (
-    <div className="k-screen k-home">
+    <div className={`k-screen k-home ${tod}`}>
+      <HomeScene tod={tod} />
       <header className="k-htop">
         <Link href="/app/me" className="who" aria-label="ملفّي">
           <span className="ring"><Avatar id={profile.buddy} size={52} /></span>
@@ -162,29 +162,23 @@ export function HomeView() {
         <TopActions />
       </header>
 
-      <Link href={href} className="k-big" style={{ ["--k-glow" as string]: b.deep }}>
-        <div className="k-stars-bg" aria-hidden />
-        <div className="tx">
+      <section className="k-friend">
+        <div className="bubble"><b>{who}</b>{tod === "night" ? "ليلة هادئة! قصة قبل النوم؟" : "هيا نلعب ونتعلّم اليوم!"}</div>
+        <Image className="buddy" src={img.src} alt="" width={img.width} height={img.height} priority sizes="240px" />
+        <i className="b1" /><i className="b2" />
+      </section>
+
+      <Link href={href} className="k-today" style={{ ["--k-glow" as string]: b.deep }}>
+        <span className="pl"><PlayTri size={24} color="#1f2a5c" /></span>
+        <span className="tt">
           <small>{recent ? "أكمل من حيث توقّفت" : "مغامرة اليوم"}</small>
           <strong>{recent?.title ?? next.title}</strong>
-          <span className="go">
-            <PlayTri size={22} color="#1f2a5c" />
-            ابدأ
-          </span>
-        </div>
-        <Image className="buddy" src={img.src} alt="" width={img.width} height={img.height} priority sizes="220px" />
+        </span>
+        <KI id="star" size={40} />
       </Link>
 
       <DailyJourney nextStory={next.slug} />
 
-      <nav className="k-quick" aria-label="أقسام سريعة">
-        {quick.map((q) => (
-          <Link key={q.tab} href={`/app/library?tab=${q.tab}`}>
-            <span className="tile"><KI id={q.icon} size={50} /></span>
-            {q.label}
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }
