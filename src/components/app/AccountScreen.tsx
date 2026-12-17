@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { characterImages } from "@/lib/brand-assets";
 import { authError, resetPassword, sendPhoneCode, signIn, signInWithSocial, signOut, signUpFull, useSession, verifyPhoneCode, useProviders, type Social } from "@/lib/app-auth";
 import { KI } from "./KIcons";
 
@@ -39,7 +38,8 @@ export function AccountScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [kind, setKind] = useState<"parent" | "school">("parent");
+  const [who, setWho] = useState<"family" | "single" | "school">("family");
+  const kind: "parent" | "school" = who === "school" ? "school" : "parent";
   const [org, setOrg] = useState("");
   const [again, setAgain] = useState("");
   const [phone, setPhone] = useState("");
@@ -133,10 +133,24 @@ export function AccountScreen() {
     <div className="k-screen k-auth">
       <header className="k-authtop">
         {back}
-        <span className="brand" aria-hidden>
-          <Image src={characterImages.jamool.src} alt="" width={characterImages.jamool.width} height={characterImages.jamool.height} sizes="96px" priority />
-        </span>
-        <h1>{mode === "in" ? "أهلًا بعودتك" : up ? "أنشئ حسابك" : "استعادة الحساب"}</h1>
+<div className="art" aria-hidden>
+          {([["family", "/assets/illustrations/family.webp", "#f8ae35"], ["single", "/assets/illustrations/child.webp", "#fef7ec"], ["school", "/assets/illustrations/school.webp", "#fef1e2"]] as const).map(([k, src, bg]) => (
+            <span key={k} className={who === k ? "on" : ""} style={{ background: bg }}>
+              <Image src={src} alt="" fill sizes="440px" priority={k === "family"} />
+            </span>
+          ))}
+        </div>
+        {up ? (
+          <div className="who" role="group" aria-label="نوع الحساب">
+            {([["family", "أسرة", "home"], ["single", "فرد", "smile"], ["school", "مؤسسة", "book"]] as const).map(([k, label, icon]) => (
+              <button key={k} type="button" aria-pressed={who === k} onClick={() => setWho(k)}>
+                <KI id={icon} size={30} on={who === k} />
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <h1>{mode === "in" ? "أهلًا بعودتك" : up ? (who === "school" ? "حساب لمؤسستك التعليمية" : who === "single" ? "حساب لك" : "حساب لأسرتك") : "استعادة الحساب"}</h1>
         <p>{mode === "in" ? "سجّل دخولك لمتابعة رحلة جمّول" : up ? "للأسرة أو للمؤسسة التعليمية" : "سنرسل لك رابطًا لاستعادة كلمة المرور"}</p>
       </header>
 
@@ -178,20 +192,6 @@ export function AccountScreen() {
           </form>
         ) : (
           <form className="form" onSubmit={(e) => { e.preventDefault(); void submitEmail(); }} aria-busy={busy}>
-            {up ? (
-              <div className="kinds" role="group" aria-label="نوع الحساب">
-                <button type="button" aria-pressed={kind === "parent"} onClick={() => setKind("parent")}>
-                  <KI id="home" size={38} on={kind === "parent"} />
-                  <b>ولي أمر / فرد</b>
-                  <small>لأطفالي</small>
-                </button>
-                <button type="button" aria-pressed={kind === "school"} onClick={() => setKind("school")}>
-                  <KI id="book" size={38} on={kind === "school"} />
-                  <b>مؤسسة تعليمية</b>
-                  <small>لطلابنا</small>
-                </button>
-              </div>
-            ) : null}
             {up ? (
               <label>
                 <span>الاسم الكامل</span>
