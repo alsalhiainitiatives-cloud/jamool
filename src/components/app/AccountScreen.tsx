@@ -3,10 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { illustrations } from "@/lib/brand-assets";
+import { characterImages } from "@/lib/brand-assets";
 import { authError, resetPassword, sendPhoneCode, signIn, signInWithSocial, signOut, signUpFull, useSession, verifyPhoneCode, useProviders, type Social } from "@/lib/app-auth";
 import { KI } from "./KIcons";
-import { HomeScene } from "./HomeScene";
 
 type Mode = "in" | "up" | "reset";
 type Way = "email" | "phone";
@@ -129,21 +128,19 @@ export function AccountScreen() {
   }
 
   const up = mode === "up";
-  const title = mode === "in" ? "أهلًا بعودتك!" : up ? "أنشئ حسابك" : "استعادة كلمة المرور";
 
   return (
     <div className="k-screen k-auth">
-      <header className="k-authhead k-scenic">
-        <HomeScene tod="day" />
+      <header className="k-authtop">
         {back}
-        <h1>{mode === "in" ? "تسجيل الدخول" : up ? "حساب جديد" : "استعادة الحساب"}</h1>
-        <Image src={illustrations.friendsGroup.src} alt="" width={illustrations.friendsGroup.width} height={illustrations.friendsGroup.height} sizes="320px" className="art" priority />
+        <span className="brand" aria-hidden>
+          <Image src={characterImages.jamool.src} alt="" width={characterImages.jamool.width} height={characterImages.jamool.height} sizes="96px" priority />
+        </span>
+        <h1>{mode === "in" ? "أهلًا بعودتك" : up ? "أنشئ حسابك" : "استعادة الحساب"}</h1>
+        <p>{mode === "in" ? "سجّل دخولك لمتابعة رحلة جمّول" : up ? "للأسرة أو للمؤسسة التعليمية" : "سنرسل لك رابطًا لاستعادة كلمة المرور"}</p>
       </header>
 
       <div className="k-authcard">
-        <span className="chip">للكبار</span>
-        <h2>{title}</h2>
-        <p className="muted">للأسرة أو للمؤسسة التعليمية.</p>
 
         {mode !== "reset" ? (
           <div className="seg" role="group" aria-label="نوع العملية">

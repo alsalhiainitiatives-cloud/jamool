@@ -12,7 +12,6 @@ import { KI, type KIconId } from "./KIcons";
 import { Avatar, PlayTri } from "./parts";
 import { TopActions } from "./TopActions";
 import { buddyInfo, readRecent, useProfile } from "./state";
-import { Bush, HomeScene, Tree, todOf } from "./HomeScene";
 
 /** Progress-id prefixes that count for each stop of the daily trip. */
 const STOPS: { key: string; label: string; icon: KIconId; tint: string; prefixes: string[]; href: (nextStory: string) => string }[] = [
@@ -50,53 +49,51 @@ function useDailyBase(ids: string[]) {
   return base;
 }
 
-/** "Start your daily trip": a winding road of five stops through the whole platform. */
+/** Today's path: five stops through the platform, one big step at a time. */
 function DailyJourney({ nextStory }: { nextStory: string }) {
   const p = useProgress();
+  const buddy = useProfile().profile.buddy;
+  const peek = characterImages[buddy];
   const base = useDailyBase(p.ids);
   const seen = new Set(base ?? p.ids);
   const done = STOPS.map((s) => p.ids.some((id) => !seen.has(id) && s.prefixes.some((x) => id.startsWith(x))));
   const count = done.filter(Boolean).length;
-  const cur = done.indexOf(false); // the stop to do now (-1 = all done)
+  const cur = done.indexOf(false);
   const all = cur === -1;
 
-  // zig-zag road: x% of each node, evenly spaced rows
-  const xs = [74, 28, 72, 30, 70];
-  const rowH = 104;
-  const H = STOPS.length * rowH + 140;
-  const pts = xs.map((x, i) => [x, 76 + i * rowH] as const);
-  const d = pts.reduce((acc, [x, y], i) => {
+  const W = 360;
+  const rowH = 124;
+  const top = 100;
+  const xs = [W * 0.5 + 62, W * 0.5 - 40, W * 0.5 + 54, W * 0.5 - 56, W * 0.5 + 30];
+  const pts = xs.map((x, i) => [x, top + i * rowH] as const);
+  const chest: readonly [number, number] = [W / 2, top + STOPS.length * rowH - 6];
+  const all6 = [...pts, chest];
+  const d = all6.reduce((acc, [x, y], i) => {
     if (i === 0) return `M ${x} ${y}`;
-    const [px, py] = pts[i - 1];
+    const [px, py] = all6[i - 1];
     const my = (py + y) / 2;
     return `${acc} C ${px} ${my}, ${x} ${my}, ${x} ${y}`;
   }, "");
-  const total = 4 * 135;
+  const H = chest[1] + 90;
+  const upto = all ? 5 : cur;
 
   return (
     <section className="k-trip" aria-label="رحلتك اليومية">
-      <div className="head">
+      <div className="banner">
         <div>
-          <h2>{all ? "أنجزت رحلتك اليوم!" : "ابدأ رحلتك اليومية"}</h2>
-          <p>{all ? "عُد غدًا لرحلة جديدة" : `${count} من ${STOPS.length} محطات`}</p>
+          <small>رحلتك اليومية</small>
+          <h2>{all ? "أنجزت رحلة اليوم!" : "خمس محطات في جمّول"}</h2>
         </div>
-        <div className="meter" aria-hidden>
-          {STOPS.map((s, i) => (
-            <i key={s.key} className={done[i] ? "on" : ""} />
-          ))}
-        </div>
+        <span className="cnt"><b>{count}</b>/{STOPS.length}</span>
+        <i className="bar" aria-hidden><u style={{ width: `${(count / STOPS.length) * 100}%` }} /></i>
       </div>
 
-      <div className="road" style={{ height: H }}>
-        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden>
-          <path d={d} className="bed" vectorEffect="non-scaling-stroke" />
-          <path d={d} className="dash" vectorEffect="non-scaling-stroke" />
-          <path d={d} className="fill" vectorEffect="non-scaling-stroke" pathLength={total} style={{ strokeDasharray: total, strokeDashoffset: total * (1 - Math.max(0, cur === -1 ? STOPS.length - 1 : cur) / (STOPS.length - 1)) }} />
+      <div className="road" style={{ height: H, maxWidth: W }}>
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
+          <path d={d} className="rail" />
+          <path d={d} className="rail on" pathLength={5} style={{ strokeDasharray: `${upto} 6` }} />
         </svg>
 
-                <svg className="side l" width="70" height="110" viewBox="-30 -100 60 110" aria-hidden><Tree x={0} y={0} a="#ff9d6c" b="#ffc58a" /></svg>
-        <svg className="side r" width="60" height="100" viewBox="-30 -100 60 110" aria-hidden><Tree x={0} y={0} s={0.9} a="#ffd36a" b="#ffe9a0" flip /></svg>
-        <svg className="side b1" width="46" height="34" viewBox="-24 -30 48 34" aria-hidden><Bush x={0} y={0} /></svg>
         {STOPS.map((s, i) => {
           const isDone = done[i];
           const isNow = i === cur;
@@ -105,39 +102,39 @@ function DailyJourney({ nextStory }: { nextStory: string }) {
             <Link
               key={s.key}
               href={appHref(s.href(nextStory))}
-              className={`stop${isDone ? " done" : ""}${isNow ? " now" : ""}`}
-              style={{ left: `${x}%`, top: y, ["--t" as string]: s.tint }}
+              className={`node${isDone ? " done" : ""}${isNow ? " now" : ""}`}
+              style={{ left: `${(x / W) * 100}%`, top: y, ["--t" as string]: s.tint }}
             >
+              {isNow && <span className="tip">ابدأ</span>}
               <span className="orb">
-                <KI id={s.icon} size={isNow ? 50 : 42} />
-                {isDone && (
-                  <span className="tick" aria-hidden>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
-                  </span>
+                {isDone ? (
+                  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.5 4.5 4.5L19 7" /></svg>
+                ) : (
+                  <KI id={s.icon} size={isNow ? 54 : 44} />
                 )}
               </span>
               <span className="lbl">{s.label}</span>
-              {isNow && <span className="go">هيا!</span>}
+              {isNow && (
+                <Image className={`peek ${x > W / 2 ? "l" : "r"}`} src={peek.src} alt="" width={peek.width} height={peek.height} sizes="80px" />
+              )}
             </Link>
           );
         })}
 
-        <div className={`chest${all ? " open" : ""}`} style={{ top: 76 + STOPS.length * rowH - 30 }} aria-label={all ? "حصلت على الكنز" : "كنز اليوم"}>
-          <KI id="gift" size={64} />
-          <span>{all ? "كنزك اليوم!" : "الكنز ينتظرك"}</span>
+        <div className={`prize${all ? " open" : ""}`} style={{ left: "50%", top: chest[1] }}>
+          <span className="orb"><KI id="gift" size={52} /></span>
+          <span className="lbl">{all ? "كنزك اليوم!" : "كنز اليوم"}</span>
         </div>
       </div>
     </section>
   );
 }
 
-/** One calm screen: a greeting, today's adventure, the daily trip, four doors. */
+/** One calm screen: who is here, what to continue, and today's path. */
 export function HomeView() {
   const { profile } = useProfile();
   const session = useSession();
   const p = useProgress();
-  const b = buddyInfo[profile.buddy];
-  const img = characterImages[profile.buddy];
   const h = new Date().getHours();
   const hi = h < 12 ? "صباح الخير" : h < 18 ? "مرحبًا" : "مساء الخير";
   const meta = session?.user.user_metadata as { full_name?: string } | undefined;
@@ -145,12 +142,10 @@ export function HomeView() {
   const next = stories.find((s) => !p.has(`story:${s.slug}`)) ?? stories[0];
   const recent = readRecent();
   const href = appHref(recent?.href ?? `/stories/${next.slug}`);
-  const [tod, setTod] = useState<"day" | "dusk" | "night">("day");
-  useEffect(() => setTod(todOf(new Date().getHours())), []);
+  const cover = next.cover;
 
   return (
-    <div className={`k-screen k-home ${tod}`}>
-      <HomeScene tod={tod} />
+    <div className="k-screen k-home">
       <header className="k-htop">
         <Link href="/app/me" className="who" aria-label="ملفّي">
           <span className="ring"><Avatar id={profile.buddy} size={52} /></span>
@@ -162,23 +157,18 @@ export function HomeView() {
         <TopActions />
       </header>
 
-      <section className="k-friend">
-        <div className="bubble"><b>{who}</b>{tod === "night" ? "ليلة هادئة! قصة قبل النوم؟" : "هيا نلعب ونتعلّم اليوم!"}</div>
-        <Image className="buddy" src={img.src} alt="" width={img.width} height={img.height} priority sizes="240px" />
-        <i className="b1" /><i className="b2" />
-      </section>
-
-      <Link href={href} className="k-today" style={{ ["--k-glow" as string]: b.deep }}>
-        <span className="pl"><PlayTri size={24} color="#1f2a5c" /></span>
+      <Link href={href} className="k-cont">
+        <span className="pic" style={{ background: `linear-gradient(${cover.sky}, ${cover.ground})` }}>
+          {cover.image ? <Image src={cover.image.src} alt="" fill sizes="120px" /> : null}
+        </span>
         <span className="tt">
           <small>{recent ? "أكمل من حيث توقّفت" : "مغامرة اليوم"}</small>
           <strong>{recent?.title ?? next.title}</strong>
         </span>
-        <KI id="star" size={40} />
+        <span className="pl"><PlayTri size={22} color="#1f2a5c" /></span>
       </Link>
 
       <DailyJourney nextStory={next.slug} />
-
     </div>
   );
 }
