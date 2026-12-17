@@ -62,7 +62,7 @@ export function HomeView() {
           <Link key={c.tab} href={`/app/library?tab=${c.tab}`} style={{ ["--a" as string]: c.a, ["--b" as string]: c.b }}>
             <i className="blob" aria-hidden />
             <b>{c.label}</b>
-            <span className="ic"><KI id={c.icon} size={52} /></span>
+            <span className="ic"><KI id={c.icon} size={70} /></span>
           </Link>
         ))}
       </nav>

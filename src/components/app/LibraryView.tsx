@@ -10,12 +10,13 @@ import { games, gameCategories, gameHref, type GameCategory } from "@/data/games
 import { library, filters, type LibraryFilter, type LibraryItem } from "@/data/jamool-library";
 import { letters, numbers, letterArt, artSrc } from "@/data/letters";
 import { sections } from "@/data/sections";
-import { surahs, toIndic } from "@/data/surahs";
 import { valueLessons } from "@/data/values";
 import { KI, type KIconId } from "./KIcons";
 import { TopActions } from "./TopActions";
 import { Avatar } from "./parts";
 import { useProfile } from "./state";
+import { useProgress } from "@/lib/progress";
+import { SurahGalaxy } from "@/components/surahs/SurahGalaxy";
 
 /**
  * "Library": every section of the platform is a tab; each section has its own
@@ -24,9 +25,9 @@ import { useProfile } from "./state";
  * character stay; everything below uses the app's ink icons.
  */
 type Card = { title: string; tag?: string; href: string; icon: KIconId; from: string; to: string; img?: string; hero?: CharacterId };
-type Tile = { label: string; big: string; img?: string; href: string };
+type Tile = { label: string; big: string; img?: string; href: string; pid?: string };
 type IconCard = { title: string; sub: string; icon: KIconId; href: string };
-type View = { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
+type View = { kind: "galaxy"; mode: "tardeed" | "tasmee" } | { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
 type Sub = { id: string; label: string; icon: KIconId; view: View };
 
 const sectionIcon: Record<string, KIconId> = { stories: "book", learn: "letters", surahs: "quran", games: "game", art: "palette", ai: "robot", values: "tree", competitions: "trophy" };
@@ -56,14 +57,14 @@ const subsFor = (id: string): Sub[] => {
       return filters.map((f) => ({ id: f.id, label: f.label, icon: filterIcon[f.id], view: { kind: "media", cards: library.filter((it) => f.id === "all" || it.kind === f.id).map(libCard) } }));
     case "learn":
       return [
-        { id: "letters", label: "الحروف", icon: "letters", view: { kind: "tiles", tiles: letters.map((l, i) => ({ label: l.name, big: l.char, img: letterArt(l), href: `/noor/letters/${i + 1}` })) } },
-        { id: "numbers", label: "الأرقام", icon: "numbers", view: { kind: "tiles", tiles: numbers.map((n) => ({ label: n.name, big: n.indic, img: artSrc(n.art), href: `/noor/numbers/${n.value}` })) } },
+        { id: "letters", label: "الحروف", icon: "letters", view: { kind: "tiles", tiles: letters.map((l, i) => ({ label: l.name, big: l.char, img: letterArt(l), href: `/noor/letters/${i + 1}`, pid: `harf:${i + 1}` })) } },
+        { id: "numbers", label: "الأرقام", icon: "numbers", view: { kind: "tiles", tiles: numbers.map((n) => ({ label: n.name, big: n.indic, img: artSrc(n.art), href: `/noor/numbers/${n.value}`, pid: `adad:${n.value}` })) } },
         { id: "play", label: "أنشطة", icon: "game", view: one("أنشطة وتدريبات", "العب وتعلّم", "game", "/learn") },
       ];
     case "surahs":
       return [
-        { id: "tardeed", label: "ترديد الآيات", icon: "quran", view: { kind: "tiles", tiles: surahs.map((s) => ({ label: `سورة ${s.name}`, big: toIndic(s.number ?? 0), href: `/noor/tardeed/${s.slug}` })) } },
-        { id: "tasmee", label: "تسميع الآيات", icon: "mic", view: { kind: "tiles", tiles: surahs.map((s) => ({ label: `سورة ${s.name}`, big: toIndic(s.number ?? 0), href: `/noor/tasmee/${s.slug}` })) } },
+        { id: "tardeed", label: "ترديد الآيات", icon: "quran", view: { kind: "galaxy", mode: "tardeed" } },
+        { id: "tasmee", label: "تسميع الآيات", icon: "mic", view: { kind: "galaxy", mode: "tasmee" } },
       ];
     case "games":
       return [
@@ -100,7 +101,10 @@ const subsFor = (id: string): Sub[] => {
   }
 };
 
+const TILE_HUES: [string, string][] = [["#8d6be8", "#6f4fd0"], ["#19d3c5", "#0fb5b0"], ["#ff6f8e", "#ff4f78"], ["#ffb21f", "#ff9a0a"], ["#4aa8ff", "#2f88ea"], ["#5fcf6d", "#3fb454"]];
+
 export function LibraryView() {
+  const prog = useProgress();
   const { profile } = useProfile();
   const q = useSearchParams().get("tab");
   const [tab, setTab] = useState<string>(sections.some((s) => s.id === q) ? (q as string) : "stories");
@@ -179,18 +183,28 @@ export function LibraryView() {
             </Link>
           ))}
         </div>
+      ) : sub.view.kind === "galaxy" ? (
+        <div className="k-galaxy">
+          <SurahGalaxy mode={sub.view.mode} />
+        </div>
       ) : sub.view.kind === "tiles" ? (
         <div className="k-tiles">
-          {sub.view.tiles.map((t) => (
-            <Link key={t.href} href={appHref(t.href)} className="k-tile" style={{ ["--c" as string]: color }}>
-              {t.img ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={t.img} alt="" loading="lazy" />
-              ) : null}
-              <b>{t.big}</b>
-              <span>{t.label}</span>
-            </Link>
-          ))}
+          {sub.view.tiles.map((t, i) => {
+            const done = t.pid ? prog.has(t.pid) : false;
+            const hue = TILE_HUES[i % TILE_HUES.length];
+            return (
+              <Link key={t.href} href={appHref(t.href)} className={`k-tile${done ? " done" : ""}`} style={{ ["--a" as string]: hue[0], ["--b" as string]: hue[1], ["--i" as string]: Math.min(i, 14) }}>
+                <i className="blob" aria-hidden />
+                {t.img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={t.img} alt="" loading="lazy" />
+                ) : null}
+                <b>{t.big}</b>
+                <span>{t.label}</span>
+                {done ? <em aria-label="أنجزته">★</em> : null}
+              </Link>
+            );
+          })}
         </div>
       ) : (
         <div className={`k-icards${sub.view.items.length === 1 ? " one" : ""}`}>

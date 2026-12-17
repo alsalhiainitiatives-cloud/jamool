@@ -38,7 +38,7 @@ export function AccountScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [who, setWho] = useState<"family" | "single" | "school">("family");
+  const [who, setWho] = useState<"family" | "school">("family");
   const kind: "parent" | "school" = who === "school" ? "school" : "parent";
   const [org, setOrg] = useState("");
   const [again, setAgain] = useState("");
@@ -134,7 +134,7 @@ export function AccountScreen() {
       <header className="k-authtop">
         {back}
 <div className="art" aria-hidden>
-          {([["family", "/assets/illustrations/family.webp", "#f8ae35"], ["single", "/assets/illustrations/child.webp", "#fef7ec"], ["school", "/assets/illustrations/school.webp", "#fef1e2"]] as const).map(([k, src, bg]) => (
+          {([["family", "/assets/illustrations/family.webp", "#f8ae35"], ["school", "/assets/illustrations/school.webp", "#fef1e2"]] as const).map(([k, src, bg]) => (
             <span key={k} className={who === k ? "on" : ""} style={{ background: bg }}>
               <Image src={src} alt="" fill sizes="440px" priority={k === "family"} />
             </span>
@@ -142,7 +142,7 @@ export function AccountScreen() {
         </div>
         {up ? (
           <div className="who" role="group" aria-label="نوع الحساب">
-            {([["family", "أسرة", "home"], ["single", "فرد", "smile"], ["school", "مؤسسة", "book"]] as const).map(([k, label, icon]) => (
+            {([["family", "أسرة / فرد", "home"], ["school", "مؤسسة تعليمية", "book"]] as const).map(([k, label, icon]) => (
               <button key={k} type="button" aria-pressed={who === k} onClick={() => setWho(k)}>
                 <KI id={icon} size={30} on={who === k} />
                 {label}
@@ -150,7 +150,7 @@ export function AccountScreen() {
             ))}
           </div>
         ) : null}
-        <h1>{mode === "in" ? "أهلًا بعودتك" : up ? (who === "school" ? "حساب لمؤسستك التعليمية" : who === "single" ? "حساب لك" : "حساب لأسرتك") : "استعادة الحساب"}</h1>
+        <h1>{mode === "in" ? "أهلًا بعودتك" : up ? (who === "school" ? "حساب لمؤسستك التعليمية" : "حساب لأسرتك أو لك") : "استعادة الحساب"}</h1>
         <p>{mode === "in" ? "سجّل دخولك لمتابعة رحلة جمّول" : up ? "للأسرة أو للمؤسسة التعليمية" : "سنرسل لك رابطًا لاستعادة كلمة المرور"}</p>
       </header>
 
