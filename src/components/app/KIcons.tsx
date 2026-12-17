@@ -91,15 +91,18 @@ function Palette({ on }: { on: boolean }) {
 }
 
 function Tree({ on }: { on: boolean }) {
-  const cs = [[40, 26, 16], [24, 40, 13], [56, 40, 13]] as const;
+  const petals = [-90, -18, 54, 126, 198].map((d) => [40 + 13 * Math.cos((d * Math.PI) / 180), 30 + 13 * Math.sin((d * Math.PI) / 180)] as const);
   return (
-    <Svg on={on} c={{ a: ["#5DAA3A", REST], t: ["#B9722E", REST], h: ["#FF9A80", REST] }}>
+    <Svg on={on} c={{ p: ["#FF7FA6", REST], c: ["#FFC43D", REST], g: ["#5DAA3A", REST], m: ["#B9722E", SHADE] }}>
+      <path d="M13 71 C 22 62 58 62 67 71 Z" fill="var(--m)" {...o} />
+      <path d="M40 66 V42" stroke={INK} strokeWidth="9" strokeLinecap="round" fill="none" />
+      <path d="M40 66 V42" stroke="var(--g)" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      <path d="M40 60 C 28 60 22 54 22 46 C 32 46 39 51 40 60Z" fill="var(--g)" {...o} />
+      <path d="M40 54 C 52 54 58 48 58 40 C 48 40 41 45 40 54Z" fill="var(--g)" {...o} />
       <g className="ka-bob">
-        <path d="M34 72 V52 C 34 47 36 45 40 45 C 44 45 46 47 46 52 V72 Z" fill="var(--t)" {...o} />
-        {cs.map(([x, y, r]) => <circle key={`o${x}`} cx={x} cy={y} r={r} fill={INK} stroke={INK} strokeWidth="7" />)}
-        {cs.map(([x, y, r]) => <circle key={`f${x}`} cx={x} cy={y} r={r} fill="var(--a)" />)}
-        <path d="M40 40 C 33 35 33 29 37 28 C 39 27.5 40 29 40 30 C 40 29 41 27.5 43 28 C 47 29 47 35 40 40z" fill="var(--h)" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M14 72 H66" {...o} />
+        {petals.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="10" fill="var(--p)" {...o} strokeWidth="3" />)}
+        <circle cx="40" cy="30" r="8.5" fill="var(--c)" {...o} strokeWidth="3" />
+        <path d="M40 34 C 35 31 35 27 38 26.6 C 39.4 26.4 40 27.4 40 28 C 40 27.4 40.6 26.4 42 26.6 C 45 27 45 31 40 34z" fill="#fff" opacity="0.9" />
       </g>
     </Svg>
   );
@@ -231,17 +234,19 @@ function Easel({ on }: { on: boolean }) {
 }
 
 function Wand({ on }: { on: boolean }) {
-  const star = "M0 -15 l4.2 9.4 10.2 1.2 -7.6 6.9 2.1 10.1 -8.9 -5.1 -8.9 5.1 2.1 -10.1 -7.6 -6.9 10.2 -1.2z";
   return (
-    <Svg on={on} c={{ a: ["#8D6BE8", REST], y: ["#FFC43D", REST], c: ["#18A7C9", REST] }}>
-      <path d="M14 68 L46 36" stroke={INK} strokeWidth="11" strokeLinecap="round" fill="none" />
-      <path d="M14 68 L46 36" stroke="var(--a)" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <g className="ka-beat" style={{ transformOrigin: "54px 28px" }}>
-        <path d={star} transform="translate(54 28) scale(1.1)" fill="var(--y)" {...o} strokeWidth="2.8" />
+    <Svg on={on} c={{ y: ["#FFC43D", REST], k: ["#FF7FA6", REST], m: ["#B9B4CC", SHADE], w: ["#FFF1D0", REST] }}>
+      <g transform="rotate(40 42 44)">
+        <rect x="35" y="22" width="14" height="38" rx="2.5" fill="var(--y)" {...o} />
+        <path d="M35 60 H49 L42 74 Z" fill="var(--w)" {...o} />
+        <path d="M39.5 69 H44.5 L42 74 Z" fill={INK} />
+        <rect x="35" y="15" width="14" height="7" fill="var(--m)" {...o} />
+        <path d="M35 15 V11 a3.5 3.5 0 0 1 3.5 -3.5 h7 a3.5 3.5 0 0 1 3.5 3.5 V15" fill="var(--k)" {...o} />
+        <path d="M42 28 V56" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
       </g>
-      <Spark x={22} y={22} s={0.9} cls="ka-twinkle2" />
-      <Spark x={68} y={56} s={0.8} />
-      <circle cx="30" cy="12" r="3" fill="var(--c)" stroke={INK} strokeWidth="2" />
+      <g className="ka-beat" style={{ transformOrigin: "20px 22px" }}><Spark x={20} y={22} s={1.7} /></g>
+      <Spark x={64} y={18} s={0.9} cls="ka-twinkle2" />
+      <Spark x={10} y={50} s={0.7} />
     </Svg>
   );
 }

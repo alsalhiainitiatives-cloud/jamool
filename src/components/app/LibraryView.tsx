@@ -23,10 +23,10 @@ import { useProgress } from "@/lib/progress";
  * child reaches what they want in two taps. The section title and its
  * character stay; everything below uses the app's ink icons.
  */
-type Card = { title: string; tag?: string; href: string; icon: KIconId; from: string; to: string; img?: string; hero?: CharacterId };
+type Card = { title: string; soon?: boolean; tag?: string; href: string; icon: KIconId; from: string; to: string; img?: string; hero?: CharacterId };
 type Tile = { label: string; big: string; img?: string; href: string; pid?: string };
 type IconCard = { title: string; sub: string; icon: KIconId; href: string };
-type View = { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
+type View = { kind: "arcade"; cards: Card[] } | { kind: "media"; cards: Card[] } | { kind: "icons"; items: IconCard[] } | { kind: "tiles"; tiles: Tile[] };
 type Sub = { id: string; label: string; icon: KIconId; view: View };
 
 const sectionIcon: Record<string, KIconId> = { stories: "book", learn: "letters", surahs: "quran", games: "game", art: "palette", ai: "robot", values: "tree", competitions: "trophy" };
@@ -45,7 +45,7 @@ const libCard = (it: LibraryItem): Card => ({
   img: "src" in it.thumb ? it.thumb.src : undefined, hero: "src" in it.thumb ? undefined : it.hero,
 });
 const gameCard = (g: (typeof games)[number]): Card => ({
-  title: g.title, tag: g.status === "ready" ? g.ages : "قريبًا", href: g.status === "ready" ? gameHref(g) : "/games", icon: "game",
+  title: g.title, soon: g.status !== "ready", tag: g.status === "ready" ? g.ages : "قريبًا", href: g.status === "ready" ? gameHref(g) : "/games", icon: "game",
   from: "#FFC7B5", to: "#F0563A", img: g.cover, hero: g.cover ? undefined : "thaloob",
 });
 const one = (title: string, sub: string, icon: KIconId, href: string): View => ({ kind: "icons", items: [{ title, sub, icon, href }] });
@@ -69,8 +69,8 @@ const subsFor = (id: string): Sub[] => {
       ];
     case "games":
       return [
-        { id: "all", label: "الكل", icon: "star", view: { kind: "media", cards: games.map(gameCard) } },
-        ...gameCategories.map((c): Sub => ({ id: c.value, label: c.label.replace("الألعاب ", "").replace("ألعاب ", ""), icon: gameIcon[c.value], view: { kind: "media", cards: games.filter((g) => g.categories.includes(c.value)).map(gameCard) } })),
+        { id: "all", label: "الكل", icon: "star", view: { kind: "arcade", cards: games.map(gameCard) } },
+        ...gameCategories.map((c): Sub => ({ id: c.value, label: c.label.replace("الألعاب ", "").replace("ألعاب ", ""), icon: gameIcon[c.value], view: { kind: "arcade", cards: games.filter((g) => g.categories.includes(c.value)).map(gameCard) } })),
       ];
     case "art":
       return [
@@ -101,6 +101,65 @@ const subsFor = (id: string): Sub[] => {
       return [];
   }
 };
+
+
+/** Games get their own look: one big featured game, a grid of the rest, and a quiet "coming soon" shelf. */
+function Arcade({ cards }: { cards: Card[] }) {
+  const ready = cards.filter((c) => !c.soon);
+  const soon = cards.filter((c) => c.soon);
+  const [first, ...rest] = ready;
+  const cover = (c: Card) =>
+    c.img ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={c.img} alt="" loading="lazy" />
+    ) : c.hero ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className="ch" src={characterImages[c.hero].src} alt="" loading="lazy" />
+    ) : null;
+  return (
+    <div className="k-arc">
+      {first ? (
+        <Link href={appHref(first.href)} className="feat" style={{ ["--f" as string]: first.from, ["--t" as string]: first.to }}>
+          {cover(first)}
+          <span className="shade" aria-hidden />
+          <span className="meta">
+            {first.tag ? <em>{first.tag}</em> : null}
+            <strong>{first.title}</strong>
+          </span>
+          <span className="play" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="#1f2a5c" /></svg></span>
+        </Link>
+      ) : null}
+      {rest.length ? (
+        <div className="grid">
+          {rest.map((c, i) => (
+            <Link key={c.title + i} href={appHref(c.href)} className="g" style={{ ["--f" as string]: c.from, ["--t" as string]: c.to }}>
+              {cover(c)}
+              <span className="shade" aria-hidden />
+              <span className="meta">
+                <strong>{c.title}</strong>
+                {c.tag ? <em>{c.tag}</em> : null}
+              </span>
+              <span className="play" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="#1f2a5c" /></svg></span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+      {soon.length ? (
+        <>
+          <h3 className="soon-h">قريبًا في جمّول</h3>
+          <ul className="soon">
+            {soon.map((c, i) => (
+              <li key={c.title + i}>
+                <span className="lk" aria-hidden><KI id="game" size={34} /></span>
+                <b>{c.title}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 const TILE_HUES: [string, string][] = [["#8d6be8", "#6f4fd0"], ["#19d3c5", "#0fb5b0"], ["#ff6f8e", "#ff4f78"], ["#ffb21f", "#ff9a0a"], ["#4aa8ff", "#2f88ea"], ["#5fcf6d", "#3fb454"]];
 
@@ -163,7 +222,9 @@ export function LibraryView() {
         ))}
       </div>
 
-      {sub.view.kind === "media" ? (
+      {sub.view.kind === "arcade" ? (
+        <Arcade cards={sub.view.cards} />
+      ) : sub.view.kind === "media" ? (
         <div className="k-cards shelf">
           {sub.view.cards.map((c, i) => (
             <Link key={c.title + i} href={appHref(c.href)} className="k-shelf">
